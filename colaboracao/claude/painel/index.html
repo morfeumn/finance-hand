@@ -8,15 +8,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
+/* Tipografia do iOS (SF Pro, pela fonte do sistema); Inter só fora dos aparelhos Apple. */
 /* VOICE: a mesa de revisão do próprio Finance Hand; frases curtas, números concretos.
    IDEA: o app aberto em dois aparelhos sobre a mesa: o atual e o proposto.
    PICTURE: dois celulares em tamanho real, com pontos numerados.
-   COLOUR and TYPE: as cores do app (azul-noite, ciano da logo, azul elétrico, superfície clara); Inter.
+   COLOUR and TYPE: as cores do app (azul-noite, ciano da logo, azul elétrico, superfície clara); SF Pro pela fonte do sistema, Inter fora da Apple.
    LAYOUT: lista de telas | dois aparelhos | notas. Abaixo de 760 px, um aparelho por vez com alternância. */
 :root{color-scheme:light;--night:#0B1230;--cyan:#67E0FF;--blue:#2F4BEA;--blue-d:#2438C4;--page:#F5F7FB;--line:#DDE2EE;--ink:#0E1630;--muted:#5A6480;--soft:#EEF1FF}
 :root[data-theme=dark]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Inter,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
 button{font:inherit;color:inherit}
 a{color:var(--blue)}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
@@ -67,7 +68,7 @@ h1{font-size:clamp(22px,2vw,28px);line-height:1.2;letter-spacing:-.02em;margin:0
 .scr img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.006);cursor:zoom-in}
 .scr .mk{z-index:2}
 
-.mk{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:var(--blue);color:#fff;font:700 12px Inter,sans-serif;display:grid;place-items:center;box-shadow:0 2px 6px #0B123055;cursor:pointer;padding:0;transition:transform .18s}
+.mk{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:var(--blue);color:#fff;font:700 12px -apple-system,BlinkMacSystemFont,Inter,sans-serif;display:grid;place-items:center;box-shadow:0 2px 6px #0B123055;cursor:pointer;padding:0;transition:transform .18s}
 .mk.on{transform:translate(-50%,-50%) scale(1.3);background:var(--night);box-shadow:0 0 0 4px var(--cyan)}
 .phone.hide{display:none}
 .notes{background:var(--page);padding:24px 24px 40px 0}
