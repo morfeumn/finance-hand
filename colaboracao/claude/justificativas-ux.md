@@ -1,6 +1,6 @@
 # Justificativas de UI/UX do redesenho móvel · Claude
 
-**Base:** branch `claude/project-thread-8uu413` (PR #1), até o commit `0c06560`. As seções 14 a 16 cobrem os commits de interface posteriores a `c927458`. Os commits do painel de comparação (`colaboracao/claude/painel/`) e da camada de movimento não mudam o desenho das telas e ficam fora deste documento. Este documento acompanha o redesenho e é atualizado a cada commit novo.
+**Base:** branch `claude/project-thread-8uu413` (PR #1), até o commit `117f128`. As seções 14 a 18 cobrem os commits de interface posteriores a `c927458`. Os commits do painel de comparação (`colaboracao/claude/painel/`) e da camada de movimento não mudam o desenho das telas e ficam fora deste documento. Este documento acompanha o redesenho e é atualizado a cada commit novo.
 **Motivação geral:** a [crítica do comparativo móvel](critica-comparativo-mobile.md) e o [README do redesenho](redesenho/README.md).
 
 Cada mudança traz quatro partes: o que mudou, o princípio de UI/UX que a sustenta, a evidência (trecho da gravação ou captura) e o limite dessa evidência. Os tempos `mm:ss` referem-se à [gravação original](../referencias/finance-hand-visao-geral.mp4), conforme as capturas de `colaboracao/codex/comparativo-mobile/capturas/`. Não revi a gravação quadro a quadro para este documento.
@@ -230,7 +230,7 @@ Cada mudança traz quatro partes: o que mudou, o princípio de UI/UX que a suste
 
 **Limites.**
 - "Moderno" é um critério estético, sem teste com a equipe.
-- A paleta anterior (azul, turquesa, verde e uva) continua descrita no `STATUS.md`. A troca precisa ser registrada lá.
+- ~~A paleta anterior continuava descrita no `STATUS.md`.~~ Registrada no commit `0aa1b28`.
 - A aba ativa sem preenchimento fica menos saliente que antes. O traço tem 2 px de altura, o que pode passar despercebido em telas com brilho baixo.
 
 ## 16. Movimentação em linhas e algarismos tabulares
@@ -246,4 +246,37 @@ Cada mudança traz quatro partes: o que mudou, o princípio de UI/UX que a suste
 
 **Evidência.** Captura "depois" de Execução do orçamento no comparativo do Codex, registrada no item 5 da [crítica](critica-comparativo-mobile.md).
 
-**Limite.** O restante de Execução do orçamento continua com os seletores no corpo e com dois controles de período (o seletor e as abas Ano, Mês e Dia). Esse problema da crítica ainda está aberto.
+**Limite.** Os seletores no corpo e os dois controles de período foram resolvidos depois, no commit `0aa1b28` (seção 17).
+
+## 17. Execução do orçamento com um só controle de período
+
+**Commit:** `0aa1b28`.
+
+**O que mudou.** Execução do orçamento passou a usar o chip do cabeçalho para unidade e período, como Visão geral e Emendas. Os seletores saíram do corpo da página no celular. As abas Ano, Mês e Dia saíram do topo e foram para dentro do painel Movimentação, que é o único que elas alteram, com largura total sob o título. A Movimentação agora vem antes da Composição, na mesma ordem do computador.
+
+**Princípios.**
+- *Um controle por decisão:* o período do recorte (até quando) e a granularidade (por ano, mês ou dia) são duas perguntas diferentes. No topo, lado a lado, pareciam dois controles para a mesma coisa.
+- *Proximidade entre controle e efeito:* um controle deve ficar junto do que ele muda. Dentro do painel, fica claro que Ano, Mês e Dia afetam só a Movimentação ([NN/g, proximidade](https://www.nngroup.com/articles/gestalt-proximity/)).
+- *Estabilidade do layout:* com a Movimentação primeiro, trocar a granularidade não faz a tela pular quando a Composição aparece ou some (ela só existe na vista por ano).
+- *Consistência:* a terceira tela com o mesmo padrão de cabeçalho reforça onde a pessoa encontra o recorte.
+
+**Evidência.** Item 5 da [crítica](critica-comparativo-mobile.md), com a captura "depois" do comparativo do Codex. Gravação, 00:22, segundo a legenda que o painel de comparação usava.
+
+**Limite.** Não verifiquei se, no app original, as abas Ano, Mês e Dia também afetavam outros blocos da tela. Se afetassem, levá-las para dentro do painel restringiria esse uso.
+
+## 18. Tipografia do sistema da Apple
+
+**Commit:** `117774b`.
+
+**O que mudou.** A pilha de fontes passou a priorizar a fonte do sistema da Apple (SF Pro) em todas as larguras, inclusive no computador, que antes usava Segoe UI. Fora dos aparelhos Apple, a substituta é a Inter, que já estava no repositório.
+
+**Princípios.**
+- *Familiaridade com a plataforma:* no iPhone, a fonte do sistema faz o protótipo parecer nativo, o que segue as diretrizes de interface da Apple ([Apple HIG, tipografia](https://developer.apple.com/design/human-interface-guidelines/typography)).
+- *Consistência entre larguras:* a mesma família no celular e no computador evita que o produto pareça dois.
+- *Legibilidade de números:* SF Pro e Inter têm algarismos tabulares e tamanhos ópticos, úteis num painel financeiro (ver a seção 16).
+
+**Evidência.** Decisão registrada no `STATUS.md`. Não é um trecho da gravação.
+
+**Limites.**
+- No Windows e no Android, a pessoa vê a Inter, e não a SF Pro. A aparência varia conforme o aparelho.
+- A SF Pro não pode ser embutida por causa da licença. Por isso, a fidelidade fora da Apple depende da Inter.
