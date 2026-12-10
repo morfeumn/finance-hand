@@ -165,3 +165,76 @@
   [data-screen="inicio"] .hero-top { padding-top: 0; min-height: 0; }
   .finance-mobile .top-actions .search-top { width: 44px; min-width: 44px; }
 }
+
+/* ── Paleta "Noite" (10/12/2026) ─────────────────────────────────────────
+   Critério da Sabrina: transmitir modernidade e tecnologia.
+   Base nas cores da própria logo: azul-noite #111E52 e ciano #67E0FF.
+   Cabeçalho e saldo em azul-noite quase preto (#0B1230), com brilho sutil;
+   ciano só como sinal sobre fundo escuro; azul elétrico #2F4BEA para ações
+   sobre fundo claro. Contrastes medidos: branco/#0B1230 18,4:1; ciano/#0B1230
+   12,0:1; #2F4BEA/branco 6,3:1; #5A6480/#F5F7FB 5,5:1. */
+@media (max-width: 760px) {
+  body.finance-mobile {
+    --night: #0B1230;
+    --night-2: #16205A;
+    --cyan: #67E0FF;
+    --ink: #0E1630;
+    --muted: #5A6480;
+    --accent: #2F4BEA;
+    --accent-deep: #2438C4;
+    --page: #F5F7FB;
+    --line: #DDE2EE;
+    --signal: var(--cyan);
+    --violet: #EEF1FF;
+    --violet-ink: #2F4BEA;
+    --sky: #E8F7FC;
+    --sky-ink: #0E6E8C;
+    background: var(--page);
+  }
+  .finance-mobile .topbar { background: var(--night); }
+  [data-screen="inicio"] .hero {
+    background:
+      radial-gradient(120% 90% at 100% 0%, #2F4BEA55 0%, transparent 60%),
+      radial-gradient(80% 70% at 0% 100%, #67E0FF1f 0%, transparent 70%),
+      var(--night);
+  }
+  .finance-mobile .municipal-header:hover,
+  .finance-mobile .top-actions :is(.icon-button, .search-top):hover,
+  [data-screen="inicio"] .hero .on-dark:hover { background: #ffffff14; }
+  .finance-mobile .alert-top i { background: var(--cyan); border-color: var(--night); }
+  [data-screen="inicio"] .hero-heading p { color: #AAB4D6; }
+  [data-screen="inicio"] .hero-link svg { color: var(--cyan); }
+
+  .context-chip { background: #ffffff0f; border-color: #67E0FF40; }
+  .context-chip > svg:first-child { color: var(--cyan); }
+  .context-chip-period, .context-chip-period::before { color: #AAB4D6; }
+  .context-chip:hover { background: #ffffff1f; }
+
+  .finance-mobile .bottom-nav .nav-item.active { background: transparent; color: var(--accent); border-top-color: var(--accent); }
+  .finance-mobile .bottom-nav .nav-item:hover,
+  .finance-mobile .button.subtle:hover, .finance-mobile .button:hover { background: #EEF1FF; }
+  .finance-mobile .context-filters .select-control select:hover { background: #EEF1FF; border-color: #9AA8F5; }
+  .finance-mobile a.data-row:hover { background: #F0F3FF; }
+  .finance-mobile .module-card:hover { background: #EEF1FF; border-color: #9AA8F5; }
+  .finance-mobile .mini-progress, [data-screen="inicio"] .mini-progress { background: #E3E7F5; }
+  .finance-mobile .mini-progress i { background: var(--accent); }
+
+  .finance-mobile .paid { background: var(--accent); }
+  .finance-mobile .liquid { background: #7186F2; }
+  .finance-mobile .committed { background: #B4C0F8; }
+  .finance-mobile .available { background: #E3E7F5; border-color: #C9D0E6; }
+  .emenda-ring { background: radial-gradient(closest-side, #fff 76%, transparent 77%), conic-gradient(var(--accent) calc(var(--share) * 1%), #E3E7F5 0); }
+
+  /* Números com algarismos de mesma largura: leitura de painel financeiro. */
+  .finance-mobile :is(.hero-value, .metric strong, .row-side strong, .legend strong) { font-variant-numeric: tabular-nums; }
+}
+/* Execução do orçamento: os três valores de Movimentação quebravam no meio ("R$ 263.840.0 / 00").
+   No celular viram linhas (rótulo à esquerda, valor à direita), como os totais da Visão geral. */
+@media (max-width: 760px) {
+  .finance-mobile[data-screen="orcamento"] .panel .metrics { grid-template-columns: minmax(0, 1fr); gap: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .finance-mobile[data-screen="orcamento"] .panel .metric { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border: 0; border-radius: 0; padding: 12px 14px; }
+  .finance-mobile[data-screen="orcamento"] .panel .metric + .metric { border-top: 1px solid var(--line); }
+  .finance-mobile[data-screen="orcamento"] .panel .metric .tile { display: none; }
+  .finance-mobile[data-screen="orcamento"] .panel .metric .metric-label { margin: 0; }
+  .finance-mobile[data-screen="orcamento"] .panel .metric strong { font-size: .98rem; white-space: nowrap; }
+}
