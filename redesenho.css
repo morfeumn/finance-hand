@@ -294,3 +294,9 @@
 .tile.dept.pink { color: var(--pink-ink); }
 .tile.dept svg { width: 20px; height: 20px; stroke-width: 1.9; }
 .finance-mobile .data-row .tile.dept { width: 36px; height: 36px; border-radius: 10px; }
+
+/* Sentido do valor (10/12/2026): verde para entrada, vermelho para déficit ou perda; sem movimento fica na cor do texto. */
+.amount-gain { color: #15803D; }
+.amount-loss { color: #C62828; }
+.hero .amount-gain, .on-dark .amount-gain { color: #6EE7A1; }
+.hero .amount-loss, .on-dark .amount-loss { color: #FF9A94; }

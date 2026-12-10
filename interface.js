@@ -82,7 +82,13 @@ function totals(items) {
 const current = () => scoped(departamentos).map(snapshot);
 const balance = (item) => item.orcamento - item.empenhado;
 const scopeLabel = () => lookup(state.scope)?.nome || 'Município inteiro';
-const value = (amount) => state.hidden ? '••••••' : money(amount);
+// Cor pelo sentido do valor: verde para entrada (gain), vermelho para déficit ou perda (loss ou valor negativo), cor do texto para o resto e para zero.
+const tone = (amount, kind = '') => amount < 0 ? 'loss' : amount > 0 ? kind : '';
+const value = (amount, kind = '') => {
+  if (state.hidden) return '••••••';
+  const sense = tone(amount, kind);
+  return sense ? `<span class="amount-${sense}">${money(amount)}</span>` : money(amount);
+};
 
 function button(label, action, symbol, variant = '') {
   return `<button type="button" class="button ${variant}" data-action="${action}">${symbol ? icon(symbol, 18) : ''}<span>${label}</span></button>`;
@@ -168,16 +174,17 @@ function panel(title, subtitle, content, action = '', symbol = '') {
   return `<section class="panel"><div class="panel-head"><div>${symbol ? `<span class="tile violet">${icon(symbol, 18)}</span>` : ''}<div><h2>${title}</h2>${subtitle ? `<p>${subtitle}</p>` : ''}</div></div>${action}</div>${content}</section>`;
 }
 
-function metrics(entries) {
+function metrics(entries, { highlight = true } = {}) {
   // No celular: um valor em destaque e os demais em linhas de rótulo e valor, sem ícones decorativos.
-  if (phoneLayout.matches) {
-    const [[label, amount, , , note], ...rest] = entries;
-    return `<section class="summary-card"><div class="summary-hero"><span class="summary-label">${label}</span><strong>${value(amount)}</strong>${note ? `<small>${note}</small>` : ''}</div>${rest.length
-      ? `<dl class="summary-rows">${rest.map(([restLabel, restAmount]) => `<div><dt>${restLabel}</dt><dd>${value(restAmount)}</dd></div>`).join('')}</dl>` : ''}</section>`;
+  // A Visão geral já tem o saldo como destaque, então ali os três valores ficam em linhas iguais (highlight: false).
+  if (phoneLayout.matches && highlight) {
+    const [[label, amount, , , note, kind], ...rest] = entries;
+    return `<section class="summary-card"><div class="summary-hero"><span class="summary-label">${label}</span><strong>${value(amount, kind)}</strong>${note ? `<small>${note}</small>` : ''}</div>${rest.length
+      ? `<dl class="summary-rows">${rest.map(([restLabel, restAmount, , , , restKind]) => `<div><dt>${restLabel}</dt><dd>${value(restAmount, restKind)}</dd></div>`).join('')}</dl>` : ''}</section>`;
   }
-  return `<div class="metrics">${entries.map(([label, amount, symbol, color, note]) => `<div class="metric">
+  return `<div class="metrics">${entries.map(([label, amount, symbol, color, note, kind]) => `<div class="metric">
     <span class="tile ${color || 'violet'}">${icon(symbol, 19)}</span>
-    <span class="metric-label">${label}</span><strong>${value(amount)}</strong>${note ? `<small>${note}</small>` : ''}
+    <span class="metric-label">${label}</span><strong>${value(amount, kind)}</strong>${note ? `<small>${note}</small>` : ''}
     </div>`).join('')}</div>`;
 }
 
@@ -221,7 +228,7 @@ function alertItems(items) {
   const out = [];
   if (sum.fila) out.push({ title: 'Pagamentos há mais de 30 dias', meta: `${sum.lancamentos} empenhos liquidados`, amount: value(sum.fila), symbol: 'clock-3', color: 'sand', href: '#pagamentos' });
   if (high.length) out.push({ title: 'Orçamento acima de 90% empenhado', meta: high.map((item) => item.nome).join(' · '), symbol: 'triangle-alert', color: 'pink', href: '#secretarias' });
-  if (sum.livre < 0) out.push({ title: 'Déficit de recursos livres', meta: 'Confira a composição do saldo', amount: value(Math.abs(sum.livre)), symbol: 'wallet', color: 'pink', href: '#recursos' });
+  if (sum.livre < 0) out.push({ title: 'Déficit de recursos livres', meta: 'Confira a composição do saldo', amount: value(Math.abs(sum.livre), 'loss'), symbol: 'wallet', color: 'pink', href: '#recursos' });
   return out;
 }
 
@@ -251,7 +258,7 @@ function dashboard() {
           ['Orçamento', item.orcamento, 'chart-pie', 'violet', 'Valor autorizado'],
           ['Empenhado', item.empenhado, 'clipboard-list', 'sky', 'Valor reservado'],
           ['Saldo disponível', balance(item), 'banknote', 'mint', 'Orçamento menos empenhos'],
-        ])}
+        ], { highlight: false })}
         ${execPanel(item)}
       </div>
     </div>
@@ -421,7 +428,7 @@ function financeChart(item) {
   const points = factors.map((factor, index) => [12 + index * 476 / (factors.length - 1), 135 - factor * 114]);
   const path = points.map((point) => point.join(',')).join(' ');
   return panel('Evolução da arrecadação', recent ? 'Acumulado nos últimos 30 dias' : 'Acumulado no exercício até a data de corte', `
-    <div class="chart"><div class="chart-intro"><strong>${value(total)}</strong>
+    <div class="chart"><div class="chart-intro"><strong>${value(total, 'gain')}</strong>
     <div class="segments-control" aria-label="Intervalo do gráfico">${[['6', '6 meses'], ['30', '30 dias']].map(([key, label]) => `<button data-action="range/${key}" aria-pressed="${state.range === key}">${label}</button>`).join('')}</div></div>
     <div ${state.hidden ? 'hidden' : ''}><svg viewBox="0 0 500 150" role="img" aria-label="Gráfico de arrecadação acumulada" preserveAspectRatio="none">
       <defs><linearGradient id="chart-tint" x2="0%" y2="100%"><stop class="chart-tint" stop-color="#8059e7" stop-opacity=".25"/><stop class="chart-tint" offset="1" stop-color="#8059e7" stop-opacity=".02"/></linearGradient></defs>
@@ -430,7 +437,7 @@ function financeChart(item) {
       ${points.map(([x, y]) => `<circle class="chart-marker" cx="${x}" cy="${y}" r="4" fill="#6542c5" stroke="white" stroke-width="1.5"/>`).join('')}
     </svg><div class="chart-labels">${marks.map((label) => `<span>${label}</span>`).join('')}</div></div>
     <details class="chart-details"><summary>Ver valores do gráfico</summary><dl>${marks.map((label, index) =>
-      `<div><dt>${label}</dt><dd>${value(Math.round(total * factors[index]))}</dd></div>`).join('')}</dl></details></div>`);
+      `<div><dt>${label}</dt><dd>${value(Math.round(total * factors[index]), 'gain')}</dd></div>`).join('')}</dl></details></div>`);
 }
 
 function financeLinks() {
@@ -448,10 +455,10 @@ function financePage() {
     ${metrics(phoneLayout.matches ? [
       ['Saldo bancário hoje', Math.round(item.receita * .15), 'landmark', 'mint', 'Posição em ' + recortes[state.period].data],
       ['Disponibilidade contábil', Math.round(item.receita * .084), 'wallet', 'sand'],
-      ['Arrecadação no ano', item.receita, 'coins', 'violet'],
+      ['Arrecadação no ano', item.receita, 'coins', 'violet', '', 'gain'],
       ['Pagamentos no ano', item.pago, 'receipt-text', 'sky'],
     ] : [
-      ['Arrecadação no ano', item.receita, 'coins', 'violet'],
+      ['Arrecadação no ano', item.receita, 'coins', 'violet', '', 'gain'],
       ['Pagamentos no ano', item.pago, 'receipt-text', 'sky'],
       ['Saldo bancário', Math.round(item.receita * .15), 'landmark', 'mint'],
       ['Disponibilidade contábil', Math.round(item.receita * .084), 'wallet', 'sand'],
@@ -545,7 +552,7 @@ function supportingPage(key, origin) {
     case 'receitas':
       description = 'Veja os valores arrecadados até a data de corte.';
       content = financeChart(item) + panel('Arrecadação por secretaria', '', dataList(items, (entry) => row({
-        title: entry.nome, amount: value(entry.receita), symbol: deptIcon(entry), color: 'dept ' + entry.cor, href: '#secretarias/' + entry.id })));
+        title: entry.nome, amount: value(entry.receita, 'gain'), symbol: deptIcon(entry), color: 'dept ' + entry.cor, href: '#secretarias/' + entry.id })));
       break;
     case 'despesas':
       description = 'Consulte os valores empenhados, liquidados e pagos.';
@@ -584,7 +591,7 @@ function supportingPage(key, origin) {
     case 'reuniao':
       description = 'Revise e imprima um resumo do recorte atual.';
       content = `<div class="print-context"><strong>Jacarezinho · ${scopeLabel()}</strong><span>${recortes[state.period].nome} · dados até ${recortes[state.period].data}</span></div>` +
-        metrics([['Déficit de recursos livres', Math.abs(item.livre), 'wallet', 'pink'], ['Liquidado a pagar', item.liquidado - item.pago, 'receipt-text', 'sky'],
+        metrics([['Déficit de recursos livres', Math.abs(item.livre), 'wallet', 'pink', '', 'loss'], ['Liquidado a pagar', item.liquidado - item.pago, 'receipt-text', 'sky'],
           ['Saldo disponível', balance(item), 'banknote', 'mint']]) + execPanel(item) +
         panel('Alertas do recorte', '', dataList(alertItems(items), row)) +
         `<div class="action-strip">${button('Imprimir / Salvar em PDF', 'print', 'printer', 'primary')}</div>`;
