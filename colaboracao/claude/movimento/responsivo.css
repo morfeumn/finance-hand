@@ -13,10 +13,9 @@
 .data-row .row-main { min-width: 8ch; }
 
 /* Celular: alvos de toque com pelo menos 44 px de altura.
-   Mediram 36–42 px: segmentos Ano/Mês/Dia e 6 meses/30 dias (38), busca (42), marca no topo (36).
+   Mediram 36–42 px: segmentos Ano/Mês/Dia e 6 meses/30 dias (38), busca (42). (A marca do topo agora é .municipal-header, que já tem 44 px.)
    Passam no mínimo da WCAG 2.2 (2.5.8, 24 px), mas ficam abaixo dos 44 pt recomendados pela Apple. */
 @media (max-width: 760px) {
   .segments-control button { min-height: 44px; }
   .search-field input, #list-search { min-height: 44px; }
-  .mobile-brand { min-height: 44px; display: inline-flex; align-items: center; }
 }
