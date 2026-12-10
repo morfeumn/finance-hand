@@ -114,6 +114,7 @@ function header(key) {
     <div class="top-actions">
       <button type="button" class="search-top" data-action="search" aria-label="Buscar módulos, secretarias e registros">${icon('search', 19)}<span>Buscar no painel</span></button>
       <a class="icon-button alert-top" href="#alertas" aria-label="Abrir alertas">${icon('bell', 20)}<i aria-hidden="true"></i></a>
+      <button type="button" class="icon-button profile-top" data-action="profile" aria-label="Abrir perfil">${icon('circle-user-round', 21)}</button>
     </div>`;
   const origin = getRoute().id;
   const mobileSection = principal.includes(key) ? key
@@ -726,6 +727,10 @@ document.addEventListener('click', (event) => {
     mask: () => { state.hidden = !state.hidden; render('[data-action="mask"]'); announce(state.hidden ? 'Valores ocultos' : 'Valores visíveis'); },
     'scope-dotacoes': () => { state.scope = parameter; location.hash = 'dotacoes'; },
     'open-execution': () => { state.unit = 'ano'; },
+    profile: () => modal('Perfil', `<div class="profile-card"><span class="profile-avatar">${icon('circle-user-round', 28)}</span>
+      <div><strong>Equipe de finanças</strong><small>Prefeitura de Jacarezinho · protótipo</small></div></div>
+      <div class="action-strip">${helpButton()}</div>
+      <p class="context-note">${icon('info', 15)} Conta fictícia. No app, aqui ficam os dados da pessoa e a saída da conta.</p>`),
     'emenda-tipo': () => { state.filter = parameter || ''; renderResults(); },
     context: () => modal('Recorte do painel', `${contextFilters()}
       <p class="context-note">${icon('info', 15)} Os valores do protótipo são fictícios.</p>`),
