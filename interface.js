@@ -1,0 +1,713 @@
+const $ = (selector) => document.querySelector(selector);
+const money = (value) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }).format(value);
+const integer = (value) => new Intl.NumberFormat('pt-BR').format(value);
+const percent = (part, total) => total ? new Intl.NumberFormat('pt-BR', { style: 'percent', maximumFractionDigits: 1 }).format(part / total) : '0%';
+const normalize = (value) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const esc = (value) => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+
+function icon(name, size = 20) {
+  const nodes = lucide[name].map(([tag, attrs]) => '<' + tag + ' ' + Object.entries(attrs).map(([key, value]) => key + '="' + value + '"').join(' ') + ' />').join('');
+  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + nodes + '</svg>';
+}
+
+const menu = {
+  inicio: ['Visão geral', 'layout-dashboard'],
+  secretarias: ['Secretarias', 'building-2'],
+  financeiro: ['Financeiro', 'chart-no-axes-combined'],
+  emendas: ['Emendas', 'flag'],
+  orcamento: ['Execução do orçamento', 'chart-pie'],
+  dotacoes: ['Dotações', 'files'],
+  compromissos: ['Compromissos', 'clipboard-list'],
+  fornecedores: ['Fornecedores', 'users-round'],
+  alertas: ['Alertas', 'bell'],
+  recursos: ['Recursos livres', 'wallet'],
+  receitas: ['Arrecadações', 'coins'],
+  pagamentos: ['Fila de pagamento', 'clock-3'],
+  despesas: ['Despesas', 'receipt-text'],
+  indices: ['Índices legais', 'scale'],
+  projecao: ['Projeção de fim de ano', 'chart-line'],
+  fontes: ['Fontes de recurso', 'landmark'],
+  reuniao: ['Para a reunião', 'file-text'],
+};
+const principal = ['inicio', 'secretarias', 'financeiro', 'emendas'];
+const overviewFlow = new Set(['inicio', 'orcamento', 'recursos', 'alertas', 'pagamentos']);
+const operacao = ['orcamento', 'dotacoes', 'compromissos', 'fornecedores'];
+const secondary = ['recursos', 'receitas', 'pagamentos', 'despesas', 'indices', 'projecao', 'fontes', 'reuniao'];
+const definitions = [
+  ['Orçamento', 'Valor previsto para as despesas no recorte selecionado.'],
+  ['Empenhado', 'Parte do orçamento reservada para uma obrigação.'],
+  ['Liquidado', 'Parte empenhada cuja entrega ou prestação foi verificada. O valor pode incluir pagamentos já realizados.'],
+  ['Pago', 'Parte liquidada que já foi desembolsada.'],
+  ['Saldo disponível', 'Orçamento menos o valor empenhado.'],
+  ['Recursos livres', 'Recursos sem destinação vinculada neste painel. O saldo financeiro e o saldo disponível do orçamento medem coisas diferentes.'],
+  ['Compromissos em aberto', 'Valores empenhados que ainda precisam ser liquidados ou pagos.'],
+];
+const state = { scope: 'municipio', period: 'dez', hidden: false, query: '', filter: '', sort: '', range: '6', unit: 'ano' };
+
+function getRoute() {
+  const [key, id] = location.hash.slice(1).split('/');
+  return menu[key] ? { key, id } : { key: 'inicio' };
+}
+
+function lookup(id) {
+  return departamentos.find((item) => item.id === id);
+}
+
+function scoped(items) {
+  return items.filter((item) => state.scope === 'municipio' || (item.sec || item.id) === state.scope);
+}
+
+function snapshot(item) {
+  const period = recortes[state.period];
+  return {
+    ...item,
+    orcamento: item.orcamento,
+    empenhado: Math.round(item.empenhado * period.fator),
+    liquidado: Math.round(item.liquidado * period.fator),
+    pago: Math.round(item.pago * period.fator),
+    receita: Math.round((item.receita || 0) * period.fator),
+    livre: Math.round((item.livre || 0) * period.caixa),
+    fila: Math.round((item.fila || 0) * period.caixa),
+  };
+}
+
+function totals(items) {
+  const fields = ['orcamento', 'empenhado', 'liquidado', 'pago', 'receita', 'livre', 'fila', 'lancamentos'];
+  return Object.fromEntries(fields.map((field) => [field, items.reduce((sum, item) => sum + (item[field] || 0), 0)]));
+}
+
+const current = () => scoped(departamentos).map(snapshot);
+const balance = (item) => item.orcamento - item.empenhado;
+const scopeLabel = () => lookup(state.scope)?.nome || 'Município inteiro';
+const value = (amount) => state.hidden ? '••••••' : money(amount);
+
+function button(label, action, symbol, variant = '') {
+  return `<button type="button" class="button ${variant}" data-action="${action}">${symbol ? icon(symbol, 18) : ''}<span>${label}</span></button>`;
+}
+
+function jump(key, label = menu[key][0], variant = 'button', symbol = 'arrow-right') {
+  return `<a href="#${key}" class="${variant}"><span>${label}</span>${icon(symbol, 17)}</a>`;
+}
+
+function navItem(key, active, current = 'page') {
+  return `<a class="nav-item${active === key ? ' active' : ''}" href="#${key}" ${active === key ? `aria-current="${current}"` : ''}>${icon(menu[key][1], 19)}<span>${menu[key][0]}</span></a>`;
+}
+
+function header(key) {
+  const moreActive = !principal.includes(key);
+  const brand = key === 'inicio' ? 'finance-hand-bricolage-melete.svg' : 'finance-hand-com-mao.svg';
+  const sharedHeader = overviewFlow.has(key);
+  $('#sidebar').innerHTML = `
+    <a href="#inicio" class="brand"><img src="marca/${brand}" alt="Finance Hand"></a>
+    <div class="side-context"><span class="side-context-icon">${icon('landmark', 19)}</span><div><strong>Jacarezinho</strong><small>Gestão municipal</small></div></div>
+    <nav aria-label="Menu principal"><p>PAINEL</p>${principal.map((item) => navItem(item, key)).join('')}
+      <p>ACOMPANHAMENTO</p>${operacao.map((item) => navItem(item, key)).join('')}
+      <button class="nav-item${moreActive && !operacao.includes(key) ? ' active' : ''}" data-action="more">${icon('ellipsis', 19)}<span>Mais módulos</span></button>
+    </nav>
+    <div class="side-help"><button class="nav-item" data-action="help">${icon('circle-help', 19)}<span>Glossário</span></button></div>`;
+  $('#topbar').innerHTML = `
+    <div class="top-context">
+      ${sharedHeader ? `<a href="#inicio" class="municipal-header" aria-label="Finance Hand, Visão geral">
+        <img src="marca/finance-hand-assinatura-claude-branca.svg" alt="Finance Hand">
+      </a>` : '<a href="#inicio" class="mobile-brand"><img src="marca/finance-hand-tipografica.svg" alt="Finance Hand"></a>'}
+      <span class="top-location">${icon('landmark', 16)}<strong>Jacarezinho</strong></span>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="search-top" data-action="search" aria-label="Buscar módulos, secretarias e registros">${icon('search', 19)}<span>Buscar no painel</span></button>
+      <a class="icon-button alert-top" href="#alertas" aria-label="Abrir alertas">${icon('bell', 20)}<i aria-hidden="true"></i></a>
+    </div>`;
+  const origin = getRoute().id;
+  const mobileSection = sharedHeader && key !== 'inicio'
+    ? (key === 'alertas' || ['inicio', 'alertas'].includes(origin) ? 'inicio' : 'financeiro')
+    : key;
+  $('#bottom-nav').innerHTML = principal.map((item) => navItem(item, mobileSection, mobileSection === key ? 'page' : 'location')).join('') +
+    `<button type="button" class="nav-item${!principal.includes(mobileSection) ? ' active' : ''}" data-action="more">${icon('menu', 19)}<span>Mais</span></button>`;
+}
+
+function scopeOptions(municipality = 'Município inteiro') {
+  const units = [{ id: 'municipio', nome: municipality }, ...departamentos];
+  return units.map((item) => `<option value="${item.id}"${item.id === state.scope ? ' selected' : ''}>${item.nome}</option>`).join('');
+}
+
+function contextFilters() {
+  const mobileFlow = phoneLayout.matches && overviewFlow.has(getRoute().key);
+  const scope = scopeOptions(mobileFlow ? 'Jacarezinho' : 'Município inteiro');
+  const periods = Object.entries(recortes).reverse().map(([key, item]) => `<option value="${key}"${key === state.period ? ' selected' : ''}>${item.nome}</option>`).join('');
+  return `<div class="context-filters"><label class="select-control">${icon('building-2', 17)}<span class="sr-only context-filter-label">Unidade do painel</span><select id="scope">${scope}</select>${icon('chevron-down', 15)}</label>
+    <label class="select-control">${icon('calendar-days', 17)}<span class="sr-only context-filter-label">Período do painel</span><select id="period">${periods}</select>${icon('chevron-down', 15)}</label></div>`;
+}
+
+function page(title, subtitle, content, parent = '') {
+  const route = getRoute().key;
+  const filters = contextFilters();
+  const context = phoneLayout.matches && overviewFlow.has(route) && route !== 'inicio'
+    ? `<div class="detail-report-context">${filters}<span class="detail-demo">${icon('info', 15)} Dados fictícios</span></div>`
+    : filters;
+  return `${parent ? `<a href="#${parent}" class="back">${icon('arrow-left', 16)} ${menu[parent][0]}</a>` : ''}
+    <div class="page-head"><div><h1>${title}</h1><p>${subtitle}</p></div>${context}</div>${content}`;
+}
+
+function panel(title, subtitle, content, action = '', symbol = '') {
+  return `<section class="panel"><div class="panel-head"><div>${symbol ? `<span class="tile violet">${icon(symbol, 18)}</span>` : ''}<div><h2>${title}</h2>${subtitle ? `<p>${subtitle}</p>` : ''}</div></div>${action}</div>${content}</section>`;
+}
+
+function metrics(entries) {
+  return `<div class="metrics">${entries.map(([label, amount, symbol, color, note]) => `<div class="metric">
+    <span class="tile ${color || 'violet'}">${icon(symbol, 19)}</span>
+    <span class="metric-label">${label}</span><strong>${value(amount)}</strong>${note ? `<small>${note}</small>` : ''}
+    </div>`).join('')}</div>`;
+}
+
+function row({ title, meta = '', amount = '', tag = '', tagClass = '', href = '', initials = '', color = 'violet', symbol = '', pct }) {
+  const block = `${initials || symbol ? `<span class="tile ${color}">${initials || icon(symbol, 18)}</span>` : ''}
+    <span class="row-main"><strong>${title}</strong>${meta ? `<small>${meta}</small>` : ''}</span>
+    <span class="row-side">${amount ? `<strong>${amount}</strong>` : ''}${pct !== undefined ? `<span class="mini-progress" aria-hidden="true"><i style="--fill:${pct}%"></i></span>` : ''}${tag ? `<span class="badge ${tagClass}">${tag}</span>` : ''}</span>
+    ${href ? icon('chevron-right', 16) : ''}`;
+  return href ? `<a href="${href}" class="data-row">${block}</a>` : `<div class="data-row">${block}</div>`;
+}
+
+function dataList(items, render) {
+  return items.length ? `<div class="data-list">${items.map(render).join('')}</div>` : '<div class="empty"><strong>Nenhum resultado neste recorte</strong><p>Altere a busca, a unidade ou os filtros para ver mais registros.</p></div>';
+}
+
+function departmentRow(item) {
+  const fraction = item.empenhado / item.orcamento;
+  return row({ title: item.nome, meta: `${value(balance(item))} de saldo disponível`, amount: percent(item.empenhado, item.orcamento),
+    pct: Math.round(fraction * 100), color: item.cor, initials: item.sigla, href: '#secretarias/' + item.id });
+}
+
+function execPanel(item) {
+  const steps = [
+    ['Pago', item.pago, 'paid'],
+    ['Liquidado a pagar', item.liquidado - item.pago, 'liquid'],
+    ['A liquidar', item.empenhado - item.liquidado, 'committed'],
+    ['Saldo disponível', balance(item), 'available'],
+  ];
+  const title = phoneLayout.matches && getRoute().key === 'orcamento' ? 'Composição do orçamento' : 'Execução do orçamento';
+  return panel(title, 'Distribuição do orçamento autorizado',
+    `<div class="exec-body"><div class="exec-summary"><strong>${percent(item.empenhado, item.orcamento)}</strong><span>empenhado</span></div>
+    <div class="segments" aria-hidden="true">${steps.map(([, amount, color]) => `<i class="${color}" style="--share:${Math.max(amount, 0)}"></i>`).join('')}</div>
+    <div class="legend">${steps.map(([label, amount, color]) => `<div><span><i class="${color}"></i>${label}</span><strong>${value(amount)}</strong></div>`).join('')}</div></div>`,
+    getRoute().key === 'inicio' ? jump('orcamento', 'Detalhes', 'text-link') : button('Glossário', 'help', 'circle-help', 'subtle small'));
+}
+
+function alertItems(items) {
+  const sum = totals(items);
+  const high = items.filter((item) => item.empenhado / item.orcamento > .9);
+  const out = [];
+  if (sum.fila) out.push({ title: 'Pagamentos há mais de 30 dias', meta: `${sum.lancamentos} empenhos liquidados`, amount: value(sum.fila), symbol: 'clock-3', color: 'sand', href: '#pagamentos' });
+  if (high.length) out.push({ title: 'Orçamento acima de 90% empenhado', meta: high.map((item) => item.nome).join(' · '), symbol: 'triangle-alert', color: 'pink', href: '#secretarias' });
+  if (sum.livre < 0) out.push({ title: 'Déficit de recursos livres', meta: 'Confira a composição do saldo', amount: value(Math.abs(sum.livre)), symbol: 'wallet', color: 'pink', href: '#recursos' });
+  return out;
+}
+
+function dashboard() {
+  const list = current();
+  const item = totals(list);
+  const alerts = alertItems(list).filter((alert) => alert.href !== '#recursos');
+  const departments = [...list].sort((a, b) => b.empenhado / b.orcamento - a.empenhado / a.orcamento).slice(0, 4);
+  const status = item.livre < 0 ? 'Déficit' : item.livre > 0 ? 'Saldo positivo' : 'Em equilíbrio';
+  const statusClass = item.livre < 0 ? '' : ' positive';
+  const mark = item.livre < 0 ? 'arrow-down-right' : 'check';
+  return page('Visão geral', 'Execução do orçamento e pendências do município.', `
+    <div class="overview-source"><span>${icon('info', 15)} Demonstração com dados fictícios</span></div>
+    <div class="dashboard-top">
+      <section class="hero" aria-labelledby="saldo-title">
+        <div class="hero-top"><span class="hero-icon">${icon('wallet', 21)}</span><button class="icon-button on-dark" type="button" aria-label="${state.hidden ? 'Mostrar valores' : 'Ocultar valores'}" data-action="mask">${icon(state.hidden ? 'eye-off' : 'eye', 20)}</button></div>
+        <div class="hero-heading">
+          <h2 id="saldo-title">Recursos livres</h2>
+          <p>${scopeLabel()} <span aria-hidden="true">·</span> posição em ${recortes[state.period].data}</p>
+        </div>
+        <strong class="hero-value">${value(item.livre)}</strong>
+        <div class="hero-bottom"><span class="hero-status${statusClass}">${icon(mark, 15)}${status}</span>
+          ${jump('recursos', 'Entender o saldo', 'hero-link', 'arrow-up-right')}</div>
+      </section>
+      <div class="overview-right">
+        ${metrics([
+          ['Orçamento', item.orcamento, 'chart-pie', 'violet', 'Valor autorizado'],
+          ['Empenhado', item.empenhado, 'clipboard-list', 'sky', 'Valor reservado'],
+          ['Saldo disponível', balance(item), 'banknote', 'mint', 'Orçamento menos empenhos'],
+        ])}
+        ${execPanel(item)}
+      </div>
+    </div>
+    <div class="dashboard-bottom">
+      ${panel('Pontos de atenção', '', alerts.length ? dataList(alerts, row) :
+        '<div class="empty"><strong>Sem pendências em destaque</strong><p>Não há pagamentos acima de 30 dias nem execução acima de 90% neste recorte.</p></div>',
+        jump('alertas', 'Abrir alertas', 'text-link'))}
+      ${panel('Secretarias', 'Percentual empenhado e saldo disponível', dataList(departments, departmentRow),
+        jump('secretarias', list.length === 1 ? 'Abrir secretarias' : 'Ver todas', 'text-link'))}
+    </div>`);
+}
+
+function searchTools(placeholder, choices = [], sorts = []) {
+  return `<div class="list-tools"><label class="search-field">${icon('search', 18)}<span class="sr-only">${placeholder}</span><input type="search" id="list-search" value="${esc(state.query)}" placeholder="${placeholder}"></label>
+  ${choices.length ? selectList('list-filter', 'Filtrar por', choices, state.filter, 'list-filter') : ''}
+  ${sorts.length ? selectList('list-sort', 'Ordenar por', sorts, state.sort, 'chevrons-up-down') : ''}
+  </div>`;
+}
+
+function selectList(id, label, choices, currentValue, symbol) {
+  return `<label class="select-control">${icon(symbol, 17)}<span class="sr-only">${label}</span><select id="${id}">${choices.map(([key, title]) => `<option value="${key}"${key === currentValue ? ' selected' : ''}>${title}</option>`).join('')}</select>${icon('chevron-down', 15)}</label>`;
+}
+
+function match(...parts) {
+  return normalize(parts.join(' ')).includes(normalize(state.query.trim()));
+}
+
+function listPanel(title, placeholder, list, filters = [], sorts = [], action = '') {
+  return panel(title, '', searchTools(placeholder, filters, sorts) + `<div id="results">${list}</div>`, action);
+}
+
+function secretaryPage(id) {
+  const selected = lookup(id);
+  if (selected) {
+    const item = snapshot(selected);
+    const alerts = alertItems([item]);
+    return page(item.nome, 'Execução e pendências da secretaria.', `
+      ${ledgerMetrics(item)}${execPanel(item)}
+      ${panel('Pendências da secretaria', '', dataList(alerts, (alert) => row({ ...alert, href: alert.href === '#secretarias' ? '' : alert.href })))}
+      <div class="action-strip">${button('Ver dotações desta secretaria', 'scope-dotacoes/' + id, 'files', 'primary')}</div>`, 'secretarias');
+  }
+  return page('Secretarias', 'Consulte o saldo e o orçamento empenhado por unidade.',
+    listPanel('Execução por secretaria', 'Buscar secretaria', secretaryResults(), [],
+      [['', 'Maior % empenhado'], ['saldo', 'Maior saldo'], ['nome', 'Nome (A–Z)']]));
+}
+
+function secretaryResults() {
+  const sort = {
+    saldo: (a, b) => balance(b) - balance(a),
+    nome: (a, b) => a.nome.localeCompare(b.nome, 'pt-BR'),
+  };
+  return dataList(current().filter((item) => match(item.nome)).sort(sort[state.sort] || ((a, b) => b.empenhado / b.orcamento - a.empenhado / a.orcamento)), departmentRow);
+}
+
+function ledgerMetrics(item) {
+  return metrics([
+    ['Orçamento', item.orcamento, 'chart-pie', 'violet'],
+    ['Empenhado', item.empenhado, 'clipboard-list', 'sky'],
+    ['Liquidado', item.liquidado, 'receipt-text', 'sand'],
+    ['Pago', item.pago, 'banknote', 'mint'],
+  ]);
+}
+
+function breadDetail(item, key, subtitle, extra = '') {
+  return page(item.nome, subtitle, ledgerMetrics(item) + execPanel(item) + extra, key);
+}
+
+function dotRows() {
+  return scoped(dotacoes).filter((item) => !item.ano).map(snapshot).filter((item) =>
+    match(item.id, item.nome, item.meta, lookup(item.sec).nome) &&
+      (!state.filter || (state.filter === 'saldo' ? balance(item) > 0 : balance(item) <= 0)))
+    .sort((a, b) => state.sort === 'codigo' ? a.id.localeCompare(b.id) : balance(b) - balance(a));
+}
+
+function dotResults() {
+  return dataList(dotRows(), (item) => row({ title: item.nome, meta: `${item.id} · ${lookup(item.sec).nome} · ${item.meta}`,
+    amount: value(balance(item)), tag: 'Saldo disponível', symbol: 'files', href: '#dotacoes/' + item.id }));
+}
+
+function dotPage(id) {
+  const found = scoped(dotacoes).find((item) => item.id === id);
+  if (found) return breadDetail(found.ano ? found : snapshot(found), 'dotacoes',
+    `Dotação ${found.id} · ${lookup(found.sec).nome}${found.ano ? ' · Exercício ' + found.ano : ''} · ${found.meta}`);
+  return page('Dotações', 'Localize a verba pela secretaria, pela fonte ou pelo código.',
+    listPanel('Lista de dotações', 'Buscar dotação', dotResults(), [['', 'Todos os saldos'], ['saldo', 'Com saldo'], ['sem', 'Sem saldo']],
+      [['', 'Maior saldo'], ['codigo', 'Código']], button('Planilha CSV', 'csv/dotacoes', 'download', 'small')));
+}
+
+function emendaRows() {
+  return scoped(emendas).filter((item) => state.filter === 'historico' ? item.ano < 2026 : item.ano === 2026)
+    .filter((item) => match(item.nome, item.tipo, lookup(item.sec).nome) &&
+      (!['Individual', 'Bancada'].includes(state.filter) || item.tipo === state.filter))
+    .map((item) => item.ano === 2026 ? snapshot(item) : item);
+}
+
+function emendaStatus(item) {
+  if (!item.empenhado) return ['A empenhar', 'neutral'];
+  if (item.pago >= item.orcamento) return ['Pago', 'mint'];
+  return ['Em execução', 'sand'];
+}
+
+function emendaResults() {
+  return dataList(emendaRows(), (item) => {
+    const [tag, tagClass] = emendaStatus(item);
+    return row({ title: item.nome, meta: `${item.tipo} · ${lookup(item.sec).nome} · ${item.ano}`, amount: value(item.orcamento),
+      tag, tagClass, symbol: 'flag', href: '#emendas/' + item.id });
+  });
+}
+
+function emendaPage(id) {
+  const item = scoped(emendas).find((entry) => entry.id === id);
+  if (item) return breadDetail(item.ano === 2026 ? snapshot(item) : item, 'emendas', `${item.tipo} · ${lookup(item.sec).nome} · Exercício ${item.ano}`,
+    `<div class="action-strip">${jump('dotacoes/' + item.acao, 'Ver orçamento da ação', 'button primary')}</div>`);
+  return page('Emendas', 'Acompanhe a destinação da verba e o estágio de cada emenda.',
+    `<div id="emenda-metrics">${ledgerMetrics(totals(emendaRows()))}</div>` +
+    listPanel('Lista de emendas', 'Buscar emenda', emendaResults(), [['', 'Exercício atual · Todos os tipos'], ['Individual', 'Individuais'],
+      ['Bancada', 'De bancada'], ['historico', 'Anos anteriores']]));
+}
+
+function financeChart(item) {
+  const recent = state.range === '30';
+  const marks = recent ? (state.period === 'dez' ? ['10 nov', '20 nov', '30 nov', '09 dez'] : ['01 nov', '10 nov', '20 nov', '30 nov'])
+    : (state.period === 'dez' ? ['Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'] : ['Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov']);
+  const factors = recent ? [.22, .37, .67, 1] : [.19, .34, .52, .67, .86, 1];
+  const total = recent ? Math.round(item.receita * .075) : item.receita;
+  const points = factors.map((factor, index) => [12 + index * 476 / (factors.length - 1), 135 - factor * 114]);
+  const path = points.map((point) => point.join(',')).join(' ');
+  return panel('Evolução da arrecadação', recent ? 'Acumulado nos últimos 30 dias' : 'Acumulado no exercício até a data de corte', `
+    <div class="chart"><div class="chart-intro"><strong>${value(total)}</strong>
+    <div class="segments-control" aria-label="Intervalo do gráfico">${[['6', '6 meses'], ['30', '30 dias']].map(([key, label]) => `<button data-action="range/${key}" aria-pressed="${state.range === key}">${label}</button>`).join('')}</div></div>
+    <div ${state.hidden ? 'hidden' : ''}><svg viewBox="0 0 500 150" role="img" aria-label="Gráfico de arrecadação acumulada" preserveAspectRatio="none">
+      <defs><linearGradient id="chart-tint" x2="0%" y2="100%"><stop stop-color="#8059e7" stop-opacity=".25"/><stop offset="1" stop-color="#8059e7" stop-opacity=".02"/></linearGradient></defs>
+      <path d="M12 35H488M12 85H488M12 135H488" stroke="#e5dff0" stroke-dasharray="4 5"/>
+      <polygon points="12,135 ${path} 488,135" fill="url(#chart-tint)"/><polyline points="${path}" fill="none" stroke="#6542c5" stroke-width="3" vector-effect="non-scaling-stroke"/>
+      ${points.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="#6542c5" stroke="white" stroke-width="1.5"/>`).join('')}
+    </svg><div class="chart-labels">${marks.map((label) => `<span>${label}</span>`).join('')}</div></div>
+    <details class="chart-details"><summary>Ver valores do gráfico</summary><dl>${marks.map((label, index) =>
+      `<div><dt>${label}</dt><dd>${value(Math.round(total * factors[index]))}</dd></div>`).join('')}</dl></details></div>`);
+}
+
+function financeLinks() {
+  return `<div class="module-grid">${['orcamento', 'recursos', 'receitas', 'pagamentos', 'despesas', 'projecao', 'indices', 'fontes'].map(moduleCard).join('')}</div>`;
+}
+
+function moduleCard(key) {
+  const [title, symbol] = menu[key];
+  return `<a class="module-card" href="#${key}"><span class="tile violet">${icon(symbol, 18)}</span><strong>${title}</strong>${icon('chevron-right', 16)}</a>`;
+}
+
+function financePage() {
+  const item = totals(current());
+  return page('Financeiro', 'Consulte a arrecadação, os pagamentos e as disponibilidades.', `
+    ${metrics([
+      ['Arrecadação no ano', item.receita, 'coins', 'violet'],
+      ['Pagamentos no ano', item.pago, 'receipt-text', 'sky'],
+      ['Saldo bancário', Math.round(item.receita * .15), 'landmark', 'mint'],
+      ['Disponibilidade contábil', Math.round(item.receita * .084), 'wallet', 'sand'],
+    ])}${financeChart(item)}${panel('Módulos financeiros', '', financeLinks())}`);
+}
+
+function executionPage(origin) {
+  const items = current();
+  const item = totals(items);
+  const fractions = { ano: 1, mes: .075, dia: .003 };
+  const factor = fractions[state.unit];
+  const unitNames = { ano: 'No exercício', mes: 'No mês do recorte', dia: 'No último dia de referência' };
+  const movement = (amount) => Math.round(amount * factor);
+  const tabs = `<div class="segments-control" aria-label="Granularidade da execução">${[['ano', 'Ano'], ['mes', 'Mês'], ['dia', 'Dia']].map(([key, title]) =>
+    `<button data-action="unit/${key}" aria-pressed="${state.unit === key}">${title}</button>`).join('')}</div>`;
+  const movementMetrics = metrics([
+    ['Empenhado', movement(item.empenhado), 'clipboard-list', 'violet'],
+    ['Liquidado', movement(item.liquidado), 'receipt-text', 'sky'],
+    ['Pago', movement(item.pago), 'banknote', 'mint'],
+  ]);
+  const breakdown = state.unit === 'ano' ? execPanel(item) : '';
+  const movementPanel = panel('Movimentação', unitNames[state.unit], movementMetrics, phoneLayout.matches ? '' : tabs);
+  const summary = phoneLayout.matches
+    ? `<div class="execution-period">${tabs}</div>${breakdown}${movementPanel}`
+    : movementPanel + breakdown;
+  return page('Execução do orçamento', 'Veja em que etapa estão as verbas deste recorte.',
+    summary + panel('Por secretaria', 'Movimentação paga no período', dataList(items, (entry) => row({ title: entry.nome, amount: value(movement(entry.pago)),
+      meta: `Empenhado ${value(movement(entry.empenhado))}`, initials: entry.sigla, color: entry.cor, href: '#secretarias/' + entry.id }))),
+    origin === 'inicio' ? 'inicio' : 'financeiro');
+}
+
+function supplierRows() {
+  return scoped(fornecedores).filter((item) => match(item.nome, item.id, lookup(item.sec).nome))
+    .map((item) => ({ ...item, valor: Math.round(item.valor * recortes[state.period].fator) }));
+}
+
+function supplierResults() {
+  return dataList(supplierRows(), (item) => row({ title: item.nome, amount: value(item.valor),
+    meta: state.period === 'dez' ? item.meta : lookup(item.sec).nome + ' · acumulado até novembro', symbol: 'briefcase-business' }));
+}
+
+function supplierPage() {
+  const all = scoped(fornecedores);
+  const amount = all.reduce((sum, item) => sum + Math.round(item.valor * recortes[state.period].fator), 0);
+  return page('Fornecedores', 'Consulte pagamentos por fornecedor ou secretaria.',
+    metrics([['Pago aos fornecedores da amostra', amount, 'banknote', 'mint']]) +
+    listPanel('Pagamentos por fornecedor', 'Buscar fornecedor ou código', supplierResults(), [], [],
+      button('Planilha CSV', 'csv/fornecedores', 'download', 'small')), 'financeiro');
+}
+
+function openRows(key) {
+  return current().filter((item) => match(item.nome) && (key !== 'pagamentos' || item.fila))
+    .sort((a, b) => key === 'pagamentos' ? b.fila - a.fila : (b.empenhado - b.pago) - (a.empenhado - a.pago));
+}
+
+function commitResults(key) {
+  return dataList(openRows(key), (item) => row({ title: item.nome, amount: value(key === 'pagamentos' ? item.fila : item.empenhado - item.pago),
+    meta: key === 'pagamentos' ? `${integer(item.lancamentos)} empenhos liquidados há mais de 30 dias` : `${value(item.liquidado - item.pago)} a pagar`,
+    initials: item.sigla, color: item.cor, href: '#secretarias/' + item.id }));
+}
+
+function commitments(key, origin) {
+  const item = totals(current());
+  const queue = key === 'pagamentos';
+  const entries = queue
+    ? [['Liquidado a pagar', item.liquidado - item.pago, 'wallet', 'violet'], ['Há mais de 30 dias', item.fila, 'clock-3', 'sand']]
+    : [['Em aberto', item.empenhado - item.pago, 'wallet', 'violet'], ['Liquidado a pagar', item.liquidado - item.pago, 'receipt-text', 'sky'],
+        ['A liquidar', item.empenhado - item.liquidado, 'clock-3', 'sand']];
+  return page(menu[key][0], queue ? 'Acompanhe obrigações liquidadas e pendências antigas.' : 'Acompanhe o que falta liquidar e pagar.',
+    metrics(entries) + listPanel(queue ? 'Pendências há mais de 30 dias' : 'Valores em aberto por secretaria', 'Buscar secretaria', commitResults(key)),
+    queue && ['inicio', 'alertas'].includes(origin) ? origin : 'financeiro');
+}
+
+function supportingPage(key, origin) {
+  const items = current();
+  const item = totals(items);
+  let content = '';
+  let description = '';
+  switch (key) {
+    case 'alertas':
+      description = 'Identifique pendências e abra o módulo que contém os detalhes.';
+      content = panel('Alertas no recorte', '', dataList(alertItems(items), (entry) => row({
+        ...entry, href: phoneLayout.matches && ['#pagamentos', '#recursos'].includes(entry.href) ? entry.href + '/alertas' : entry.href,
+      })));
+      break;
+    case 'recursos':
+      description = 'Acompanhe o saldo financeiro das fontes livres.';
+      content = metrics([['Saldo de recursos livres', item.livre, 'wallet', 'violet',
+        phoneLayout.matches ? 'Posição em ' + recortes[state.period].data : '']]) +
+        panel('Saldo por secretaria', 'Valores negativos indicam déficit', dataList(items, (entry) => row({
+          title: entry.nome, amount: value(entry.livre), initials: entry.sigla, color: entry.cor, href: '#secretarias/' + entry.id })));
+      break;
+    case 'receitas':
+      description = 'Veja os valores arrecadados até a data de corte.';
+      content = financeChart(item) + panel('Arrecadação por secretaria', '', dataList(items, (entry) => row({
+        title: entry.nome, amount: value(entry.receita), initials: entry.sigla, color: entry.cor, href: '#secretarias/' + entry.id })));
+      break;
+    case 'despesas':
+      description = 'Consulte os valores empenhados, liquidados e pagos.';
+      content = ledgerMetrics(item) + execPanel(item) + panel('Despesas pagas por secretaria', '', dataList(items, (entry) => row({
+        title: entry.nome, amount: value(entry.pago), initials: entry.sigla, color: entry.cor, href: '#secretarias/' + entry.id })));
+      break;
+    case 'indices':
+      description = 'Acompanhe os indicadores municipais do exercício.';
+      content = panel('Indicadores do município', 'Limites e percentuais ilustrativos do protótipo', state.scope === 'municipio'
+        ? dataList([
+          { title: 'Educação', meta: 'Mínimo de referência · 25%', amount: state.period === 'dez' ? '33,5%' : '32,8%', symbol: 'scale' },
+          { title: 'Saúde', meta: 'Mínimo de referência · 15%', amount: state.period === 'dez' ? '23,3%' : '21,6%', symbol: 'scale' },
+          { title: 'Despesa com pessoal', meta: 'Limite de alerta de referência · 48,6%', amount: state.period === 'dez' ? '47,2%' : '46,9%', symbol: 'scale' },
+        ], row) : '<div class="empty"><strong>Indicadores disponíveis para o município inteiro</strong><p>Altere a unidade do painel para consultar os valores.</p></div>');
+      break;
+    case 'projecao':
+      description = 'Compare cenários estimados para o encerramento do ano.';
+      content = metrics([['Déficit no recorte atual', Math.abs(item.livre), 'wallet', 'pink']]) +
+        panel('Saldo projetado em 31/12/2026', 'Estimativas simuladas para recursos livres', dataList([
+          { title: 'Cenário favorável', meta: 'Maior recuperação de receitas', amount: value(Math.round(item.livre * .14)) },
+          { title: 'Cenário base', meta: 'Ritmo esperado de arrecadação', amount: value(Math.round(item.livre * .31)) },
+          { title: 'Cenário adverso', meta: 'Receitas abaixo do esperado', amount: value(Math.round(item.livre * .57)) },
+        ], row));
+      break;
+    case 'fontes': {
+      description = 'Consulte a composição por origem e destinação da verba.';
+      const groups = new Map();
+      scoped(dotacoes).map(snapshot).forEach((entry) => {
+        const name = entry.meta.split(' · ')[0];
+        groups.set(name, (groups.get(name) || 0) + balance(entry));
+      });
+      content = panel('Saldo disponível nas dotações da amostra', '', dataList(Array.from(groups), ([title, amount]) => row({
+        title, amount: value(amount), symbol: 'landmark' })), jump('dotacoes', 'Ver dotações', 'text-link'));
+      break;
+    }
+    case 'reuniao':
+      description = 'Revise e imprima um resumo do recorte atual.';
+      content = `<div class="print-context"><strong>Jacarezinho · ${scopeLabel()}</strong><span>${recortes[state.period].nome} · dados até ${recortes[state.period].data}</span></div>` +
+        metrics([['Déficit de recursos livres', Math.abs(item.livre), 'wallet', 'pink'], ['Liquidado a pagar', item.liquidado - item.pago, 'receipt-text', 'sky'],
+          ['Saldo disponível', balance(item), 'banknote', 'mint']]) + execPanel(item) +
+        panel('Alertas do recorte', '', dataList(alertItems(items), row)) +
+        `<div class="action-strip">${button('Imprimir / Salvar em PDF', 'print', 'printer', 'primary')}</div>`;
+      break;
+  }
+  const returnTo = key === 'recursos' && ['inicio', 'alertas'].includes(origin) ? origin
+    : key === 'alertas' || key === 'reuniao' ? 'inicio' : 'financeiro';
+  return page(menu[key][0], description, content, returnTo);
+}
+
+const screens = {
+  inicio: dashboard, secretarias: secretaryPage, financeiro: financePage, emendas: emendaPage,
+  orcamento: executionPage, dotacoes: dotPage, fornecedores: supplierPage,
+  compromissos: () => commitments('compromissos'), pagamentos: (origin) => commitments('pagamentos', origin),
+};
+
+function alignScope(key, id) {
+  if (!id) return;
+  const detail = key === 'secretarias' ? lookup(id)
+    : key === 'dotacoes' ? dotacoes.find((item) => item.id === id)
+    : key === 'emendas' ? emendas.find((item) => item.id === id)
+    : undefined;
+  if (detail && state.scope !== 'municipio') state.scope = detail.sec || detail.id;
+}
+
+const phoneLayout = window.matchMedia('(max-width: 760px)');
+
+function arrangePhoneOverview() {
+  const heading = $('#conteudo .page-head');
+  const hero = $('.dashboard-top .hero');
+  const overview = $('.dashboard-top');
+  const reportContext = document.createElement('div');
+  reportContext.className = 'mobile-report-context';
+  const source = $('.overview-source');
+  source.querySelector('span').lastChild.textContent = ' Dados fictícios';
+  reportContext.append(heading.querySelector('.context-filters'), source);
+
+  hero.querySelector('.hero-top').prepend(heading.querySelector('h1'));
+  const link = hero.querySelector('.hero-link');
+  link.href = '#recursos/inicio';
+  link.querySelector('span').classList.add('sr-only');
+  link.querySelector('svg').outerHTML = icon('chevron-right', 21);
+  const amount = hero.querySelector('.hero-value');
+  const amountRow = document.createElement('div');
+  amountRow.className = 'hero-amount-row';
+  amount.before(amountRow);
+  amountRow.append(amount, link);
+
+  const execution = overview.querySelector('.overview-right > .panel');
+  const executionSummary = document.createElement('div');
+  executionSummary.className = 'mobile-execution-summary';
+  const executionLink = execution.querySelector('a');
+  executionLink.querySelector('span').textContent = 'Ver execução do orçamento';
+  executionLink.href = '#orcamento/inicio';
+  executionLink.dataset.action = 'open-execution';
+  executionSummary.append(execution.querySelector('.exec-summary'), executionLink);
+  execution.replaceWith(executionSummary);
+
+  overview.before(hero, reportContext);
+  heading.remove();
+  const queueLink = $('.dashboard-bottom a[href="#pagamentos"]');
+  if (queueLink) queueLink.href = '#pagamentos/inicio';
+}
+
+function render(focusSelector = '') {
+  const { key, id } = getRoute();
+  alignScope(key, id);
+  document.body.dataset.screen = key;
+  document.body.classList.toggle('overview-flow', overviewFlow.has(key));
+  document.title = menu[key][0] + ' · Finance Hand';
+  header(key);
+  $('#conteudo').innerHTML = screens[key] ? screens[key](id) : supportingPage(key, id);
+  if (key === 'inicio' && phoneLayout.matches) arrangePhoneOverview();
+  if (focusSelector) $(focusSelector)?.focus({ preventScroll: true });
+}
+
+function renderResults() {
+  const { key } = getRoute();
+  const lists = { secretarias: secretaryResults, dotacoes: dotResults, emendas: emendaResults, fornecedores: supplierResults,
+    compromissos: () => commitResults('compromissos'), pagamentos: () => commitResults('pagamentos') };
+  if (!$('#results') || !lists[key]) return;
+  $('#results').innerHTML = lists[key]();
+  if (key === 'emendas') $('#emenda-metrics').innerHTML = ledgerMetrics(totals(emendaRows()));
+  announce(integer($('#results').querySelectorAll('.data-row').length) + ' resultados');
+}
+
+function announce(message) {
+  $('#status').textContent = message;
+}
+
+function modal(title, body) {
+  const dialog = $('#modal');
+  dialog.innerHTML = `<div class="modal-head"><h2 id="modal-title">${title}</h2>
+    <form method="dialog"><button class="icon-button" aria-label="Fechar">${icon('x', 20)}</button></form></div>
+    <div class="modal-body">${body}</div>`;
+  if (!dialog.open) dialog.showModal();
+  dialog.querySelector('input, button')?.focus();
+  dialog.querySelector('input')?.focus();
+}
+
+function globalSearch(query) {
+  const q = normalize(query.trim());
+  const records = [
+    ...Object.entries(menu).map(([key, [title, symbol]]) => ({ title, symbol, href: '#' + key, meta: 'Módulo' })),
+    ...current().map((item) => ({ title: item.nome, href: '#secretarias/' + item.id, meta: 'Secretaria', symbol: 'building-2' })),
+    ...scoped(dotacoes).map((item) => ({ title: item.nome, href: '#dotacoes/' + item.id, meta: 'Dotação · ' + item.id, symbol: 'files' })),
+    ...scoped(emendas).map((item) => ({ title: item.nome, href: '#emendas/' + item.id, meta: 'Emenda · ' + item.ano, symbol: 'flag' })),
+  ];
+  return dataList(q ? records.filter((item) => normalize(item.title + ' ' + item.meta).includes(q)).slice(0, 30) : records.slice(0, 8), row);
+}
+
+function exportCsv(key) {
+  const dot = key === 'dotacoes';
+  const rows = dot ? dotRows() : supplierRows();
+  const cols = dot ? ['Código', 'Dotação', 'Secretaria', 'Saldo disponível (R$)'] : ['Código', 'Fornecedor', 'Secretaria', 'Pago (R$)'];
+  const values = rows.map((item) => [item.id, item.nome, lookup(item.sec).nome, dot ? balance(item) : item.valor]);
+  const metadata = [['Finance Hand · Dados fictícios'], ['Município', 'Jacarezinho'], ['Unidade', scopeLabel()],
+    ['Período', recortes[state.period].nome], ['Data de referência', recortes[state.period].data]];
+  const csv = [...metadata, [], cols, ...values].map((line) =>
+    line.map((cell) => '"' + String(cell).replaceAll('"', '""') + '"').join(';')).join('\r\n');
+  const url = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8;' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'finance-hand-' + key + '-' + state.period + '.csv';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  announce('Planilha CSV preparada');
+}
+
+document.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-action]');
+  if (event.target.closest('#modal a[href^="#"]')) $('#modal').close();
+  if (!button) return;
+  const [action, parameter] = button.dataset.action.split('/');
+  const actions = {
+    more: () => modal('Todos os módulos', `<div class="module-grid">${[...operacao, 'alertas', ...secondary].map(moduleCard).join('')}</div>
+      <div class="action-strip">${helpButton()}</div>`),
+    help: () => modal('Glossário financeiro', `<dl class="glossary">${definitions.map(([term, detail]) => `<div><dt>${term}</dt><dd>${detail}</dd></div>`).join('')}</dl>`),
+    search: () => modal('Buscar no painel', `<label class="search-field">${icon('search', 18)}<span class="sr-only">Buscar módulo ou registro</span><input type="search" id="global-search" placeholder="Módulo, secretaria, dotação ou emenda"></label><div id="global-results">${globalSearch('')}</div>`),
+    mask: () => { state.hidden = !state.hidden; render('[data-action="mask"]'); announce(state.hidden ? 'Valores ocultos' : 'Valores visíveis'); },
+    'scope-dotacoes': () => { state.scope = parameter; location.hash = 'dotacoes'; },
+    'open-execution': () => { state.unit = 'ano'; },
+    range: () => { state.range = parameter; render('[data-action="range/' + parameter + '"]'); },
+    unit: () => { state.unit = parameter; render('[data-action="unit/' + parameter + '"]'); },
+    csv: () => { if (!state.hidden) exportCsv(parameter); else modal('Valores ocultos', '<p>Mostre os valores na Visão geral antes de exportar a planilha.</p>'); },
+    print: () => window.print(),
+  };
+  actions[action]?.();
+});
+
+function helpButton() {
+  return button('Glossário financeiro', 'help', 'circle-help');
+}
+
+document.addEventListener('input', (event) => {
+  if (event.target.id === 'list-search') {
+    state.query = event.target.value;
+    renderResults();
+  }
+  if (event.target.id === 'global-search') $('#global-results').innerHTML = globalSearch(event.target.value);
+});
+
+document.addEventListener('change', (event) => {
+  const id = event.target.id;
+  if (id === 'list-filter' || id === 'list-sort') {
+    state[id === 'list-filter' ? 'filter' : 'sort'] = event.target.value;
+    renderResults();
+    return;
+  }
+  if (id !== 'scope' && id !== 'period') return;
+  state[id] = event.target.value;
+  const { key, id: detail } = getRoute();
+  if (id === 'scope' && detail && ['secretarias', 'dotacoes', 'emendas'].includes(key) &&
+    (key !== 'secretarias' || (state.scope !== 'municipio' && detail !== state.scope))) {
+    location.hash = key;
+  } else {
+    render('#' + id);
+  }
+  announce('Recorte atualizado. ' + scopeLabel() + '. ' + recortes[state.period].nome);
+});
+
+phoneLayout.addEventListener('change', () => {
+  if (overviewFlow.has(getRoute().key)) render();
+});
+
+window.addEventListener('hashchange', () => {
+  state.query = '';
+  state.filter = '';
+  state.sort = '';
+  render('#conteudo');
+  window.scrollTo(0, 0);
+});
+
+render();

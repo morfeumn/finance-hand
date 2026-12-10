@@ -1,0 +1,10 @@
+# Ferramentas locais (Node, Playwright): reinstaláveis, não fazem parte do projeto
+.tools/
+node_modules/
+
+# Sistema e editores
+Thumbs.db
+desktop.ini
+.DS_Store
+*.tmp
+~$*

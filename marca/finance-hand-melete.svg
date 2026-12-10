@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 411 120" role="img" aria-labelledby="titulo" color="#17141B" fill="currentColor">
+  <title id="titulo">Finance Hand</title>
+  <!-- Melete Regular. Letras convertidas em contornos. -->
+  <g aria-hidden="true">
+    <path transform="translate(-9.996 55) scale(0.03355000 -0.03355000)" d="M596 1400V0H808V600H1335V800H808V1199H2353V1400Z"/>
+    <path transform="translate(54.852 55) scale(0.03355000 -0.03355000)" d="M596 1400V0H816V1400Z"/>
+    <path transform="translate(68.133 55) scale(0.03355000 -0.03355000)" d="M2322 -20H2432V1400H2212V315L706 1420H596V0H816V1089Z"/>
+    <path transform="translate(143.951 55) scale(0.03355000 -0.03355000)" d="M2359 0H2598V32L1581 1400H1363L348 32V0H585L1470 1190Z"/>
+    <path transform="translate(217.018 55) scale(0.03355000 -0.03355000)" d="M2322 -20H2432V1400H2212V315L706 1420H596V0H816V1089Z"/>
+    <g transform="translate(304.511 10.00) scale(.0771) translate(-40 -49)">
+      <path d="M328 49C247 51 112 92 62 144 14 194 65 237 114 257 162 277 214 290 252 294L328 263Z"/>
+      <path d="M40 232C96 286 205 327 331 328H493V632H340C225 632 128 609 64 558 48 545 38 529 40 506 68 520 96 534 125 524 167 511 187 476 184 423 181 355 113 301 40 295Z"/>
+      <path d="M101 375c-13-20-35-28-46-13-14 18-2 39 22 56 22 16 34 31 19 45-11 11-34 4-47-12m22-112v14m0 118v13" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <path transform="translate(325.346 55) scale(0.03355000 -0.03355000)" d="M613 800V600H1184V800ZM596 0H2261V201H596ZM596 1199H2238V1400H596Z"/>
+    <path transform="translate(-9.996 110) scale(0.03355000 -0.03355000)" d="M596 1400V0H816V603H2282V0H2502V1400H2282V804H816V1400Z"/>
+    <path transform="translate(105.363 110) scale(0.03355000 -0.03355000)" d="M2359 0H2598V32L1581 1400H1363L348 32V0H585L1470 1190Z"/>
+    <path transform="translate(215.623 110) scale(0.03355000 -0.03355000)" d="M2322 -20H2432V1400H2212V315L706 1420H596V0H816V1089Z"/>
+    <path transform="translate(322.595 110) scale(0.03355000 -0.03355000)" d="M1966 1400H528V1199H1924C2092 1199 2123 1169 2123 1000V400C2123 231 2092 201 1924 201H528V0H1966C2234 0 2343 109 2343 377V1023C2343 1291 2234 1400 1966 1400Z"/>
+  </g>
+</svg>

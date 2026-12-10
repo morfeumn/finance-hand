@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a23">
+  <title>Finance Hand · Estudo de interface</title>
+  <link rel="stylesheet" href="estudo.css">
+  <script src="decisoes.js" defer></script>
+  <script src="estudo.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#comparar">Pular para a comparação</a>
+  <header class="header">
+    <div class="frame top">
+      <a href="#inicio" aria-label="Finance Hand, início do estudo"><img class="logo" src="../../../marca/finance-hand-bricolage-melete.svg" alt="Finance Hand"></a>
+      <nav aria-label="Seções do estudo"><a href="#comparar">Comparações</a><a href="#criterios">Critérios</a></nav>
+    </div>
+  </header>
+  <main id="inicio" class="frame">
+    <section class="intro" aria-labelledby="titulo">
+      <div>
+        <p class="eyebrow">REDESIGN DO FINANCE HAND</p>
+        <h1 id="titulo">Estudo de interface</h1>
+        <p class="lede">A interface atual e a proposta, lado a lado. Cada marcação abre o motivo da mudança, a fonte e um exemplo de aplicação.</p>
+      </div>
+      <div class="intro-meta">
+        <span class="legend-line"><span class="sample current"></span>Gravação do aplicativo</span>
+        <span class="legend-line"><span class="sample proposed"></span>Proposta com dados fictícios</span>
+      </div>
+    </section>
+
+    <section class="review" id="comparar" aria-labelledby="compare-title">
+      <div class="review-head">
+        <div>
+          <p class="eyebrow">COMPARAÇÕES</p>
+          <h2 id="compare-title">Padrões do sistema</h2>
+        </div>
+        <fieldset class="view-toggle">
+          <legend class="sr-only">Visualização da proposta</legend>
+          <label><input type="radio" name="device" value="celular" checked><span>Celular</span></label>
+          <label><input type="radio" name="device" value="computador"><span>Computador</span></label>
+        </fieldset>
+      </div>
+      <div id="scenes" class="scenes" role="group" aria-label="Padrões para comparar"></div>
+      <div class="comparison-layout">
+        <div class="comparison" id="comparison"></div>
+        <section class="decisions" aria-labelledby="decisions-title">
+          <h3 id="decisions-title">Decisões de design</h3>
+          <div class="decision-list" id="decision-list" role="group" aria-label="Mudanças anotadas"></div>
+          <div class="decision-content" id="decision-content"></div>
+        </section>
+      </div>
+      <p id="compare-help" class="compare-help">Selecione uma marcação ou uma decisão para relacionar as duas imagens.</p>
+      <div class="sr-only" id="selection-status" role="status"></div>
+    </section>
+
+    <section class="criteria" id="criterios" aria-labelledby="criteria-title">
+      <p class="eyebrow">VALIDAÇÃO</p>
+      <h2 id="criteria-title">Como avaliar a proposta</h2>
+      <div class="criteria-grid">
+        <article><h3>Reconhecer o contexto</h3><p>Identificar a unidade e a data de um saldo diretamente no painel.</p></article>
+        <article><h3>Comparar secretarias</h3><p>Encontrar a maior execução no mesmo período e distinguir percentual empenhado de saldo disponível.</p></article>
+        <article><h3>Retomar uma consulta</h3><p>Buscar um compromisso, abrir um detalhe e voltar com a consulta anterior em contexto.</p></article>
+      </div>
+      <p class="pending"><strong>Em confirmação</strong> O alcance da troca de unidade sobre Recursos livres, a data de referência desse indicador e o comportamento de retorno no aplicativo atual.</p>
+      <div class="material-links">
+        <a href="../../referencias/finance-hand-visao-geral.mp4">Gravação original</a>
+        <a href="../analise-transversal.md">Análise transversal</a>
+        <a href="../../documentacao/referencias-ui-ux.md">Documentação de fontes</a>
+      </div>
+    </section>
+  </main>
+  <footer class="frame site-footer"><span>Finance Hand</span><span>Estudo de interface</span></footer>
+  <dialog id="zoom" aria-labelledby="zoom-title">
+    <div class="zoom-head"><h2 id="zoom-title"></h2><form method="dialog"><button aria-label="Fechar imagem" class="close">Fechar</button></form></div>
+    <div id="zoom-content"></div>
+  </dialog>
+</body>
+</html>
