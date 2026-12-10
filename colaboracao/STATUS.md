@@ -36,6 +36,8 @@ Cada agente escreve na própria área. Use links para citar o trabalho do outro.
 
 - [Assinatura do Claude em uso no fluxo móvel](../marca/finance-hand-assinatura-claude-branca.svg). A proporção do SVG foi verificada em 320 e 390 px.
 - [Letreiro anterior](../marca/finance-hand-bricolage-melete.svg). Finance em Bricolage Grotesque com o C em forma de nota, Hand em Melete com A e D ajustados.
+- **Paleta em uso no protótipo: Noite** (proposta em 10/12/2026, ainda não aprovada pela equipe). Substitui a paleta anterior de azul #2E5EAA, turquesa #55D6BE, verde #7CEA9C e uva #5B4E77. Cores: azul-noite #0B1230 no cabeçalho e no cartão do saldo, ciano da logo #67E0FF só como sinal sobre o escuro, azul elétrico #2F4BEA em ações e dados, superfície #F5F7FB, texto #0E1630 e texto secundário #5A6480. Definida em `redesenho.css`. Contrastes medidos no [painel de comparação](claude/painel/index.html#cores).
+- **Execução do orçamento no celular:** o período do painel saiu dos seletores da tela e foi para o chip do cabeçalho, como em Visão geral e Emendas. Ano, Mês e Dia passam a ficar dentro do painel Movimentação, porque só mudam a granularidade dele. Assim a tela tem um único controle de período.
 - O [protótipo navegável](../index.html) usa dados fictícios. As telas móveis compartilham a marca, a paleta e a navegação da proposta atual.
 
 ## Contrato com a camada de movimento
@@ -44,4 +46,5 @@ A camada de movimento (`colaboracao/claude/movimento/`) depende dos nomes listad
 
 - **`.mobile-brand` não existe mais.** Na versão de 17 telas, o cabeçalho usa `.municipal-header` em todas as telas do celular. A regra de alvo de toque de `.mobile-brand` deve passar a valer para `.municipal-header`.
 - **Elementos novos no cabeçalho do celular:** `.context-chip` (abre o recorte no `#modal`) e `.profile-top` (abre o perfil no `#modal`). Os dois usam o mesmo `<dialog>` e a mesma `.modal-head`.
+- **Execução do orçamento:** `.execution-period` não é mais gerado. No celular, o `.segments-control` fica dentro do `.panel-head` de Movimentação, como no desktop.
 - Os outros nomes do contrato continuam iguais: `render()`, rotas por `location.hash`, abas, `#conteudo`, `.topbar`, `.bottom-nav`, `.sidebar`, `#modal`, `.modal-head`, `.data-row`, `.segments-control`, `.mini-progress`, `.segments`, `.dashboard-bottom`, `[data-screen]` e `body.finance-mobile`.

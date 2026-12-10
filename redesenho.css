@@ -238,3 +238,9 @@
   .finance-mobile[data-screen="orcamento"] .panel .metric .metric-label { margin: 0; }
   .finance-mobile[data-screen="orcamento"] .panel .metric strong { font-size: .98rem; white-space: nowrap; }
 }
+
+/* Execução do orçamento: período no chip do cabeçalho; Ano/Mês/Dia só escolhe a granularidade da Movimentação e fica dentro do painel dela. */
+@media (max-width: 760px) {
+  [data-screen="orcamento"] .panel-head:has(.segments-control) { flex-wrap: wrap; row-gap: 12px; }
+  [data-screen="orcamento"] .panel-head .segments-control { flex: 1 1 100%; display: grid; grid-template-columns: repeat(3, 1fr); }
+}

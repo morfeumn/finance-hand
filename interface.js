@@ -124,7 +124,7 @@ function header(key) {
 }
 
 // Telas em que, no celular, a unidade e o período ficam no cabeçalho, e não no corpo da página.
-const headerContextScreens = new Set(['inicio', 'emendas']);
+const headerContextScreens = new Set(['inicio', 'emendas', 'orcamento']);
 const headerContext = (key = getRoute().key) => phoneLayout.matches && headerContextScreens.has(key);
 const unitName = () => lookup(state.scope)?.nome || (phoneLayout.matches ? 'Jacarezinho' : 'Município inteiro');
 
@@ -457,10 +457,8 @@ function executionPage(origin) {
     ['Pago', movement(item.pago), 'banknote', 'mint'],
   ]);
   const breakdown = state.unit === 'ano' ? execPanel(item) : '';
-  const movementPanel = panel('Movimentação', unitNames[state.unit], movementMetrics, phoneLayout.matches ? '' : tabs);
-  const summary = phoneLayout.matches
-    ? `<div class="execution-period">${tabs}</div>${breakdown}${movementPanel}`
-    : movementPanel + breakdown;
+  const movementPanel = panel('Movimentação', unitNames[state.unit], movementMetrics, tabs);
+  const summary = movementPanel + breakdown;
   return page('Execução do orçamento', 'Veja em que etapa estão as verbas deste recorte.',
     summary + panel('Por secretaria', 'Movimentação paga no período', dataList(items, (entry) => row({ title: entry.nome, amount: value(movement(entry.pago)),
       meta: `Empenhado ${value(movement(entry.empenhado))}`, initials: entry.sigla, color: entry.cor, href: '#secretarias/' + entry.id }))),

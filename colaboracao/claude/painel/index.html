@@ -195,7 +195,7 @@ function show(){
    <p class="empty">A paleta ainda não foi aprovada pela equipe.</p>`;
  }else{
   const L=s[9]||s[5]+'-original';
-  const phone=(side,src,cap,label)=>`<figure class="phone ${(view==='a'&&side)||(view==='b'&&!side)?'hide':''}"><figcaption class="cap"><b>${label}</b><span>${cap}</span></figcaption><div class="dev"><div class="scr${side?'':' short'}"><img src="img/${src}.webp?v=3" alt="${esc(s[1]+' · '+label)}" data-zoom="${esc(s[1]+' · '+label)}">${marks(s[7],side)}</div></div></figure>`;
+  const phone=(side,src,cap,label)=>`<figure class="phone ${(view==='a'&&side)||(view==='b'&&!side)?'hide':''}"><figcaption class="cap"><b>${label}</b></figcaption><div class="dev"><div class="scr${side?'':' short'}"><img src="img/${src}.webp?v=3" alt="${esc(s[1]+' · '+label)}" data-zoom="${esc(s[1]+' · '+label)}">${marks(s[7],side)}</div></div></figure>`;
   stage.innerHTML=head+`<div class="phones">${phone(0,L,s[6],'App atual')}${phone(1,s[5]+'-proposta','Protótipo','Proposta')}</div>`;
   notes.innerHTML=`<div class="nh"><h2>O que mudou</h2>${s[8].length?`<span>${s[8].length} ${s[8].length>1?'mudanças':'mudança'}</span>`:''}</div>`+(s[8].length?`<p class="sub">Toque numa nota ou num número na tela para ligar os dois.</p><ol class="nl">`+s[8].map((n,k)=>note(k+1,n[0],n[1],n[2],n[3],n[4])).join('')+'</ol>':
    `<p class="empty">Esta tela ainda não foi redesenhada. Por enquanto ela só recebeu o cabeçalho com perfil, as cores novas e mais espaço acima do título.${s[6]==='Rascunho inicial'?' A gravação não mostra esta tela, por isso o lado esquerdo é o rascunho inicial do protótipo.':''}</p>`);
