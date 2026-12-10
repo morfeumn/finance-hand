@@ -146,8 +146,9 @@ const S=[
   ['Todas, Individual, Bancada, Anos anteriores','Estavam escondidas num menu suspenso. Em abas, as quatro ficam à vista e a ativa fica sublinhada.','Alteração','Reconhecimento em vez de memorização',NN+'recognition-and-recall/'],
   ['Lista sem a bandeira repetida','O mesmo ícone em todas as linhas não diferenciava nada. Sem ele, o nome da emenda quebra menos.','Alteração','Design minimalista',NN+'aesthetic-minimalist-design/']]],
 ['orcamento','Execução do orçamento','Orçamento e despesas','c','Os valores da Movimentação não quebram mais no meio do número','orcamento','Versão do Codex',
- [[1,[6,63],[5,75]]],
- [['“R$ 263.840.0 / 00” virou uma linha inteira','Em três colunas estreitas o número quebrava. Em linhas, cabe inteiro até em 320 px.','Correção','WCAG 1.4.10 Reflow','https://www.w3.org/WAI/WCAG22/Understanding/reflow.html']],'orcamento-codex'],
+ [[1,[50,18],[62,12]],[2,[6,72],[5,64]]],
+ [['Um só controle de período','Antes havia os seletores de unidade e período e, logo abaixo, Ano, Mês e Dia. O período foi para o chip do cabeçalho. Ano, Mês e Dia ficaram dentro de Movimentação, o único painel que eles mudam.','Alteração','Consistência e padrões',NN+'consistency-and-standards/'],
+  ['“R$ 263.840.0 / 00” virou uma linha inteira','Em três colunas estreitas o número quebrava. Em linhas, cabe inteiro até em 320 px.','Correção','WCAG 1.4.10 Reflow','https://www.w3.org/WAI/WCAG22/Understanding/reflow.html']],'orcamento-codex'],
 ['dotacoes','Dotações','Orçamento e despesas','c','Ganhou o “← Financeiro” que as outras telas do grupo já tinham','dotacoes','Gravação 01:01',[],[['Link de voltar','Era a única tela fora das abas principais sem caminho de volta.','Correção','Controle e liberdade',NN+'user-control-and-freedom/']]],
 ['compromissos','Compromissos','Orçamento e despesas','h','Em aberto, liquidado a pagar e a liquidar','compromissos','Gravação 01:44',[],[]],
 ['fornecedores','Fornecedores','Orçamento e despesas','h','Pagamentos por fornecedor','fornecedores','Gravação 01:34',[],[]],
@@ -195,7 +196,7 @@ function show(){
    <p class="empty">A paleta ainda não foi aprovada pela equipe.</p>`;
  }else{
   const L=s[9]||s[5]+'-original';
-  const phone=(side,src,cap,label)=>`<figure class="phone ${(view==='a'&&side)||(view==='b'&&!side)?'hide':''}"><figcaption class="cap"><b>${label}</b></figcaption><div class="dev"><div class="scr${side?'':' short'}"><img src="img/${src}.webp?v=3" alt="${esc(s[1]+' · '+label)}" data-zoom="${esc(s[1]+' · '+label)}">${marks(s[7],side)}</div></div></figure>`;
+  const phone=(side,src,cap,label)=>`<figure class="phone ${(view==='a'&&side)||(view==='b'&&!side)?'hide':''}"><figcaption class="cap"><b>${label}</b></figcaption><div class="dev"><div class="scr${side?'':' short'}"><img src="img/${src}.webp?v=4" alt="${esc(s[1]+' · '+label)}" data-zoom="${esc(s[1]+' · '+label)}">${marks(s[7],side)}</div></div></figure>`;
   stage.innerHTML=head+`<div class="phones">${phone(0,L,s[6],'App atual')}${phone(1,s[5]+'-proposta','Protótipo','Proposta')}</div>`;
   notes.innerHTML=`<div class="nh"><h2>O que mudou</h2>${s[8].length?`<span>${s[8].length} ${s[8].length>1?'mudanças':'mudança'}</span>`:''}</div>`+(s[8].length?`<p class="sub">Toque numa nota ou num número na tela para ligar os dois.</p><ol class="nl">`+s[8].map((n,k)=>note(k+1,n[0],n[1],n[2],n[3],n[4])).join('')+'</ol>':
    `<p class="empty">Esta tela ainda não foi redesenhada. Por enquanto ela só recebeu o cabeçalho com perfil, as cores novas e mais espaço acima do título.${s[6]==='Rascunho inicial'?' A gravação não mostra esta tela, por isso o lado esquerdo é o rascunho inicial do protótipo.':''}</p>`);
