@@ -6,6 +6,10 @@ Divisão combinada com a Sabrina em 10/12/2026: o Codex cuida do design da inter
 
 Abra [prototipo.html](prototipo.html). É uma cópia do `index.html` que carrega os arquivos da raiz mais as três camadas abaixo.
 
+**De qualquer lugar:** página privada no Claude (só a dona da conta abre): https://claude.ai/artifact/GusefTr7iwYdS4GiAdH1sr · slug `80daf83f-8fd1-4747-b062-9b91661db9a5`. Publicada de [pagina-claude.html](pagina-claude.html) mais os arquivos do protótipo e as quatro imagens de `marca/` que ele usa, no mesmo nível. Sem a fonte Inter (cai na fonte do sistema). Para atualizar, republicar com os mesmos caminhos.
+
+**No celular:** rode `node colaboracao/claude/movimento/ferramentas/servir-wifi.js` e abra no celular, na mesma rede Wi-Fi, o endereço que ele mostrar (porta 8420). Ele serve só os arquivos do protótipo; gravação, referências e `.git` ficam bloqueados. Verificado num celular real em 10/12/2026.
+
 ## Como integrar no protótipo (tarefa do Codex)
 
 No `index.html`, depois dos CSS e do `interface.js`:
@@ -32,6 +36,8 @@ Se preferir, copie os arquivos para a raiz. Nada mais precisa mudar.
 - **Direção pela profundidade da rota.** Aba principal = nível 0, outra tela = 1, cada `/` = +1. Ir mais fundo entra pela direita; voltar entra pela esquerda; trocar de aba só dissolve. Topo, abas e lateral ficam parados.
 - **Durações curtas.** Toque 100 ms, estado 180 ms, tela 260 ms, folha 300 ms ao abrir e 200 ms ao fechar. Só `transform` e `opacity`.
 - **Folha de baixo no celular.** O `<dialog>` existente passa a subir da borda inferior, com alça e área segura do iPhone. No computador, aproxima-se levemente.
+- **Arrastar a folha para baixo para fechar (celular).** Pela alça/cabeçalho, ou pelo conteúdo quando ele está no topo. Fecha ao passar de 1/4 da altura ou com arraste rápido; o fundo clareia junto. Arrastar para cima, ou com o conteúdo rolado, continua rolando. O X e os links seguem funcionando.
+- **Arrastar da borda esquerda para voltar.** Em detalhes e telas fora das abas, arrastar a partir dos primeiros 28 px da borda leva a tela junto com o dedo; soltar depois de 1/3 da largura, ou com um arraste rápido (> 0,35 px/ms), volta. Arraste vertical é rolagem e cancela. Só volta para telas do próprio app. No iPhone, dentro do Safari/Chrome, o gesto é do sistema e não interceptamos; aberto pela tela de início (sem barra do navegador) o iPhone não tem gesto de voltar, e aí o nosso vale; quando o sistema já animou a volta (`hasUAVisualTransition`), a View Transition não roda de novo. Verificado num Android real em 10/12/2026; iPhone ainda não testado em aparelho. **Limite:** atrás da tela arrastada aparece o fundo, não a tela anterior.
 - **Sem contagem no valor principal.** Na gravação do app atual, a contagem mostrava valores intermediários (-3.858.900 aos 00:59 antes de chegar a -5.651.702). Ver [revisão da etapa 01](../etapa-01-revisao.md). O valor aparece já no final.
 - **Movimento reduzido** (`prefers-reduced-motion`): sem deslocamento nem escala; só dissolve de 120 ms.
 

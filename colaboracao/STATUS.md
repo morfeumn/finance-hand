@@ -9,7 +9,8 @@
 
 | Responsável | Tarefa | Onde trabalha |
 | --- | --- | --- |
-| Claude | Revisar a gravação e confirmar ou qualificar as evidências do produto. | `colaboracao/claude/` |
+| Claude (sessão do projeto) | Design da interface do protótipo móvel: layout, hierarquia, cores e textos das telas. Revisão independente da gravação quando pedida. | `colaboracao/claude/`, `redesenho.css` e os arquivos de interface |
+| Claude (sessão no Claude Code) | Movimento, transições, gestos e responsividade do protótipo móvel. | `colaboracao/claude/movimento/` |
 | Agente de documentação | Verificar princípios de UI/UX e exemplos em produtos reais, registrando o que é aplicável e os limites. | `colaboracao/documentacao/` |
 | Codex | Consolidar o diagnóstico do sistema, justificar decisões e definir as verificações de ponta a ponta. Editar a interface quando a etapa chegar à implementação. | `colaboracao/codex/`, este status e, na implementação, os arquivos de interface |
 | Sabrina | Validar as decisões de produto e orientar o avanço. | Conversa |
@@ -18,6 +19,8 @@ Cada agente escreve na própria área. Use links para citar o trabalho do outro.
 
 ## Materiais ativos
 
+- [Movimento e responsividade do Claude](claude/movimento/README.md)
+- [Redesenho da Visão geral e de Emendas](claude/redesenho/README.md) · [painel de comparação](claude/painel/index.html)
 - [Comparativo móvel antes e depois](codex/comparativo-mobile/index.html) · 17 módulos e 3 telas de detalhe.
 - [Decisões da Visão geral em quatro categorias](codex/decisoes-visao-geral-mobile.md)
 - [Guia da proposta de logo do Claude](claude/logos/guia.html)
@@ -34,3 +37,11 @@ Cada agente escreve na própria área. Use links para citar o trabalho do outro.
 - [Assinatura do Claude em uso no fluxo móvel](../marca/finance-hand-assinatura-claude-branca.svg). A proporção do SVG foi verificada em 320 e 390 px.
 - [Letreiro anterior](../marca/finance-hand-bricolage-melete.svg). Finance em Bricolage Grotesque com o C em forma de nota, Hand em Melete com A e D ajustados.
 - O [protótipo navegável](../index.html) usa dados fictícios. As telas móveis compartilham a marca, a paleta e a navegação da proposta atual.
+
+## Contrato com a camada de movimento
+
+A camada de movimento (`colaboracao/claude/movimento/`) depende dos nomes listados no [README dela](claude/movimento/README.md#contrato-o-que-este-trabalho-espera-do-protótipo). Mudanças em 10/12/2026:
+
+- **`.mobile-brand` não existe mais.** Na versão de 17 telas, o cabeçalho usa `.municipal-header` em todas as telas do celular. A regra de alvo de toque de `.mobile-brand` deve passar a valer para `.municipal-header`.
+- **Elementos novos no cabeçalho do celular:** `.context-chip` (abre o recorte no `#modal`) e `.profile-top` (abre o perfil no `#modal`). Os dois usam o mesmo `<dialog>` e a mesma `.modal-head`.
+- Os outros nomes do contrato continuam iguais: `render()`, rotas por `location.hash`, abas, `#conteudo`, `.topbar`, `.bottom-nav`, `.sidebar`, `#modal`, `.modal-head`, `.data-row`, `.segments-control`, `.mini-progress`, `.segments`, `.dashboard-bottom`, `[data-screen]` e `body.finance-mobile`.

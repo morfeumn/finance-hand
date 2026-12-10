@@ -35,11 +35,17 @@
     fimEntrada = setTimeout(() => delete raiz.dataset.fhEntrada, 650);
   }
 
+  // Quando a troca já foi animada por outro meio (gesto do sistema ou o nosso arraste),
+  // a próxima renderização não roda a View Transition, para não animar duas vezes.
+  let semTransicao = false;
+  window.addEventListener('popstate', (e) => { if (e.hasUAVisualTransition) semTransicao = true; });
+
   window.render = function renderComMovimento(...args) {
     const rota = location.hash.slice(1) || 'inicio';
     const navegou = rota !== rotaAnterior;
+    const pular = semTransicao; semTransicao = false;
     // Atualização no mesmo lugar (ocultar valores, trocar período): sem transição de tela.
-    if (!navegou || !document.startViewTransition) {
+    if (!navegou || pular || !document.startViewTransition) {
       const r = original.apply(this, args);
       if (navegou) marcarEntrada();
       rotaAnterior = rota;
@@ -53,4 +59,141 @@
 
   // O botão Voltar do navegador também deve "voltar" visualmente:
   // o popstate chega antes do hashchange, então a direção já sai certa pelo nível da rota.
+
+  // ---------- Arrastar da borda esquerda para voltar ----------
+  // Vale nas telas com "para onde voltar" (detalhes e telas fora das abas principais).
+  // No iPhone (Safari/Chrome) o sistema já faz esse gesto: lá não interceptamos.
+  // No iPhone aberto pela tela de início (sem barra do Safari) não existe gesto do sistema: aí o nosso vale.
+  const telaInicio = navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+  const ios = !telaInicio && (/iP(hone|ad|od)/.test(navigator.platform) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+  const BORDA = 28;        // px a partir da borda em que o gesto pode começar
+  const LIMIAR = 0.33;     // fração da largura para confirmar ao soltar
+  const VELOCIDADE = 0.35; // px/ms: um arraste rápido confirma mesmo curto
+  const conteudo = () => document.getElementById('conteudo');
+  let g = null;
+
+  // Só volta se a tela anterior também for do app (não para fora, ao abrir um link direto).
+  let navegouNoApp = false;
+  window.addEventListener('hashchange', () => { navegouNoApp = true; });
+  const podeVoltar = () => navegouNoApp && nivel(location.hash.slice(1) || 'inicio') > 0;
+
+  function soltar(volta) {
+    const el = conteudo(), largura = window.innerWidth;
+    const dur = reduzido.matches ? 0 : 200;
+    el.style.transition = `transform ${dur}ms cubic-bezier(.2,0,0,1), opacity ${dur}ms`;
+    if (!volta) {
+      el.style.transform = '';
+      el.style.opacity = '';
+      setTimeout(() => { el.style.transition = ''; el.style.boxShadow = ''; }, dur);
+      return;
+    }
+    el.style.transform = `translateX(${largura}px)`;
+    el.style.opacity = '0';
+    setTimeout(() => {
+      semTransicao = true;
+      history.back();
+      // A tela anterior entra um pouco da esquerda, completando o gesto.
+      const depois = () => {
+        const novo = conteudo();
+        novo.style.transition = 'none';
+        novo.style.transform = reduzido.matches ? '' : 'translateX(-24px)';
+        novo.style.opacity = '0.6'; novo.style.boxShadow = '';
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          novo.style.transition = `transform ${dur}ms cubic-bezier(.2,0,0,1), opacity ${dur}ms`;
+          novo.style.transform = ''; novo.style.opacity = '';
+          setTimeout(() => { novo.style.transition = ''; }, dur);
+        }));
+      };
+      window.addEventListener('hashchange', () => setTimeout(depois, 0), { once: true });
+    }, dur);
+  }
+
+  document.addEventListener('touchstart', (e) => {
+    if (ios || e.touches.length !== 1 || !podeVoltar() || document.getElementById('modal')?.open) return;
+    const t = e.touches[0];
+    if (t.clientX > BORDA) return;
+    g = { x0: t.clientX, y0: t.clientY, t0: performance.now(), dx: 0, ativo: false };
+  }, { passive: true });
+
+  document.addEventListener('touchmove', (e) => {
+    if (!g) return;
+    const t = e.touches[0];
+    const dx = t.clientX - g.x0, dy = t.clientY - g.y0;
+    if (!g.ativo) {
+      // Decide a intenção nos primeiros 10 px: vertical é rolagem, cancela o gesto.
+      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { g = null; return; }
+      if (dx < 10) return;
+      g.ativo = true;
+    }
+    e.preventDefault();
+    g.dx = Math.max(0, dx);
+    const el = conteudo();
+    el.style.transition = 'none';
+    el.style.transform = `translateX(${g.dx}px)`;
+    el.style.boxShadow = '-12px 0 24px rgba(0,0,0,.08)';
+  }, { passive: false });
+
+  const fim = () => {
+    if (!g) return;
+    const { ativo, dx, t0 } = g; g = null;
+    if (!ativo) return;
+    const vel = dx / Math.max(1, performance.now() - t0);
+    soltar(dx > window.innerWidth * LIMIAR || vel > VELOCIDADE);
+  };
+  // ---------- Arrastar a folha de baixo para fechar (celular) ----------
+  // Começa pela alça/cabeçalho, ou pelo conteúdo quando ele já está rolado até o topo.
+  const celular = window.matchMedia('(max-width: 760px)');
+  let f = null;
+
+  function soltarFolha(fecha) {
+    const d = document.getElementById('modal');
+    const dur = reduzido.matches ? 0 : (fecha ? 200 : 260);
+    d.style.transition = `transform ${dur}ms cubic-bezier(${fecha ? '.3,0,1,1' : '.2,0,0,1'})`;
+    d.style.transform = fecha ? 'translateY(100%)' : '';
+    d.style.setProperty('--fh-arraste', fecha ? '1' : '0');
+    setTimeout(() => {
+      if (fecha) d.close();
+      requestAnimationFrame(() => { d.style.transition = ''; d.style.transform = ''; d.style.removeProperty('--fh-arraste'); });
+    }, dur);
+  }
+
+  document.addEventListener('touchstart', (e) => {
+    const d = document.getElementById('modal');
+    if (!celular.matches || !d?.open || e.touches.length !== 1 || !d.contains(e.target)) return;
+    const naAlca = !!e.target.closest('.modal-head');
+    const corpo = d.querySelector('.modal-body');
+    const noTopo = d.scrollTop <= 0 && (!corpo || corpo.scrollTop <= 0);
+    if (!naAlca && !noTopo) return;
+    // Campos e botões do cabeçalho continuam funcionando normalmente.
+    if (e.target.closest('input, select, textarea')) return;
+    f = { y0: e.touches[0].clientY, x0: e.touches[0].clientX, t0: performance.now(), dy: 0, ativo: false, h: d.getBoundingClientRect().height };
+  }, { passive: true });
+
+  document.addEventListener('touchmove', (e) => {
+    if (!f) return;
+    const dy = e.touches[0].clientY - f.y0, dx = e.touches[0].clientX - f.x0;
+    if (!f.ativo) {
+      if (dy < 0 || Math.abs(dx) > Math.abs(dy)) { f = null; return; } // para cima = rolar; lateral = ignora
+      if (dy < 8) return;
+      f.ativo = true;
+    }
+    e.preventDefault();
+    f.dy = Math.max(0, dy);
+    const d = document.getElementById('modal');
+    d.style.transition = 'none';
+    d.style.transform = `translateY(${f.dy}px)`;
+    d.style.setProperty('--fh-arraste', Math.min(1, f.dy / f.h).toFixed(3));
+  }, { passive: false });
+
+  document.addEventListener('touchend', () => {
+    if (!f) return;
+    const { ativo, dy, t0, h } = f; f = null;
+    if (!ativo) return;
+    const vel = dy / Math.max(1, performance.now() - t0);
+    soltarFolha(dy > h * 0.25 || vel > VELOCIDADE);
+  });
+  document.addEventListener('touchcancel', () => { if (f?.ativo) soltarFolha(false); f = null; });
+
+  document.addEventListener('touchend', fim);
+  document.addEventListener('touchcancel', () => { if (g?.ativo) soltar(false); g = null; });
 })();
