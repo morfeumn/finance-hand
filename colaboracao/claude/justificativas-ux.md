@@ -66,7 +66,7 @@ A regra vale para o texto também. Quando o título do painel já diz que as pen
 
 Um percentual ao lado de um limite obriga a pessoa a fazer a conta para saber se está tudo bem. Escrever "Cumpre o mínimo" ou "Perto do alerta" tira essa carga e responde à pergunta que de fato motivou a consulta. A cor da etiqueta reforça a mensagem, mas não é a única forma de transmiti-la, o que importa para quem tem dificuldade de distinguir cores.
 
-Pelo mesmo motivo, o título de Secretarias diz que o percentual é o orçamento empenhado. Um percentual sem nome obriga a adivinhar o que está sendo medido.
+Pelo mesmo motivo, o título de Secretarias diz que o percentual é o orçamento empenhado. Um percentual sem nome obriga a adivinhar o que está sendo medido. Na Fila de pagamento, "42 dias" solto ao lado de um 1 sem rótulo vira "42 dias na fila · 1 empenho". Ocupa quase o mesmo espaço e não deixa dúvida para quem usa o app de vez em quando.
 
 [Correspondência com o mundo real](https://www.nngroup.com/articles/match-system-real-world/) · [Uso da cor](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)
 
@@ -96,6 +96,48 @@ Todas, Individual, Bancada e Anos anteriores são poucas categorias que se exclu
 
 Quem abre uma emenda quer saber de onde vem o dinheiro e onde ele será aplicado. A fonte do recurso e o código da ação orçamentária respondem a essas duas perguntas. Sem eles, o detalhe deixa de cumprir a tarefa para a qual existe, e a equipe já conhece esses campos do app atual.
 
+## O que já funciona fica como está
+
+Toda mudança tem um custo: quem usa o app todos os dias precisa reaprender onde as coisas estão. Por isso, onde o app atual já responde bem à pergunta da tela, a resposta continua no mesmo lugar e com o mesmo arranjo. Em Arrecadações, o valor arrecadado ao lado do percentual do previsto diz de imediato se a receita está no ritmo esperado. Em Fontes de recurso, cada linha já diz se o dinheiro é livre ou vinculado e quanto dele foi empenhado, que é o que importa para quem vai decidir uma despesa. Em Recursos livres, a comparação com a leitura anterior continua no alto, porque a pergunta de quem acompanha o caixa todo dia é se o saldo melhorou ou piorou desde ontem.
+
+Nesses casos, a mudança se limita ao que vale para o app inteiro: letra maior, recorte no cabeçalho, mesmo espaçamento. O conteúdo e a ordem não mudam.
+
+[Consistência e padrões](https://www.nngroup.com/articles/consistency-and-standards/)
+
+## Mostrar a conta, não só o resultado
+
+O saldo de recursos livres é o que foi arrecadado menos o que foi empenhado. Quando os três valores aparecem no mesmo cartão, um embaixo do outro, essa conta fica à vista. A pessoa lê o resultado e, logo abaixo, as duas parcelas que o explicam. Em cartões separados, lado a lado, ela precisaria deduzir a relação entre os números e pular de um bloco a outro para entender por que o saldo é negativo. Um número que se explica sozinho também é um número em que se confia mais.
+
+[Hierarquia visual](https://www.nngroup.com/articles/visual-hierarchy-ux-definition/)
+
+## Gráficos com os números por extenso
+
+Um gráfico mostra a tendência de relance, mas é ruim para ler valores exatos. Os rótulos de barras e pontos costumam ser miúdos e abreviados, como "23,9 mi", e são difíceis para quem tem a vista cansada. Por isso, cada gráfico vem com uma lista que se abre com um toque e traz o valor completo de cada mês em letra normal. A lista também permite que leitores de tela anunciem os números, coisa que eles não fazem com um desenho.
+
+O gráfico, por sua vez, não repete em tamanho grande o número que já abre a tela. Ele conta só a evolução, com uma frase que diz de quanto para quanto o valor foi. Cada parte da tela responde a uma pergunta diferente, e nenhuma disputa atenção com outra para dizer a mesma coisa.
+
+[Descrição de imagens complexas](https://www.w3.org/WAI/tutorials/images/complex/) · [Design estético e minimalista](https://www.nngroup.com/articles/aesthetic-minimalist-design/)
+
+## A ordem de leitura segue a urgência
+
+Na Fila de pagamento, o que pede ação é o que está atrasado há mais tempo. O total a pagar abre a tela, e as faixas de atraso vêm logo abaixo, da mais antiga para a mais recente. Assim, quem lê de cima para baixo encontra as pendências na mesma ordem em que deveria resolvê-las. O grupo com mais de 30 dias já aparece aberto, e os outros ficam fechados até que alguém toque neles. Isso poupa toques justamente no caso que mais exige atenção.
+
+[Flexibilidade e eficiência de uso](https://www.nngroup.com/articles/flexibility-efficiency-heuristic/)
+
+## Detalhe em página própria, dinheiro antes do cadastro
+
+Uma folha que cobre parte da lista e precisa ser rolada por dentro é fácil de fechar sem querer. O gesto de rolar se confunde com o de arrastar a folha para baixo, e quem tem menos firmeza no toque perde o que estava lendo. Uma segunda camada aberta por cima da primeira piora isso. Numa página própria, a rolagem é a de sempre e o caminho de volta fica escrito no alto, como nos demais detalhes.
+
+Dentro do detalhe da dotação, os valores vêm primeiro e a identificação depois. Quando um código como 4.4.90.51.00 aparece entre dois valores em reais, quem procura um valor tropeça no código, e quem procura o código precisa caçá-lo no meio dos valores. Agrupar o dinheiro, depois o movimento do mês e por fim o cadastro (secretaria, unidade, ação, fonte, natureza e código) dá a cada pessoa um lugar certo para olhar.
+
+[Controle e liberdade do usuário](https://www.nngroup.com/articles/user-control-and-freedom/) · [Proximidade](https://www.nngroup.com/articles/gestalt-proximity/)
+
+## Um só caminho para cada conteúdo
+
+No app atual, o atalho Despesas leva à Execução do orçamento. Manter uma tela de Despesas separada criaria dois lugares para a mesma informação, com chance de mostrarem números ligeiramente diferentes e de a pessoa não saber qual dos dois vale. Um conteúdo, um endereço: quem toca em Despesas chega aonde sempre chegou.
+
+[Consistência e padrões](https://www.nngroup.com/articles/consistency-and-standards/)
+
 ## Sempre há um caminho de volta
 
 Toda tela secundária precisa mostrar de onde se veio e como voltar. Sem isso, a pessoa depende do botão do navegador ou de um gesto do sistema e pode se sentir presa numa tela sem saída visível. As telas que são a raiz de uma aba dispensam o link, porque a barra inferior já cumpre esse papel, e um "voltar" ali não teria destino claro.
@@ -124,7 +166,9 @@ Em finanças, verde e vermelho já têm significado antes de qualquer interface:
 
 A regra vale só quando o valor tem sentido. Empenhado, liquidado e pago são etapas da despesa, e não ganhos ou perdas, por isso ficam na cor do texto. Se tudo tivesse cor, nada se destacaria, e o vermelho perderia a força de alerta. Pelo mesmo motivo, os três totais da Visão geral ficam na mesma cor: o destaque daquela tela já é o saldo.
 
-A cor reforça, mas nunca é a única pista. O sinal de menos, a palavra "Déficit" ou o rótulo "Arrecadação" dizem a mesma coisa em texto, o que garante a leitura para quem não distingue verde de vermelho.
+O app atual já segue essa convenção em Movimentações do mês, com a arrecadação em verde e os pagamentos em vermelho. Estender a regra ao resto do app aproveita um código de leitura que a equipe já aprendeu, em vez de criar um novo.
+
+A cor reforça, mas nunca é a única pista. O próprio app atual acompanha a cor com o sinal e uma seta. O sinal de menos, a palavra "Déficit" ou o rótulo "Arrecadação" dizem a mesma coisa em texto, o que garante a leitura para quem não distingue verde de vermelho.
 
 [Uso da cor](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html) · [Correspondência com o mundo real](https://www.nngroup.com/articles/match-system-real-world/)
 
@@ -158,4 +202,5 @@ A logo nova aparece no cabeçalho do celular, na barra lateral do computador, no
 - **Paleta e tipografia.** "Moderno" e "tecnológico" são critérios estéticos. Os contrastes foram medidos, mas a impressão geral não foi testada com o público. No Windows e no Android, a pessoa vê a Inter, e não a fonte da Apple.
 - **Ícones das secretarias.** A escolha de cada ícone (por exemplo, mão com coração para a Assistência Social) ainda está em teste. Ícones de serviços públicos têm poucas convenções firmes, e vale confirmar com a equipe que cada um é reconhecido.
 - **Verde e vermelho.** O verde e o vermelho precisam manter contraste suficiente sobre o fundo claro. Também falta confirmar se a equipe lê algum valor positivo como alerta, por exemplo um saldo a pagar alto.
+- **Grupo aberto na Fila de pagamento.** Abrir só o grupo com mais de 30 dias supõe que a equipe trata primeiro o atraso mais antigo. Se a prioridade for outra, como o maior valor, a ordem e o grupo aberto devem mudar.
 - **Dados fictícios.** Os números do protótipo não são os da gravação, então as comparações mostram o desenho, mas não validam os valores.
