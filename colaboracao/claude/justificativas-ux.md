@@ -110,7 +110,7 @@ Quem usa outros aplicativos procura a conta no canto superior direito. Seguir es
 
 ## Um ícone para cada secretaria
 
-Uma sigla como SMS ou SEMUR só ajuda quem já sabe o que ela quer dizer. Para todos os outros, é mais uma coisa a decifrar antes de chegar ao nome. Um ícone com um coração para a Saúde ou um capelo para a Educação é reconhecido antes mesmo da leitura, e numa lista longa o olho encontra a secretaria pela forma, sem ler linha por linha. O nome continua ao lado, porque ícone sozinho é ambíguo, e é o texto que confirma.
+Uma sigla de três letras, como URB ou SOC, precisa ser lida e decifrada, e várias siglas juntas formam uma coluna de letras parecidas. Um ícone com um coração para a Saúde ou um capelo para a Educação é reconhecido antes mesmo da leitura, e numa lista longa o olho encontra a secretaria pela forma, sem ler linha por linha. O nome continua ao lado, porque ícone sozinho é ambíguo, e é o texto que confirma.
 
 Isso não contradiz a retirada dos ícones repetidos. Lá, o mesmo desenho aparecia em todas as linhas e não distinguia nenhuma. Aqui, cada ícone é diferente e marca uma única secretaria, então carrega informação. Também é isso que faz dele um bom atalho visual.
 
