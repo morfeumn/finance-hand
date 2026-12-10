@@ -128,9 +128,11 @@
   [data-screen="inicio"] .dashboard-bottom .data-row { min-height: 64px; padding-block: 12px; }
 }
 @media (max-width: 760px) {
-  .finance-mobile[data-screen="emendas"] main { padding-top: 24px; }
+  /* Respiro entre o cabeçalho azul e o título em todas as telas, não só em Emendas. */
+  .finance-mobile:not([data-screen="inicio"]) main { padding-top: 24px; }
+  .finance-mobile:not([data-screen="inicio"]) .back { margin-top: -12px; margin-bottom: 4px; }
+  .finance-mobile:not([data-screen="inicio"]) .page-head { margin-bottom: 24px; gap: 16px; }
   .finance-mobile[data-screen="emendas"] .page-head-compact { margin-bottom: 16px !important; }
-  .finance-mobile[data-screen="emendas"] .back { margin-top: -12px; }
   .emenda-summary { padding: 20px 16px; row-gap: 20px; }
   .emenda-stages { padding-top: 16px; }
   .emenda-tabs { margin: 24px 0 16px; }
