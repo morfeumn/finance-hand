@@ -53,27 +53,37 @@ h1{font-size:clamp(22px,2vw,28px);line-height:1.2;letter-spacing:-.02em;margin:0
 .phone{flex:0 1 auto;margin:0}
 .phone .cap{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 6px 10px;font-size:14px;color:var(--muted)}
 .phone .cap b{color:var(--ink);font-size:15px}
-.dev{position:relative;border-radius:38px;background:#0E1630;padding:10px;box-shadow:0 24px 48px -20px #0B123066,0 6px 16px -8px #0B123040}
-.scr{position:relative;border-radius:29px;overflow:hidden;background:#fff;height:calc(var(--ph) - 20px);aspect-ratio:var(--ar,390/844)}
-.scr img{display:block;width:100%;height:100%;cursor:zoom-in}
+.dev{position:relative;border-radius:46px;padding:8px;background:linear-gradient(150deg,#26305A 0%,#0B1230 38%,#070B1E 100%);box-shadow:inset 0 0 0 1px #ffffff1f,inset 0 0 0 2px #00000059,0 0 0 1px #0B12301f,0 30px 60px -28px #0B123073,0 10px 24px -12px #0B123040}
+.scr{position:relative;border-radius:38px;overflow:hidden;background:#070B1E;height:calc(var(--ph) - 16px);aspect-ratio:var(--ar,390/844);isolation:isolate;clip-path:inset(0 round 38px)}
+.scr img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.006);cursor:zoom-in}
+.scr .mk{z-index:2}
 
 .mk{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:var(--blue);color:#fff;font:700 12px Inter,sans-serif;display:grid;place-items:center;box-shadow:0 2px 6px #0B123055;cursor:pointer;padding:0;transition:transform .18s}
 .mk.on{transform:translate(-50%,-50%) scale(1.3);background:var(--night);box-shadow:0 0 0 4px var(--cyan)}
 .phone.hide{display:none}
 .notes{background:var(--page);padding:24px 24px 40px 0}
-.notes h2{font-size:15px;margin:0 0 4px}
-.notes .sub{font-size:14px;color:var(--muted);margin:0 0 16px}
-.note{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;transition:border-color .18s,box-shadow .18s}
-.note.on{border-color:var(--blue);box-shadow:0 0 0 3px var(--soft)}
-.note button{all:unset;box-sizing:border-box;display:flex;gap:12px;width:100%;padding:14px 14px 4px;cursor:pointer}
+.nh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 4px}
+.notes h2{font-size:18px;line-height:1.3;letter-spacing:-.01em;margin:0}
+.nh span{font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
+.notes .sub{font-size:13px;line-height:1.45;color:var(--muted);margin:0 0 16px}
+.nl{list-style:none;margin:0;padding:0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 1px 2px #0B12300a}
+.note{position:relative;padding:16px 20px 18px;border-top:1px solid var(--line);transition:background-color .18s}
+.note:first-child{border-top:0}
+.note::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--blue);transform:scaleY(0);transition:transform .18s}
+.note.on{background:#F7F8FF}.note.on::before{transform:none}
+.note button{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer}
 .note button:disabled{cursor:default}
-.note button:focus-visible{outline:2px solid var(--blue);outline-offset:-2px;border-radius:14px}
-.n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;font-size:12px;display:grid;place-items:center;margin-top:1px}
-.note.on .n{background:var(--night)}
-.note strong{font-size:15px;line-height:1.35}
-.note p{margin:4px 14px 0 50px;font-size:14px;color:#3A4460}
-.note footer{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:10px 14px 14px 50px;font-size:13px;color:var(--muted)}
-.kind{font-weight:600;color:var(--ink)}
+.note button:focus-visible{outline:2px solid var(--blue);outline-offset:4px;border-radius:6px}
+.meta{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.n{flex:none;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;font-size:11px;display:grid;place-items:center}
+.note.on .n{background:var(--night);box-shadow:0 0 0 3px var(--cyan)}
+.kind{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:6px;background:var(--soft);color:var(--blue-d)}
+.k-inclusao{background:#E2F7FD;color:#0A5F78}.k-preservacao{background:#EEF0F5;color:#4A5470}.k-correcao{background:#FFF1DE;color:#8A4F00}
+.note strong{display:block;font-size:15px;font-weight:650;line-height:1.35;letter-spacing:-.005em;text-wrap:pretty}
+.note p{margin:6px 0 0;font-size:14px;line-height:1.55;color:#3A4460;text-wrap:pretty}
+.note .pr{display:inline-flex;align-items:center;gap:4px;margin-top:10px;font-size:13px;font-weight:600;color:var(--blue);text-decoration:none}
+.note .pr:hover{text-decoration:underline}
+.nl+.empty{margin-top:12px}
 .empty{font-size:14px;color:var(--muted);background:var(--page);border-radius:12px;padding:14px;margin:0}
 .pal{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;max-width:820px;margin:0 auto}
 .sw{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
@@ -163,6 +173,8 @@ const S=[
 const PAL=[['#0B1230','Azul-noite','Cabeçalho e saldo'],['#67E0FF','Ciano da logo','Sinal sobre o escuro'],['#2F4BEA','Azul elétrico','Ações e dados'],['#F5F7FB','Superfície','Fundo das telas'],['#0E1630','Texto','Valores e títulos'],['#5A6480','Texto secundário','Rótulos']];
 const CTR=[['#fff','#0B1230','Valor do saldo sobre o azul-noite','18,4:1'],['#67E0FF','#0B1230','Seta e ponto do sino','12,0:1'],['#fff','#2F4BEA','Botão principal','6,3:1'],['#2F4BEA','#fff','Links e aba ativa','6,3:1'],['#5A6480','#F5F7FB','Rótulos sobre a superfície','5,5:1']];
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const KC={'Alteração':'','Inclusão':' k-inclusao','Preservação':' k-preservacao','Correção':' k-correcao'};
+const note=(k,t,x,kind,pr,url,fixed)=>`<li class="note"${fixed?'':` data-n="${k}"`}><button type="button"${fixed?' disabled':' aria-pressed="false"'}><span class="meta"><span class="n">${k}</span><span class="kind${KC[kind]||''}">${kind}</span></span><strong>${esc(t)}</strong></button><p>${esc(x)}</p>${pr?`<a class="pr" href="${url}" target="_blank" rel="noopener">${esc(pr)} <span aria-hidden="true">↗</span></a>`:''}</li>`;
 const rail=document.getElementById('rail'),stage=document.getElementById('palco'),notes=document.getElementById('notes'),dlg=document.getElementById('dlg');
 let view='both';
 let g='';rail.innerHTML=S.map(s=>{const h=s[2]!==g?`<h2>${s[2]}</h2>`:'';g=s[2];return h+`<a href="#${s[0]}" data-id="${s[0]}"><span>${s[1]}</span><i class="dot ${ST[s[3]][0]}" title="${ST[s[3]][1]}"></i></a>`}).join('');
@@ -176,16 +188,16 @@ function show(){
  if(s[0]==='cores'){
   stage.innerHTML=head+`<div class="pal">${PAL.map(([c,n,u])=>`<div class="sw"><i style="background:${c}"></i><div><b>${n}</b><br><code>${c}</code><br>${u}</div></div>`).join('')}</div>
    <div class="ctr">${CTR.map(([f,b,u,r])=>`<div><span class="s" style="color:${f};background:${b}">Aa</span><span>${u}</span><b>${r}</b></div>`).join('')}</div>`;
-  notes.innerHTML=`<h2>Por que essas cores</h2><p class="sub">O critério da equipe é transmitir modernidade e tecnologia.</p>
-   <div class="note"><button type="button" disabled><span class="n">1</span><strong>Escuro só no topo</strong></button><p>O azul-noite ocupa o cabeçalho e o cartão do saldo. O resto da tela fica claro, para a leitura longa de números.</p><footer><span class="kind">Alteração</span></footer></div>
-   <div class="note"><button type="button" disabled><span class="n">2</span><strong>Ciano é sinal, não fundo</strong></button><p>Aparece só sobre o escuro: a seta do saldo, o ponto do sino, o ícone do chip. É a cor da logo.</p><footer><span class="kind">Inclusão</span></footer></div>
-   <div class="note"><button type="button" disabled><span class="n">3</span><strong>Contraste acima de 4,5:1 em todo texto</strong></button><p>Medido em cada par ao lado.</p><footer><span class="kind">Correção</span>·<a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html">WCAG 1.4.3</a></footer></div>
+  notes.innerHTML=`<div class="nh"><h2>Por que essas cores</h2><span>3 decisões</span></div><p class="sub">O critério da equipe é transmitir modernidade e tecnologia.</p><ol class="nl">
+   ${note(1,'Escuro só no topo','O azul-noite ocupa o cabeçalho e o cartão do saldo. O resto da tela fica claro, para a leitura longa de números.','Alteração',null,null,true)}
+   ${note(2,'Ciano é sinal, não fundo','Aparece só sobre o escuro: a seta do saldo, o ponto do sino, o ícone do chip. É a cor da logo.','Inclusão',null,null,true)}
+   ${note(3,'Contraste acima de 4,5:1 em todo texto','Medido em cada par ao lado.','Correção','WCAG 1.4.3','https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html',true)}</ol>
    <p class="empty">A paleta ainda não foi aprovada pela equipe.</p>`;
  }else{
   const L=s[9]||s[5]+'-original';
   const phone=(side,src,cap,label)=>`<figure class="phone ${(view==='a'&&side)||(view==='b'&&!side)?'hide':''}"><figcaption class="cap"><b>${label}</b><span>${cap}</span></figcaption><div class="dev"><div class="scr${side?'':' short'}"><img src="img/${src}.webp" alt="${esc(s[1]+' · '+label)}" data-zoom="${esc(s[1]+' · '+label)}">${marks(s[7],side)}</div></div></figure>`;
   stage.innerHTML=head+`<div class="phones">${phone(0,L,s[6],'App atual')}${phone(1,s[5]+'-proposta','Protótipo','Proposta')}</div>`;
-  notes.innerHTML=`<h2>O que mudou</h2>`+(s[8].length?`<p class="sub">Toque numa nota ou num número para ligar as duas telas.</p>`+s[8].map((n,k)=>`<div class="note" data-n="${k+1}"><button type="button" aria-pressed="false"><span class="n">${k+1}</span><strong>${esc(n[0])}</strong></button><p>${esc(n[1])}</p><footer><span class="kind">${n[2]}</span>·<a href="${n[4]}">${n[3]}</a></footer></div>`).join(''):
+  notes.innerHTML=`<div class="nh"><h2>O que mudou</h2>${s[8].length?`<span>${s[8].length} ${s[8].length>1?'mudanças':'mudança'}</span>`:''}</div>`+(s[8].length?`<p class="sub">Toque numa nota ou num número na tela para ligar os dois.</p><ol class="nl">`+s[8].map((n,k)=>note(k+1,n[0],n[1],n[2],n[3],n[4])).join('')+'</ol>':
    `<p class="empty">Esta tela ainda não foi redesenhada. Por enquanto ela só recebeu o cabeçalho com perfil, as cores novas e mais espaço acima do título.${s[6]==='Rascunho inicial'?' A gravação não mostra esta tela, por isso o lado esquerdo é o rascunho inicial do protótipo.':''}</p>`);
  }
  document.getElementById('prev').onclick=()=>go(i-1);document.getElementById('next').onclick=()=>go(i+1);
