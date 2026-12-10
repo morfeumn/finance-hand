@@ -7,16 +7,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f7f6fb">
   <title>Finance Hand · Gestão financeira municipal</title>
-  <!-- base: o protótipo carrega marca/ e fontes/ a partir da raiz do projeto -->
-  <base href="../../../">
-  <link rel="stylesheet" href="interface.css">
-  <link rel="stylesheet" href="visao-geral.css">
-  <link rel="stylesheet" href="colaboracao/claude/movimento/movimento.css">
-  <link rel="stylesheet" href="colaboracao/claude/movimento/responsivo.css">
-  <script src="icones.js" defer></script>
-  <script src="dados.js" defer></script>
-  <script src="interface.js" defer></script>
-  <script src="colaboracao/claude/movimento/movimento.js" defer></script>
+  <link rel="stylesheet" href="../../../interface.css">
+  <link rel="stylesheet" href="../../../visao-geral.css">
+  <link rel="stylesheet" href="movimento.css">
+  <link rel="stylesheet" href="responsivo.css">
+  <script>
+    // Só nesta cópia: o protótipo pede imagens em "marca/..." a partir da raiz do projeto.
+    // Corrige o caminho das imagens sem usar <base>, que quebraria os links "#rota".
+    new MutationObserver(() => document.querySelectorAll('img[src^="marca/"]').forEach((img) => {
+      img.src = '../../../' + img.getAttribute('src');
+    })).observe(document.documentElement, { childList: true, subtree: true });
+  </script>
+  <script src="../../../icones.js" defer></script>
+  <script src="../../../dados.js" defer></script>
+  <script src="../../../interface.js" defer></script>
+  <script src="movimento.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#conteudo">Pular para o conteúdo</a>

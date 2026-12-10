@@ -7,7 +7,8 @@
   if (typeof original !== 'function') return;
 
   const raiz = document.documentElement;
-  const principal = new Set(['inicio', 'secretarias', 'financeiro', 'emendas']);
+  const ordemAbas = ['inicio', 'secretarias', 'financeiro', 'emendas'];
+  const principal = new Set(ordemAbas);
   const reduzido = window.matchMedia('(prefers-reduced-motion: reduce)');
   let rotaAnterior = location.hash.slice(1) || 'inicio';
   let fimEntrada;
@@ -22,6 +23,9 @@
     const a = nivel(de), b = nivel(para);
     if (b > a) return 'avancar';
     if (b < a) return 'voltar';
+    // Mesmo nível: entre abas, a direção segue a ordem da barra (aba à direita entra pela direita).
+    const i = ordemAbas.indexOf(de.split('/')[0]), j = ordemAbas.indexOf(para.split('/')[0]);
+    if (i > -1 && j > -1 && i !== j) return j > i ? 'aba-direita' : 'aba-esquerda';
     return 'aba';
   }
 

@@ -7,7 +7,7 @@
   /* Durações: curtas para resposta ao toque, médias para mudança de contexto. */
   --fh-dur-toque: 100ms;    /* pressão de botão, linha, aba */
   --fh-dur-curta: 180ms;    /* troca de estado no mesmo lugar */
-  --fh-dur-tela: 260ms;     /* transição entre telas */
+  --fh-dur-tela: 320ms;     /* transição entre telas */
   --fh-dur-folha: 300ms;    /* folha de baixo abrindo */
   --fh-dur-folha-sai: 200ms;/* folha de baixo fechando: sair é mais rápido que entrar */
   --fh-dur-dado: 420ms;     /* barras crescendo ao abrir a tela */
@@ -18,7 +18,7 @@
   --fh-curva-padrao: cubic-bezier(.2, 0, 0, 1);
 
   /* Deslocamento da tela que entra: pequeno, só para dar direção. */
-  --fh-desloca: 28px;
+  --fh-desloca: 48px;
 }
 
 /* ---------- 1. Transição entre telas (View Transitions, mesmo documento) ----------
@@ -33,14 +33,19 @@
 ::view-transition-group(fh-topo), ::view-transition-group(fh-abas), ::view-transition-group(fh-lateral) { animation-duration: 0s; }
 
 ::view-transition-group(fh-conteudo) { animation-duration: var(--fh-dur-tela); animation-timing-function: var(--fh-curva-padrao); }
-::view-transition-old(fh-conteudo) { animation: fh-some var(--fh-dur-curta) var(--fh-curva-sai) both; }
-::view-transition-new(fh-conteudo) { animation: fh-aparece var(--fh-dur-tela) var(--fh-curva-entra) both; }
+/* A tela antiga some rápido (120 ms) e a nova só começa depois de 80 ms: evita as duas sobrepostas. */
+::view-transition-old(fh-conteudo) { animation: fh-some 120ms var(--fh-curva-sai) both; }
+::view-transition-new(fh-conteudo) { animation: fh-aparece var(--fh-dur-tela) var(--fh-curva-entra) 80ms both; }
 
 :root[data-fh-nav="avancar"]::view-transition-old(fh-conteudo) { animation-name: fh-sai-esquerda; }
 :root[data-fh-nav="avancar"]::view-transition-new(fh-conteudo) { animation-name: fh-entra-direita; }
 :root[data-fh-nav="voltar"]::view-transition-old(fh-conteudo) { animation-name: fh-sai-direita; }
 :root[data-fh-nav="voltar"]::view-transition-new(fh-conteudo) { animation-name: fh-entra-esquerda; }
-/* Troca de aba: mesmo nível, sem direção. Só dissolve. */
+/* Troca de aba: desliza conforme a posição da aba na barra. */
+:root[data-fh-nav="aba-direita"]::view-transition-old(fh-conteudo) { animation-name: fh-sai-esquerda; }
+:root[data-fh-nav="aba-direita"]::view-transition-new(fh-conteudo) { animation-name: fh-entra-direita; }
+:root[data-fh-nav="aba-esquerda"]::view-transition-old(fh-conteudo) { animation-name: fh-sai-direita; }
+:root[data-fh-nav="aba-esquerda"]::view-transition-new(fh-conteudo) { animation-name: fh-entra-esquerda; }
 
 @keyframes fh-some { to { opacity: 0; } }
 @keyframes fh-aparece { from { opacity: 0; } }
