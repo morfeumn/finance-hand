@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102d56">
+  <title>Finance Hand · Antes e depois no celular</title>
+  <link rel="stylesheet" href="comparativo.css">
+  <script src="telas.js" defer></script>
+  <script src="comparativo.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#comparacao">Pular para a comparação</a>
+  <header class="masthead">
+    <div class="frame masthead-inner">
+      <a href="../../../index.html" aria-label="Abrir o protótipo Finance Hand"><img src="../../../marca/finance-hand-assinatura-claude-branca.svg" alt="Finance Hand"></a>
+      <a class="prototype-link" href="../../../index.html">Abrir protótipo</a>
+    </div>
+  </header>
+  <main class="frame">
+    <section class="intro" aria-labelledby="intro-title">
+      <div>
+        <p class="intro-label">REDESIGN NO CELULAR</p>
+        <h1 id="intro-title">Antes e depois</h1>
+        <p class="intro-text">Compare as telas e veja o que mudou e por quê.</p>
+      </div>
+      <p class="source-note">O “antes” vem da gravação quando há uma captura da tela. As demais comparações usam o rascunho inicial, identificado em cada caso. A proposta usa dados fictícios.</p>
+    </section>
+
+    <div class="study-layout">
+      <aside class="screen-list" aria-labelledby="list-title">
+        <h2 id="list-title">Telas</h2>
+        <nav id="screen-nav" aria-label="Telas da comparação"></nav>
+      </aside>
+      <section class="stage" id="comparacao" aria-labelledby="screen-title">
+        <label class="mobile-picker">
+          <span>Tela para comparar</span>
+          <select id="screen-picker"></select>
+        </label>
+        <div class="stage-head">
+          <div>
+            <p id="group-label" class="group-label"></p>
+            <h2 id="screen-title" tabindex="-1"></h2>
+          </div>
+          <span id="position" class="position"></span>
+        </div>
+        <div class="pairs">
+          <figure>
+            <figcaption><span class="tag tag-before">Antes</span><span id="before-source" class="source"></span></figcaption>
+            <button type="button" class="image-button" data-enlarge="antes"><img id="before-image" width="390" height="844" alt=""></button>
+            <p id="before-note" class="figure-note"></p>
+          </figure>
+          <figure>
+            <figcaption><span class="tag tag-after">Depois</span><span class="source">Protótipo atual</span></figcaption>
+            <button type="button" class="image-button" data-enlarge="depois"><img id="after-image" width="390" height="844" alt=""></button>
+            <p id="after-note" class="figure-note"></p>
+          </figure>
+        </div>
+        <p class="enlarge-help">Toque em uma captura para ampliar.</p>
+
+        <section class="decision" aria-labelledby="decision-title">
+          <h3 id="decision-title">Por que mudou</h3>
+          <p id="reason"></p>
+        </section>
+        <nav class="pagination" aria-label="Percorrer telas">
+          <button type="button" id="previous">Anterior</button>
+          <button type="button" id="next">Próxima tela</button>
+        </nav>
+      </section>
+    </div>
+  </main>
+  <footer class="frame footer"><a href="../../referencias/finance-hand-visao-geral.mp4">Gravação original</a><a href="../analise-transversal.md">Análise e fontes</a></footer>
+  <dialog id="zoom" aria-labelledby="zoom-title">
+    <div class="zoom-head"><h2 id="zoom-title"></h2><form method="dialog"><button type="submit">Fechar</button></form></div>
+    <div class="zoom-view"><img id="zoom-image" width="390" height="844" alt=""></div>
+  </dialog>
+</body>
+</html>

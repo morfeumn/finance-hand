@@ -18,6 +18,7 @@ Cada agente escreve na própria área. Use links para citar o trabalho do outro.
 
 ## Materiais ativos
 
+- [Comparativo móvel antes e depois](codex/comparativo-mobile/index.html) · 17 módulos e 3 telas de detalhe.
 - [Decisões da Visão geral em quatro categorias](codex/decisoes-visao-geral-mobile.md)
 - [Guia da proposta de logo do Claude](claude/logos/guia.html)
 - [Inventário inicial de enxugamento no celular](codex/enxugamento-visao-geral-mobile.md)
