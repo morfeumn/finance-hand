@@ -60,6 +60,16 @@ const OUT = path.join(__dirname, 'capturas');
   for (let i = 1; i <= 8; i++) await c2.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 10 + i * 36, y: 400 }] });
   await c2.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await ipp.waitForTimeout(600);
   console.log('8. iPhone: deixa para o sistema →', await ipp.evaluate(() => location.hash));
-  await b.close();
-  console.log('erros:', erros.length ? erros : 'nenhum');
+  // iPhone pela tela de início: sem gesto do sistema, o nosso deve valer
+  const sa = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const sap = await sa.newPage();
+  await sap.addInitScript(() => { Object.defineProperty(navigator, 'platform', { get: () => 'iPhone' }); Object.defineProperty(navigator, 'standalone', { get: () => true }); });
+  await sap.goto(PAG + '#inicio'); await sap.waitForTimeout(300);
+  await sap.locator('#conteudo a[href^="#secretarias/"]').first().click(); await sap.waitForTimeout(500);
+  const c3 = await sa.newCDPSession(sap);
+  await c3.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 10, y: 400 }] });
+  for (let i = 1; i <= 8; i++) await c3.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 10 + i * 36, y: 400 }] });
+  await c3.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await sap.waitForTimeout(700);
+  console.log('9. iPhone pela tela de início: nosso gesto volta →', await sap.evaluate(() => location.hash));
+  await b.close();  console.log('erros:', erros.length ? erros : 'nenhum');
 })();

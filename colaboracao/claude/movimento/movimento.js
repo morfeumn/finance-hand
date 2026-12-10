@@ -63,7 +63,9 @@
   // ---------- Arrastar da borda esquerda para voltar ----------
   // Vale nas telas com "para onde voltar" (detalhes e telas fora das abas principais).
   // No iPhone (Safari/Chrome) o sistema já faz esse gesto: lá não interceptamos.
-  const ios = /iP(hone|ad|od)/.test(navigator.platform) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  // No iPhone aberto pela tela de início (sem barra do Safari) não existe gesto do sistema: aí o nosso vale.
+  const telaInicio = navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+  const ios = !telaInicio && (/iP(hone|ad|od)/.test(navigator.platform) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
   const BORDA = 28;        // px a partir da borda em que o gesto pode começar
   const LIMIAR = 0.33;     // fração da largura para confirmar ao soltar
   const VELOCIDADE = 0.35; // px/ms: um arraste rápido confirma mesmo curto
