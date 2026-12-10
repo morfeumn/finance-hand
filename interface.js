@@ -94,7 +94,7 @@ function navItem(key, active, current = 'page') {
 
 function header(key) {
   const moreActive = !principal.includes(key);
-  const brand = key === 'inicio' ? 'finance-hand-bricolage-melete.svg' : 'finance-hand-com-mao.svg';
+  const brand = 'finance-hand-assinatura-claude-clara.svg';
   $('#sidebar').innerHTML = `
     <a href="#inicio" class="brand"><img src="marca/${brand}" alt="Finance Hand"></a>
     <div class="side-context"><span class="side-context-icon">${icon('landmark', 19)}</span><div><strong>Jacarezinho</strong><small>Gestão municipal</small></div></div>
@@ -108,6 +108,7 @@ function header(key) {
       <a href="#inicio" class="municipal-header" aria-label="Finance Hand, Visão geral">
         <img src="marca/finance-hand-assinatura-claude-branca.svg" alt="Finance Hand">
       </a>
+      ${headerContext(key) ? contextChip() : ''}
       <span class="top-location">${icon('landmark', 16)}<strong>Jacarezinho</strong></span>
     </div>
     <div class="top-actions">
@@ -119,6 +120,16 @@ function header(key) {
     : ['alertas', 'reuniao'].includes(key) || ['inicio', 'alertas'].includes(origin) ? 'inicio' : 'financeiro';
   $('#bottom-nav').innerHTML = principal.map((item) => navItem(item, mobileSection, mobileSection === key ? 'page' : 'location')).join('') +
     `<button type="button" class="nav-item${!principal.includes(mobileSection) ? ' active' : ''}" data-action="more">${icon('menu', 19)}<span>Mais</span></button>`;
+}
+
+// Telas em que, no celular, a unidade e o período ficam no cabeçalho, e não no corpo da página.
+const headerContextScreens = new Set(['inicio', 'emendas']);
+const headerContext = (key = getRoute().key) => phoneLayout.matches && headerContextScreens.has(key);
+const unitName = () => lookup(state.scope)?.nome || (phoneLayout.matches ? 'Jacarezinho' : 'Município inteiro');
+
+function contextChip() {
+  return `<button type="button" class="context-chip" data-action="context" aria-label="Recorte do painel: ${unitName()}, ${recortes[state.period].nome}. Alterar">
+    ${icon('landmark', 15)}<span>${unitName()}</span><span class="context-chip-period">${recortes[state.period].nome}</span>${icon('chevron-down', 15)}</button>`;
 }
 
 function scopeOptions(municipality = 'Município inteiro') {
@@ -135,6 +146,10 @@ function contextFilters() {
 
 function page(title, subtitle, content, parent = '') {
   const route = getRoute().key;
+  if (headerContext(route)) {
+    return `${parent ? `<a href="#${parent}" class="back">${icon('arrow-left', 16)} ${menu[parent][0]}</a>` : ''}
+    <div class="page-head page-head-compact"><div><h1>${title}</h1>${subtitle ? `<p>${subtitle}</p>` : ''}</div></div>${content}`;
+  }
   const filters = contextFilters();
   const context = phoneLayout.matches && route !== 'inicio'
     ? `<div class="detail-report-context">${filters}<span class="detail-demo">${icon('info', 15)} Dados fictícios</span></div>`
@@ -213,7 +228,7 @@ function dashboard() {
         <div class="hero-top"><span class="hero-icon">${icon('wallet', 21)}</span><button class="icon-button on-dark" type="button" aria-label="${state.hidden ? 'Mostrar valores' : 'Ocultar valores'}" data-action="mask">${icon(state.hidden ? 'eye-off' : 'eye', 20)}</button></div>
         <div class="hero-heading">
           <h2 id="saldo-title">Recursos livres</h2>
-          <p>${scopeLabel()} <span aria-hidden="true">·</span> posição em ${recortes[state.period].data}</p>
+          <p>${unitName()} <span aria-hidden="true">·</span> posição em ${recortes[state.period].data}</p>
         </div>
         <strong class="hero-value">${value(item.livre)}</strong>
         <div class="hero-bottom"><span class="hero-status${statusClass}">${icon(mark, 15)}${status}</span>
@@ -335,8 +350,48 @@ function emendaResults() {
   });
 }
 
+const emendaTypes = [['', 'Todas'], ['Individual', 'Individual'], ['Bancada', 'Bancada'], ['historico', 'Anos anteriores']];
+
+// Resumo das emendas no celular: um valor em destaque (total), o percentual empenhado
+// e os estágios em uma linha, sem ícones decorativos.
+function emendaSummary(item, label, note) {
+  const share = item.orcamento ? Math.round(item.empenhado / item.orcamento * 100) : 0;
+  const stages = [['Empenhado', item.empenhado], ['Liquidado', item.liquidado], ['Pago', item.pago]];
+  return `<section class="emenda-summary" aria-label="${label}">
+    <div class="emenda-total"><span>${label}</span><strong>${value(item.orcamento)}</strong>${note ? `<small>${note}</small>` : ''}</div>
+    <div class="emenda-ring" style="--share:${share}" role="img" aria-label="${share}% empenhado"><strong>${share}%</strong><span>empenhado</span></div>
+    <dl class="emenda-stages">${stages.map(([term, amount]) => `<div><dt>${term}</dt><dd>${value(amount)}</dd></div>`).join('')}</dl>
+  </section>`;
+}
+
+function emendaListSummary() {
+  const rows = emendaRows();
+  const year = state.filter === 'historico' ? 'Anos anteriores' : 'Exercício 2026';
+  return emendaSummary(totals(rows), 'Total de emendas', `${year} · ${rows.length === 1 ? '1 emenda' : rows.length + ' emendas'}`);
+}
+
+function emendaTabs() {
+  return `<div class="emenda-tabs" role="group" aria-label="Tipo de emenda">${emendaTypes.map(([key, label]) =>
+    `<button type="button" data-action="emenda-tipo/${key}" aria-pressed="${state.filter === key}">${label}</button>`).join('')}</div>`;
+}
+
 function emendaPage(id) {
   const item = scoped(emendas).find((entry) => entry.id === id);
+  if (item && headerContext()) {
+    const data = item.ano === 2026 ? snapshot(item) : item;
+    const fonte = dotacoes.find((entry) => entry.id === item.acao)?.meta;
+    return page(item.nome, [item.tipo, lookup(item.sec).nome, fonte, 'Exercício ' + item.ano].filter(Boolean).join(' · '),
+      emendaSummary(data, 'Orçamento da emenda') +
+      `<dl class="emenda-detail-list"><div><dt>Saldo disponível</dt><dd>${value(balance(data))}</dd></div>
+        <div><dt>Liquidado a pagar</dt><dd>${value(data.liquidado - data.pago)}</dd></div>
+        <div><dt>Ação orçamentária</dt><dd>${item.acao}</dd></div></dl>
+      <div class="action-strip">${jump('dotacoes/' + item.acao, 'Ver orçamento da ação', 'button primary')}</div>`, 'emendas');
+  }
+  if (!item && headerContext()) {
+    return page('Emendas', '', `<div id="emenda-metrics">${emendaListSummary()}</div>${emendaTabs()}
+      <div class="emenda-list"><label class="search-field">${icon('search', 18)}<span class="sr-only">Buscar emenda</span><input type="search" id="list-search" value="${esc(state.query)}" placeholder="Buscar emenda"></label>
+      <p id="result-count" class="result-count" aria-hidden="true" hidden></p><div id="results">${emendaResults()}</div></div>`);
+  }
   if (item) return breadDetail(item.ano === 2026 ? snapshot(item) : item, 'emendas', `${item.tipo} · ${lookup(item.sec).nome} · Exercício ${item.ano}`,
     `<div class="action-strip">${jump('dotacoes/' + item.acao, 'Ver orçamento da ação', 'button primary')}</div>`);
   return page('Emendas', 'Acompanhe a destinação da verba e o estágio de cada emenda.',
@@ -546,13 +601,12 @@ function arrangePhoneOverview() {
   const heading = $('#conteudo .page-head');
   const hero = $('.dashboard-top .hero');
   const overview = $('.dashboard-top');
-  const reportContext = document.createElement('div');
-  reportContext.className = 'mobile-report-context';
-  const source = $('.overview-source');
-  source.querySelector('span').lastChild.textContent = ' Dados fictícios';
-  reportContext.append(heading.querySelector('.context-filters'), source);
-
-  hero.querySelector('.hero-top').prepend(heading.querySelector('h1'));
+  // A unidade e o período estão no cabeçalho. O título da tela fica para leitores de tela,
+  // e o nome do indicador ocupa a primeira linha do cartão, ao lado do botão de ocultar.
+  $('.overview-source')?.remove();
+  const title = heading.querySelector('h1');
+  title.classList.add('sr-only');
+  hero.querySelector('.hero-top').prepend(hero.querySelector('.hero-heading'));
   const link = hero.querySelector('.hero-link');
   link.href = '#recursos/inicio';
   link.querySelector('span').classList.add('sr-only');
@@ -573,7 +627,7 @@ function arrangePhoneOverview() {
   executionSummary.append(execution.querySelector('.exec-summary'), executionLink);
   execution.replaceWith(executionSummary);
 
-  overview.before(hero, reportContext);
+  overview.before(title, hero);
   heading.remove();
   const queueLink = $('.dashboard-bottom a[href="#pagamentos"]');
   if (queueLink) queueLink.href = '#pagamentos/inicio';
@@ -597,7 +651,11 @@ function renderResults() {
     compromissos: () => commitResults('compromissos'), pagamentos: () => commitResults('pagamentos') };
   if (!$('#results') || !lists[key]) return;
   $('#results').innerHTML = lists[key]();
-  if (key === 'emendas') $('#emenda-metrics').innerHTML = ledgerMetrics(totals(emendaRows()));
+  if (key === 'emendas') {
+    $('#emenda-metrics').innerHTML = headerContext() ? emendaListSummary() : ledgerMetrics(totals(emendaRows()));
+    document.querySelectorAll('[data-action^="emenda-tipo/"]').forEach((tab) =>
+      tab.setAttribute('aria-pressed', String(tab.dataset.action.split('/')[1] === state.filter)));
+  }
   updateListCount(true);
 }
 
@@ -668,6 +726,9 @@ document.addEventListener('click', (event) => {
     mask: () => { state.hidden = !state.hidden; render('[data-action="mask"]'); announce(state.hidden ? 'Valores ocultos' : 'Valores visíveis'); },
     'scope-dotacoes': () => { state.scope = parameter; location.hash = 'dotacoes'; },
     'open-execution': () => { state.unit = 'ano'; },
+    'emenda-tipo': () => { state.filter = parameter || ''; renderResults(); },
+    context: () => modal('Recorte do painel', `${contextFilters()}
+      <p class="context-note">${icon('info', 15)} Os valores do protótipo são fictícios.</p>`),
     range: () => { state.range = parameter; render('[data-action="range/' + parameter + '"]'); },
     unit: () => { state.unit = parameter; render('[data-action="unit/' + parameter + '"]'); },
     csv: () => { if (!state.hidden) exportCsv(parameter); else modal('Valores ocultos', '<p>Mostre os valores na Visão geral antes de exportar a planilha.</p>'); },

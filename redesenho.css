@@ -1,0 +1,89 @@
+/* Redesenho do Claude para Visão geral e Emendas no celular (10/12/2026).
+   Regras: contexto no cabeçalho, um valor em destaque por tela, sem ícones decorativos.
+   Crítica que motiva as mudanças: colaboracao/claude/critica-comparativo-mobile.md */
+
+.context-chip { display: none; }
+.context-note { display: flex; align-items: center; gap: 6px; margin-top: 12px; color: var(--muted); font-size: .8rem; }
+
+@media (max-width: 760px) {
+  /* Aba ativa sem o verde-limão, que não pertence à paleta. */
+  .finance-mobile .bottom-nav .nav-item.active { background: #e3edfa; color: var(--accent-deep); border-top-color: var(--accent); }
+  .finance-mobile .segments-control button[aria-pressed="true"] { background: #fff; border-color: var(--accent); color: var(--accent-deep); }
+
+  /* Cabeçalho: logo em cima, recorte (unidade e período) logo abaixo, como no app original. */
+  /* Logo e ações na primeira linha; o recorte ocupa a largura toda na segunda, para não truncar em 320 px. */
+  .finance-mobile .topbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; row-gap: 0; }
+  .finance-mobile .top-context { display: contents; }
+  .finance-mobile .municipal-header { grid-column: 1; grid-row: 1; }
+  .finance-mobile .top-actions { grid-column: 2; grid-row: 1; }
+  .finance-mobile .context-chip { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
+  .context-chip {
+    display: inline-flex; align-items: center; gap: 6px; max-width: 100%;
+    min-height: 32px; padding: 0 10px; margin: 0 0 6px -2px;
+    border: 1px solid #ffffff38; border-radius: 999px; background: #ffffff1a;
+    color: #f2f7ff; font-size: .8rem; font-weight: 650; white-space: nowrap;
+  }
+  .context-chip span { overflow: hidden; text-overflow: ellipsis; }
+  .context-chip-period { color: #cfe0f7; font-weight: 600; }
+  .context-chip-period::before { content: "·"; margin-right: 6px; color: #cfe0f7; }
+  .context-chip:hover { background: #ffffff2e; }
+  .context-chip:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  /* Toque confortável sem aumentar o desenho do chip. */
+  .context-chip { position: relative; }
+  .context-chip::after { content: ""; position: absolute; inset: -6px 0; }
+  .modal-body .context-filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+
+  /* Visão geral: o cartão de saldo continua logo abaixo do cabeçalho, sem seletores no meio. */
+  [data-screen="inicio"] .hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding-top: 6px; }
+  [data-screen="inicio"] .hero-top .hero-heading { min-width: 0; }
+  [data-screen="inicio"] .dashboard-top { margin-top: 16px; }
+
+  /* Emendas: total em destaque, percentual empenhado e estágios na mesma superfície. */
+  .page-head-compact { margin-bottom: 12px !important; }
+  .page-head-compact p { font-size: .86rem; }
+  .emenda-summary {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 12px; align-items: center;
+    padding: 16px; background: #fff; border: 1px solid var(--line); border-radius: 12px;
+  }
+  .emenda-total { display: grid; gap: 2px; min-width: 0; }
+  .emenda-total span { color: var(--muted); font-size: .82rem; font-weight: 600; }
+  .emenda-total strong { font-size: clamp(1.55rem, 7.4vw, 2rem); font-weight: 720; letter-spacing: -.035em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .emenda-total small { color: var(--muted); font-size: .76rem; }
+  .emenda-ring {
+    width: 76px; height: 76px; border-radius: 50%; display: grid; place-content: center; text-align: center;
+    background: radial-gradient(closest-side, #fff 76%, transparent 77%), conic-gradient(var(--accent) calc(var(--share) * 1%), #dfe6ef 0);
+  }
+  .emenda-ring strong { font-size: 1.05rem; font-weight: 720; line-height: 1; }
+  .emenda-ring span { font-size: .6rem; color: var(--muted); }
+  .emenda-stages { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-top: 12px; border-top: 1px solid var(--line); }
+  .emenda-stages div { min-width: 0; padding-inline: 8px; }
+  .emenda-stages div:first-child { padding-left: 0; }
+  .emenda-stages div + div { border-left: 1px solid var(--line); }
+  .emenda-stages dt { color: var(--muted); font-size: .74rem; font-weight: 600; }
+  .emenda-stages dd { margin: 2px 0 0; font-size: clamp(.78rem, 3.5vw, .92rem); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  .emenda-tabs { display: flex; gap: 4px; margin: 16px 0 10px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); }
+  .emenda-tabs button {
+    flex: none; min-height: 44px; padding: 0 10px; border: 0; border-bottom: 2px solid transparent; background: none;
+    color: var(--muted); font-size: .88rem; font-weight: 620;
+  }
+  .emenda-tabs button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 720; }
+  .emenda-list .search-field { margin-bottom: 8px; }
+  .emenda-list .data-list { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding-inline: 12px; }
+  [data-screen="emendas"] .emenda-list .data-row .tile,
+  [data-screen="emendas"] .emenda-list .data-row > .tile { display: none; }
+  [data-screen="emendas"] .emenda-list .data-row:first-child { border-top: 0; }
+
+  .emenda-detail-list { margin-top: 12px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 0 16px; }
+  .emenda-detail-list div { display: flex; justify-content: space-between; gap: 12px; min-height: 46px; align-items: center; }
+  .emenda-detail-list div + div { border-top: 1px solid var(--line); }
+  .emenda-detail-list dt { color: var(--muted); font-size: .86rem; }
+  .emenda-detail-list dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+}
+
+@media (max-width: 355px) {
+  .emenda-ring { width: 64px; height: 64px; }
+  .emenda-stages { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .emenda-stages div { display: flex; justify-content: space-between; padding: 0; }
+  .emenda-stages div + div { border-left: 0; }
+}
