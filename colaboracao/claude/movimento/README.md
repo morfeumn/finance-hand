@@ -34,6 +34,7 @@ Se preferir, copie os arquivos para a raiz. Nada mais precisa mudar.
 - **Direção pela profundidade da rota.** Aba principal = nível 0, outra tela = 1, cada `/` = +1. Ir mais fundo entra pela direita; voltar entra pela esquerda; trocar de aba só dissolve. Topo, abas e lateral ficam parados.
 - **Durações curtas.** Toque 100 ms, estado 180 ms, tela 260 ms, folha 300 ms ao abrir e 200 ms ao fechar. Só `transform` e `opacity`.
 - **Folha de baixo no celular.** O `<dialog>` existente passa a subir da borda inferior, com alça e área segura do iPhone. No computador, aproxima-se levemente.
+- **Arrastar da borda esquerda para voltar.** Em detalhes e telas fora das abas, arrastar a partir dos primeiros 28 px da borda leva a tela junto com o dedo; soltar depois de 1/3 da largura, ou com um arraste rápido (> 0,35 px/ms), volta. Arraste vertical é rolagem e cancela. Só volta para telas do próprio app. No iPhone o gesto é do sistema (Safari/Chrome), então não interceptamos; quando o sistema já animou a volta (`hasUAVisualTransition`), a View Transition não roda de novo. **Limite:** atrás da tela arrastada aparece o fundo, não a tela anterior.
 - **Sem contagem no valor principal.** Na gravação do app atual, a contagem mostrava valores intermediários (-3.858.900 aos 00:59 antes de chegar a -5.651.702). Ver [revisão da etapa 01](../etapa-01-revisao.md). O valor aparece já no final.
 - **Movimento reduzido** (`prefers-reduced-motion`): sem deslocamento nem escala; só dissolve de 120 ms.
 
