@@ -108,6 +108,26 @@ Quem usa outros aplicativos procura a conta no canto superior direito. Seguir es
 
 [Lei de Jakob](https://www.nngroup.com/articles/jakobs-law/)
 
+## Um ícone para cada secretaria
+
+Uma sigla como SMS ou SEMUR só ajuda quem já sabe o que ela quer dizer. Para todos os outros, é mais uma coisa a decifrar antes de chegar ao nome. Um ícone com um coração para a Saúde ou um capelo para a Educação é reconhecido antes mesmo da leitura, e numa lista longa o olho encontra a secretaria pela forma, sem ler linha por linha. O nome continua ao lado, porque ícone sozinho é ambíguo, e é o texto que confirma.
+
+Isso não contradiz a retirada dos ícones repetidos. Lá, o mesmo desenho aparecia em todas as linhas e não distinguia nenhuma. Aqui, cada ícone é diferente e marca uma única secretaria, então carrega informação. Também é isso que faz dele um bom atalho visual.
+
+O fundo claro com sombra suave segue o desenho dos ícones dos ajustes do iPhone, que o público já conhece. A cor de cada secretaria fica no ícone, e não num bloco cheio, para que a lista continue calma e a cor sirva de identificação sem gritar.
+
+[Ícones na interface](https://www.nngroup.com/articles/icon-usability/) · [Reconhecer em vez de lembrar](https://www.nngroup.com/articles/recognition-and-recall/)
+
+## Verde para o que entra, vermelho para o que falta
+
+Em finanças, verde e vermelho já têm significado antes de qualquer interface: verde é dinheiro que entra, vermelho é dinheiro que falta. Usar essas cores do mesmo jeito em todo o app deixa a pessoa perceber o sentido de um valor antes mesmo de ler o número. Um déficit em vermelho chama atenção sozinho, e uma arrecadação em verde se confirma de relance.
+
+A regra vale só quando o valor tem sentido. Empenhado, liquidado e pago são etapas da despesa, e não ganhos ou perdas, por isso ficam na cor do texto. Se tudo tivesse cor, nada se destacaria, e o vermelho perderia a força de alerta. Pelo mesmo motivo, os três totais da Visão geral ficam na mesma cor: o destaque daquela tela já é o saldo.
+
+A cor reforça, mas nunca é a única pista. O sinal de menos, a palavra "Déficit" ou o rótulo "Arrecadação" dizem a mesma coisa em texto, o que garante a leitura para quem não distingue verde de vermelho.
+
+[Uso da cor](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html) · [Correspondência com o mundo real](https://www.nngroup.com/articles/match-system-real-world/)
+
 ## Cores com papéis fixos
 
 As cores saem da própria logo: azul-noite e ciano. Assim, a logo, o cabeçalho e o ícone do app falam a mesma língua, e o produto parece um só. O azul-noite quase preto dá ao cabeçalho e ao saldo a sobriedade de uma ferramenta de trabalho e passa a sensação de tecnologia que a equipe pediu.
@@ -136,4 +156,6 @@ A logo nova aparece no cabeçalho do celular, na barra lateral do computador, no
 - **Se o chip é encontrado.** Guardar a troca de recorte atrás de um toque é uma aposta na revelação progressiva. Não houve teste com a equipe para ver se as pessoas encontram o chip sem ajuda.
 - **Granularidade em Execução do orçamento.** Não está confirmado se, no app original, Ano, Mês e Dia afetavam outros blocos além da Movimentação.
 - **Paleta e tipografia.** "Moderno" e "tecnológico" são critérios estéticos. Os contrastes foram medidos, mas a impressão geral não foi testada com o público. No Windows e no Android, a pessoa vê a Inter, e não a fonte da Apple.
+- **Ícones das secretarias.** A escolha de cada ícone (por exemplo, mão com coração para a Assistência Social) ainda está em teste. Ícones de serviços públicos têm poucas convenções firmes, e vale confirmar com a equipe que cada um é reconhecido.
+- **Verde e vermelho.** O verde e o vermelho precisam manter contraste suficiente sobre o fundo claro. Também falta confirmar se a equipe lê algum valor positivo como alerta, por exemplo um saldo a pagar alto.
 - **Dados fictícios.** Os números do protótipo não são os da gravação, então as comparações mostram o desenho, mas não validam os valores.
