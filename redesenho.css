@@ -153,6 +153,15 @@
   .finance-mobile .topbar { padding: 14px var(--mobile-gutter) 16px; row-gap: 12px; }
   .context-chip { margin: 0 0 0 -2px; min-height: 34px; padding: 0 12px; gap: 8px; }
   .finance-mobile .top-actions { gap: 2px; margin-right: -8px; }
-  .finance-mobile .top-actions .icon-button { width: 42px; min-width: 42px; }
+  .finance-mobile .top-actions .icon-button { width: 44px; min-width: 44px; }
   .finance-mobile .municipal-header img { width: clamp(140px, 46vw, 184px); }
+}
+/* Ajuste de 10/12: o chip e o cartão do saldo estavam distantes demais (cerca de 40 px).
+   Agora há 16 px do chip até o nome do indicador. O cabeçalho das outras telas continua como foi aprovado. */
+@media (max-width: 760px) {
+  /* Só na Visão geral: o cartão azul continua o cabeçalho, então o espaço do cabeçalho já conta. */
+  .finance-mobile[data-screen="inicio"] .topbar { padding-bottom: 0; }
+  [data-screen="inicio"] .hero { padding-top: 16px; }
+  [data-screen="inicio"] .hero-top { padding-top: 0; min-height: 0; }
+  .finance-mobile .top-actions .search-top { width: 44px; min-width: 44px; }
 }
