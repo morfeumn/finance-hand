@@ -26,9 +26,6 @@ a{color:var(--blue)}
 .top img{height:24px;width:auto}
 .top p{margin:0;color:#AAB4D6;font-size:14px}
 .top .sp{flex:1}
-.view{display:inline-flex;background:#ffffff12;border:1px solid #67E0FF40;border-radius:999px;padding:3px}
-.view button{border:0;background:none;color:#C9D2EE;font-size:14px;font-weight:600;min-height:38px;padding:0 14px;border-radius:999px;cursor:pointer}
-.view button[aria-pressed=true]{background:#fff;color:var(--night)}
 .app{display:grid;grid-template-columns:232px minmax(0,1fr) 360px;min-height:calc(100dvh - 56px)}
 .rail{border-right:1px solid var(--line);background:#fff;padding:16px 10px;position:sticky;top:56px;height:calc(100dvh - 56px);overflow:auto}
 .rail h2{font-size:12px;font-weight:700;color:var(--muted);margin:16px 10px 6px}
@@ -120,15 +117,13 @@ dialog::backdrop{background:#0B1230cc}
  .notes{grid-column:1}
  .top p{display:none}
 }
-.view button{white-space:nowrap}
-@media(max-width:760px){.view .both{display:none}.phone{width:min(100%,340px)}.scr{height:auto;width:100%}.head{grid-template-columns:minmax(0,1fr)}.top{gap:10px}.top img{height:20px}.view button{padding:0 10px;font-size:13px}}
+@media(max-width:760px){.phones{gap:10px}.phone{flex:1 1 0;width:auto}.dev{border-radius:26px;padding:5px}.scr{height:auto;width:100%;border-radius:21px;clip-path:inset(0 round 21px)}.mk{width:20px;height:20px;font-size:11px}.head{grid-template-columns:minmax(0,1fr)}.top img{height:20px}.phone .cap{margin:0 4px 8px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <a class="skip" href="#palco">Pular para a comparação</a>
-<div class="top"><img src="img/logo.svg" alt="Finance Hand"><span class="sp"></span>
- <div class="view" role="group" aria-label="Mostrar"><button type="button" data-v="both" class="both" aria-pressed="true">Lado a lado</button><button type="button" data-v="a" aria-pressed="false">App atual</button><button type="button" data-v="b" aria-pressed="false">Proposta</button></div></div>
+<div class="top"><img src="img/logo.svg" alt="Finance Hand"><span class="sp"></span></div>
 <div class="app">
  <nav class="rail" id="rail" aria-label="Telas"></nav>
  <main class="stage" id="palco"></main>
@@ -232,15 +227,9 @@ stage.addEventListener('click',e=>{
  const im=e.target.closest('img[data-zoom]');if(im){document.getElementById('dlg-i').src=im.src;document.getElementById('dlg-i').alt=im.alt;document.getElementById('dlg-t').textContent=im.dataset.zoom;dlg.showModal()}
 });
 
-document.querySelectorAll('.view button').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.v;
-document.querySelectorAll('.view button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));show()}));
 document.addEventListener('keydown',e=>{if(dlg.open||e.target.closest('input,select,textarea'))return;const i=Math.max(0,S.findIndex(s=>'#'+s[0]===location.hash));if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
-const narrow=matchMedia('(max-width:760px)');
-function fit(){if(narrow.matches&&view==='both'){view='b';
-document.querySelectorAll('.view button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v==='b')))}show()}
-narrow.addEventListener('change',fit);
 addEventListener('hashchange',()=>{show();scrollTo({top:0})});
-fit();
+show();
 }
 </script>
 </body>
