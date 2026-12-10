@@ -6,6 +6,8 @@ Divisão combinada com a Sabrina em 10/12/2026: o Codex cuida do design da inter
 
 Abra [prototipo.html](prototipo.html). É uma cópia do `index.html` que carrega os arquivos da raiz mais as três camadas abaixo.
 
+**De qualquer lugar:** página privada no Claude (só a dona da conta abre): https://claude.ai/artifact/GusefTr7iwYdS4GiAdH1sr · slug `80daf83f-8fd1-4747-b062-9b91661db9a5`. Publicada de [pagina-claude.html](pagina-claude.html) mais os arquivos do protótipo e as quatro imagens de `marca/` que ele usa, no mesmo nível. Sem a fonte Inter (cai na fonte do sistema). Para atualizar, republicar com os mesmos caminhos.
+
 **No celular:** rode `node colaboracao/claude/movimento/ferramentas/servir-wifi.js` e abra no celular, na mesma rede Wi-Fi, o endereço que ele mostrar (porta 8420). Ele serve só os arquivos do protótipo; gravação, referências e `.git` ficam bloqueados. Verificado num celular real em 10/12/2026.
 
 ## Como integrar no protótipo (tarefa do Codex)
