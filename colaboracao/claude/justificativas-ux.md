@@ -1,6 +1,6 @@
 # Justificativas de UI/UX do redesenho móvel · Claude
 
-**Base:** branch `claude/project-thread-8uu413` (PR #1), até o commit `c927458`. Este documento acompanha o redesenho e é atualizado a cada commit novo.
+**Base:** branch `claude/project-thread-8uu413` (PR #1), até o commit `0c06560`. As seções 14 a 16 cobrem os commits de interface posteriores a `c927458`. Os commits do painel de comparação (`colaboracao/claude/painel/`) e da camada de movimento não mudam o desenho das telas e ficam fora deste documento. Este documento acompanha o redesenho e é atualizado a cada commit novo.
 **Motivação geral:** a [crítica do comparativo móvel](critica-comparativo-mobile.md) e o [README do redesenho](redesenho/README.md).
 
 Cada mudança traz quatro partes: o que mudou, o princípio de UI/UX que a sustenta, a evidência (trecho da gravação ou captura) e o limite dessa evidência. Os tempos `mm:ss` referem-se à [gravação original](../referencias/finance-hand-visao-geral.mp4), conforme as capturas de `colaboracao/codex/comparativo-mobile/capturas/`. Não revi a gravação quadro a quadro para este documento.
@@ -91,6 +91,8 @@ Cada mudança traz quatro partes: o que mudou, o princípio de UI/UX que a suste
 **Evidência.** Capturas do comparativo do Codex. O verde-limão foi rejeitado na conversa de 10/12.
 
 **Limite.** A paleta ainda não foi aprovada formalmente pela Sabrina. Não medi o contraste do texto ativo sobre o azul claro.
+
+**Atualização (`1dd2bdd`).** A paleta "Noite" substituiu este tratamento. A aba ativa perdeu o preenchimento e ficou só com a cor de ação e o traço superior. Ver a seção 15.
 
 ## 7. Nova logo na barra lateral, no favicon e no ícone do app
 
@@ -193,5 +195,55 @@ Cada mudança traz quatro partes: o que mudou, o princípio de UI/UX que a suste
 **Evidência.** Gravação, 00:03: ícone de perfil à direita do sino, segundo a mensagem do commit. Pedido da pessoa em 10/12: "falta a aba de perfil junto da pesquisa e notificação".
 
 **Limites.**
-- No celular, cada ação tem 42 px de largura, um pouco abaixo dos 44 px que adotamos como referência (o mínimo da WCAG 2.2 nível AA é 24 px, então passa nesse critério) ([WCAG 2.2, tamanho mínimo do alvo](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)).
+- Neste commit, cada ação tinha 42 px de largura no celular, abaixo dos 44 px de referência. O commit `b1c7c5f` corrigiu isso (seção 14).
 - Colocar o glossário dentro do perfil é uma escolha do protótipo. Não há evidência de que a equipe procure o glossário ali.
+
+## 14. Chip mais perto do saldo e ações com 44 px
+
+**Commit:** `b1c7c5f`.
+
+**O que mudou.** Na Visão geral, a distância do chip de recorte até "Recursos livres" caiu de cerca de 40 px para 16 px. As outras telas mantêm o cabeçalho da seção 12. Busca, notificações e perfil passaram a ter 44 × 44 px e cabem em 320 px sem rolagem horizontal.
+
+**Princípios.**
+- *Proximidade (Gestalt):* na Visão geral, o cartão de saldo usa o mesmo fundo escuro do cabeçalho e funciona como a continuação dele. O chip diz qual recorte gerou o saldo, então os dois formam um grupo. Com 40 px, pareciam separados; com 16 px, a relação entre recorte e valor fica visível.
+- *Espaço proporcional à relação:* respiro não é "mais espaço em todo lugar". Ele deve ser maior entre grupos diferentes e menor dentro de um grupo. A seção 12 afastou logo e chip (grupos diferentes); esta aproxima chip e saldo (mesmo grupo).
+- *Alvo de toque:* 44 × 44 px é o tamanho de referência das diretrizes da Apple e o nível AAA da WCAG ([WCAG 2.2, tamanho do alvo](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html)).
+
+**Evidência.** Comentário da pessoa em 10/12: "muito espaçado" (chip e saldo). O cabeçalho das outras telas foi aprovado como "perfeito".
+
+**Limite.** A regra só vale na Visão geral, porque é a única tela em que o cartão continua o cabeçalho. Em outra tela com destaque escuro, seria preciso rever.
+
+## 15. Paleta "Noite" no celular
+
+**Commit:** `1dd2bdd`.
+
+**O que mudou.** O cabeçalho e o cartão de saldo passaram para azul-noite (`#0B1230`), com um brilho sutil. O ciano da logo (`#67E0FF`) aparece só como sinal sobre o fundo escuro (ícone do chip, ponto de notificação, seta do saldo). O azul elétrico (`#2F4BEA`) marca ações sobre fundo claro. A aba ativa ficou sem preenchimento, só com a cor e o traço superior. As barras de estágio usam três tons do mesmo azul.
+
+**Princípios.**
+- *Coerência com a marca:* as cores saem da própria logo (azul-noite e ciano). Logo, cabeçalho e ícone do app falam a mesma língua.
+- *Papéis fixos de cor:* cada cor tem uma função (fundo de destaque, sinal sobre escuro, ação sobre claro). Uma cor com um só significado é aprendida mais depressa e não precisa de legenda.
+- *Contraste:* branco sobre noite 18,4:1, ciano sobre noite 12,0:1, azul elétrico sobre branco 6,3:1 e texto secundário 5,5:1, todos acima dos 4,5:1 da WCAG AA para texto ([WCAG 2.2, contraste mínimo](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)). Os valores vêm da mensagem do commit; não os medi de novo.
+- *Estado sem depender só da cor:* a aba ativa mantém o traço superior, além da cor.
+- *Escala sequencial para estágios:* empenhado, liquidado e pago são etapas de um mesmo fluxo, então tons de uma só cor (do claro ao escuro) comunicam ordem melhor que cores diferentes.
+
+**Evidência.** Critério da Sabrina, segundo o commit: "modernidade e tecnologia". Não é um trecho da gravação.
+
+**Limites.**
+- "Moderno" é um critério estético, sem teste com a equipe.
+- A paleta anterior (azul, turquesa, verde e uva) continua descrita no `STATUS.md`. A troca precisa ser registrada lá.
+- A aba ativa sem preenchimento fica menos saliente que antes. O traço tem 2 px de altura, o que pode passar despercebido em telas com brilho baixo.
+
+## 16. Movimentação em linhas e algarismos tabulares
+
+**Commit:** `1dd2bdd`.
+
+**O que mudou.** Em Execução do orçamento, os três valores da Movimentação deixaram a grade de três colunas e viraram linhas (rótulo à esquerda, valor à direita), como os totais da Visão geral (seção 9). Os ícones desses cartões saíram. Os números principais em todas as telas usam algarismos tabulares.
+
+**Princípios.**
+- *Correção de erro visível:* "R$ 263.840.0 / 00" quebrava no meio do número. Um valor partido pode ser lido como dois números diferentes ([NN/g, heurística 5, prevenção de erros](https://www.nngroup.com/articles/slips/)).
+- *Consistência interna:* o mesmo padrão de rótulo e valor da Visão geral, aplicado ao mesmo tipo de dado.
+- *Algarismos tabulares:* todos os dígitos ocupam a mesma largura, então valores em coluna ficam alinhados casa a casa e são mais fáceis de comparar.
+
+**Evidência.** Captura "depois" de Execução do orçamento no comparativo do Codex, registrada no item 5 da [crítica](critica-comparativo-mobile.md).
+
+**Limite.** O restante de Execução do orçamento continua com os seletores no corpo e com dois controles de período (o seletor e as abas Ano, Mês e Dia). Esse problema da crítica ainda está aberto.
