@@ -43,11 +43,20 @@ a{color:var(--blue)}
 .eyebrow{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);margin:0 0 6px}
 .status{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--ink)}
 h1{font-size:clamp(22px,2vw,28px);line-height:1.2;letter-spacing:-.02em;margin:0;text-wrap:balance}
-.pager{display:flex;align-items:center;gap:8px}
-.pager span{font-size:14px;color:var(--muted);margin-right:4px;white-space:nowrap}
-.pager button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;cursor:pointer;display:grid;place-items:center;font-size:18px}
-.pager button:hover{background:var(--soft);border-color:#9AA8F5}
+.pager{display:flex;align-items:center;gap:4px;padding:4px;background:#fff;border:1px solid var(--line);border-radius:999px;box-shadow:0 1px 2px #0B12300d,0 8px 20px -14px #0B123040}
+.pager .ct{font-size:13px;font-weight:600;color:var(--muted);padding:0 10px;white-space:nowrap;letter-spacing:.02em}
+.pager .ct b{color:var(--ink);font-weight:700}
+.pager button{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;min-width:40px;border-radius:999px;border:0;background:transparent;color:var(--ink);cursor:pointer;font-size:14px;font-weight:600;padding:0;transition:background-color .18s,transform .18s}
+.pager button svg{flex:none}
+.pager #prev:hover:not(:disabled){background:var(--soft)}
+.pager #next{background:var(--night);color:#fff;padding:0 14px 0 18px;box-shadow:inset 0 0 0 1px #67E0FF33}
+.pager #next span{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pager #next svg{color:var(--cyan)}
+.pager #next:hover:not(:disabled){background:#1A2350}
+.pager #next:hover:not(:disabled) svg{transform:translateX(2px)}
+.pager svg{transition:transform .18s}
 .pager button:disabled{opacity:.35;cursor:default}
+.pager #next:disabled{background:var(--soft);color:var(--muted);box-shadow:none}
 .stage{--ph:clamp(520px,calc(100dvh - 230px),760px);--pw:100%}
 .phones{display:flex;justify-content:center;align-items:flex-start;gap:clamp(16px,3vw,40px)}
 .phone{flex:0 1 auto;margin:0}
@@ -174,6 +183,7 @@ const S=[
 const PAL=[['#0B1230','Azul-noite','Cabeçalho e saldo'],['#67E0FF','Ciano da logo','Sinal sobre o escuro'],['#2F4BEA','Azul elétrico','Ações e dados'],['#F5F7FB','Superfície','Fundo das telas'],['#0E1630','Texto','Valores e títulos'],['#5A6480','Texto secundário','Rótulos']];
 const CTR=[['#fff','#0B1230','Valor do saldo sobre o azul-noite','18,4:1'],['#67E0FF','#0B1230','Seta e ponto do sino','12,0:1'],['#fff','#2F4BEA','Botão principal','6,3:1'],['#2F4BEA','#fff','Links e aba ativa','6,3:1'],['#5A6480','#F5F7FB','Rótulos sobre a superfície','5,5:1']];
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const AR=d=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const KC={'Alteração':'','Inclusão':' k-inclusao','Preservação':' k-preservacao','Correção':' k-correcao'};
 const note=(k,t,x,kind,pr,url,fixed)=>`<li class="note"${fixed?'':` data-n="${k}"`}><button type="button"${fixed?' disabled':' aria-pressed="false"'}><span class="meta"><span class="n">${k}</span><span class="kind${KC[kind]||''}">${kind}</span></span><strong>${esc(t)}</strong></button><p>${esc(x)}</p>${pr?`<a class="pr" href="${url}" target="_blank" rel="noopener">${esc(pr)} <span aria-hidden="true">↗</span></a>`:''}</li>`;
 const rail=document.getElementById('rail'),stage=document.getElementById('palco'),notes=document.getElementById('notes'),dlg=document.getElementById('dlg');
@@ -185,7 +195,7 @@ function show(){
  rail.querySelectorAll('a').forEach(a=>a.dataset.id===s[0]?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  rail.querySelector('[aria-current]')?.scrollIntoView({block:'nearest',inline:'nearest'});
  const head=`<div class="head"><div><p class="eyebrow">${s[2]}</p><h1>${esc(s[1])}</h1></div>
-  <div class="pager"><span>${i+1} de ${S.length}</span><button type="button" id="prev" aria-label="Tela anterior${i?': '+S[i-1][1]:''}" ${i?'':'disabled'}>←</button><button type="button" id="next" aria-label="Próxima tela${i<S.length-1?': '+S[i+1][1]:''}" ${i<S.length-1?'':'disabled'}>→</button></div></div>`;
+  <nav class="pager" aria-label="Telas"><button type="button" id="prev" aria-label="Tela anterior${i?': '+S[i-1][1]:''}" ${i?'':'disabled'}>${AR('m15 18-6-6 6-6')}</button><span class="ct"><b>${String(i+1).padStart(2,'0')}</b> / ${S.length}</span><button type="button" id="next" aria-label="Próxima tela${i<S.length-1?': '+S[i+1][1]:''}" ${i<S.length-1?'':'disabled'}><span>${i<S.length-1?esc(S[i+1][1]):'Fim'}</span>${AR('m9 18 6-6-6-6')}</button></nav></div>`;
  if(s[0]==='cores'){
   stage.innerHTML=head+`<div class="pal">${PAL.map(([c,n,u])=>`<div class="sw"><i style="background:${c}"></i><div><b>${n}</b><br><code>${c}</code><br>${u}</div></div>`).join('')}</div>
    <div class="ctr">${CTR.map(([f,b,u,r])=>`<div><span class="s" style="color:${f};background:${b}">Aa</span><span>${u}</span><b>${r}</b></div>`).join('')}</div>`;
