@@ -6,6 +6,8 @@ Divisão combinada com a Sabrina em 10/12/2026: o Codex cuida do design da inter
 
 Abra [prototipo.html](prototipo.html). É uma cópia do `index.html` que carrega os arquivos da raiz mais as três camadas abaixo.
 
+**No celular:** rode `node colaboracao/claude/movimento/ferramentas/servir-wifi.js` e abra no celular, na mesma rede Wi-Fi, o endereço que ele mostrar (porta 8420). Ele serve só os arquivos do protótipo; gravação, referências e `.git` ficam bloqueados. Verificado num celular real em 10/12/2026.
+
 ## Como integrar no protótipo (tarefa do Codex)
 
 No `index.html`, depois dos CSS e do `interface.js`:
