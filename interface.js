@@ -30,7 +30,6 @@ const menu = {
   reuniao: ['Para a reunião', 'file-text'],
 };
 const principal = ['inicio', 'secretarias', 'financeiro', 'emendas'];
-const overviewFlow = new Set(['inicio', 'orcamento', 'recursos', 'alertas', 'pagamentos']);
 const operacao = ['orcamento', 'dotacoes', 'compromissos', 'fornecedores'];
 const secondary = ['recursos', 'receitas', 'pagamentos', 'despesas', 'indices', 'projecao', 'fontes', 'reuniao'];
 const definitions = [
@@ -44,8 +43,8 @@ const definitions = [
 ];
 const state = { scope: 'municipio', period: 'dez', hidden: false, query: '', filter: '', sort: '', range: '6', unit: 'ano' };
 
-function getRoute() {
-  const [key, id] = location.hash.slice(1).split('/');
+function getRoute(hash = location.hash) {
+  const [key, id] = hash.slice(1).split('/');
   return menu[key] ? { key, id } : { key: 'inicio' };
 }
 
@@ -96,7 +95,6 @@ function navItem(key, active, current = 'page') {
 function header(key) {
   const moreActive = !principal.includes(key);
   const brand = key === 'inicio' ? 'finance-hand-bricolage-melete.svg' : 'finance-hand-com-mao.svg';
-  const sharedHeader = overviewFlow.has(key);
   $('#sidebar').innerHTML = `
     <a href="#inicio" class="brand"><img src="marca/${brand}" alt="Finance Hand"></a>
     <div class="side-context"><span class="side-context-icon">${icon('landmark', 19)}</span><div><strong>Jacarezinho</strong><small>Gestão municipal</small></div></div>
@@ -107,9 +105,9 @@ function header(key) {
     <div class="side-help"><button class="nav-item" data-action="help">${icon('circle-help', 19)}<span>Glossário</span></button></div>`;
   $('#topbar').innerHTML = `
     <div class="top-context">
-      ${sharedHeader ? `<a href="#inicio" class="municipal-header" aria-label="Finance Hand, Visão geral">
+      <a href="#inicio" class="municipal-header" aria-label="Finance Hand, Visão geral">
         <img src="marca/finance-hand-assinatura-claude-branca.svg" alt="Finance Hand">
-      </a>` : '<a href="#inicio" class="mobile-brand"><img src="marca/finance-hand-tipografica.svg" alt="Finance Hand"></a>'}
+      </a>
       <span class="top-location">${icon('landmark', 16)}<strong>Jacarezinho</strong></span>
     </div>
     <div class="top-actions">
@@ -117,9 +115,8 @@ function header(key) {
       <a class="icon-button alert-top" href="#alertas" aria-label="Abrir alertas">${icon('bell', 20)}<i aria-hidden="true"></i></a>
     </div>`;
   const origin = getRoute().id;
-  const mobileSection = sharedHeader && key !== 'inicio'
-    ? (key === 'alertas' || ['inicio', 'alertas'].includes(origin) ? 'inicio' : 'financeiro')
-    : key;
+  const mobileSection = principal.includes(key) ? key
+    : ['alertas', 'reuniao'].includes(key) || ['inicio', 'alertas'].includes(origin) ? 'inicio' : 'financeiro';
   $('#bottom-nav').innerHTML = principal.map((item) => navItem(item, mobileSection, mobileSection === key ? 'page' : 'location')).join('') +
     `<button type="button" class="nav-item${!principal.includes(mobileSection) ? ' active' : ''}" data-action="more">${icon('menu', 19)}<span>Mais</span></button>`;
 }
@@ -130,8 +127,7 @@ function scopeOptions(municipality = 'Município inteiro') {
 }
 
 function contextFilters() {
-  const mobileFlow = phoneLayout.matches && overviewFlow.has(getRoute().key);
-  const scope = scopeOptions(mobileFlow ? 'Jacarezinho' : 'Município inteiro');
+  const scope = scopeOptions(phoneLayout.matches ? 'Jacarezinho' : 'Município inteiro');
   const periods = Object.entries(recortes).reverse().map(([key, item]) => `<option value="${key}"${key === state.period ? ' selected' : ''}>${item.nome}</option>`).join('');
   return `<div class="context-filters"><label class="select-control">${icon('building-2', 17)}<span class="sr-only context-filter-label">Unidade do painel</span><select id="scope">${scope}</select>${icon('chevron-down', 15)}</label>
     <label class="select-control">${icon('calendar-days', 17)}<span class="sr-only context-filter-label">Período do painel</span><select id="period">${periods}</select>${icon('chevron-down', 15)}</label></div>`;
@@ -140,7 +136,7 @@ function contextFilters() {
 function page(title, subtitle, content, parent = '') {
   const route = getRoute().key;
   const filters = contextFilters();
-  const context = phoneLayout.matches && overviewFlow.has(route) && route !== 'inicio'
+  const context = phoneLayout.matches && route !== 'inicio'
     ? `<div class="detail-report-context">${filters}<span class="detail-demo">${icon('info', 15)} Dados fictícios</span></div>`
     : filters;
   return `${parent ? `<a href="#${parent}" class="back">${icon('arrow-left', 16)} ${menu[parent][0]}</a>` : ''}
@@ -163,7 +159,8 @@ function row({ title, meta = '', amount = '', tag = '', tagClass = '', href = ''
     <span class="row-main"><strong>${title}</strong>${meta ? `<small>${meta}</small>` : ''}</span>
     <span class="row-side">${amount ? `<strong>${amount}</strong>` : ''}${pct !== undefined ? `<span class="mini-progress" aria-hidden="true"><i style="--fill:${pct}%"></i></span>` : ''}${tag ? `<span class="badge ${tagClass}">${tag}</span>` : ''}</span>
     ${href ? icon('chevron-right', 16) : ''}`;
-  return href ? `<a href="${href}" class="data-row">${block}</a>` : `<div class="data-row">${block}</div>`;
+  const rowClass = pct === undefined ? 'data-row' : 'data-row department-row';
+  return href ? `<a href="${href}" class="${rowClass}">${block}</a>` : `<div class="${rowClass}">${block}</div>`;
 }
 
 function dataList(items, render) {
@@ -256,7 +253,8 @@ function match(...parts) {
 }
 
 function listPanel(title, placeholder, list, filters = [], sorts = [], action = '') {
-  return panel(title, '', searchTools(placeholder, filters, sorts) + `<div id="results">${list}</div>`, action);
+  const count = phoneLayout.matches ? '<p id="result-count" class="result-count" aria-hidden="true" hidden></p>' : '';
+  return panel(title, '', searchTools(placeholder, filters, sorts) + count + `<div id="results">${list}</div>`, action);
 }
 
 function secretaryPage(id) {
@@ -359,10 +357,10 @@ function financeChart(item) {
     <div class="chart"><div class="chart-intro"><strong>${value(total)}</strong>
     <div class="segments-control" aria-label="Intervalo do gráfico">${[['6', '6 meses'], ['30', '30 dias']].map(([key, label]) => `<button data-action="range/${key}" aria-pressed="${state.range === key}">${label}</button>`).join('')}</div></div>
     <div ${state.hidden ? 'hidden' : ''}><svg viewBox="0 0 500 150" role="img" aria-label="Gráfico de arrecadação acumulada" preserveAspectRatio="none">
-      <defs><linearGradient id="chart-tint" x2="0%" y2="100%"><stop stop-color="#8059e7" stop-opacity=".25"/><stop offset="1" stop-color="#8059e7" stop-opacity=".02"/></linearGradient></defs>
+      <defs><linearGradient id="chart-tint" x2="0%" y2="100%"><stop class="chart-tint" stop-color="#8059e7" stop-opacity=".25"/><stop class="chart-tint" offset="1" stop-color="#8059e7" stop-opacity=".02"/></linearGradient></defs>
       <path d="M12 35H488M12 85H488M12 135H488" stroke="#e5dff0" stroke-dasharray="4 5"/>
-      <polygon points="12,135 ${path} 488,135" fill="url(#chart-tint)"/><polyline points="${path}" fill="none" stroke="#6542c5" stroke-width="3" vector-effect="non-scaling-stroke"/>
-      ${points.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="#6542c5" stroke="white" stroke-width="1.5"/>`).join('')}
+      <polygon points="12,135 ${path} 488,135" fill="url(#chart-tint)"/><polyline class="chart-series" points="${path}" fill="none" stroke="#6542c5" stroke-width="3" vector-effect="non-scaling-stroke"/>
+      ${points.map(([x, y]) => `<circle class="chart-marker" cx="${x}" cy="${y}" r="4" fill="#6542c5" stroke="white" stroke-width="1.5"/>`).join('')}
     </svg><div class="chart-labels">${marks.map((label) => `<span>${label}</span>`).join('')}</div></div>
     <details class="chart-details"><summary>Ver valores do gráfico</summary><dl>${marks.map((label, index) =>
       `<div><dt>${label}</dt><dd>${value(Math.round(total * factors[index]))}</dd></div>`).join('')}</dl></details></div>`);
@@ -585,11 +583,11 @@ function render(focusSelector = '') {
   const { key, id } = getRoute();
   alignScope(key, id);
   document.body.dataset.screen = key;
-  document.body.classList.toggle('overview-flow', overviewFlow.has(key));
   document.title = menu[key][0] + ' · Finance Hand';
   header(key);
   $('#conteudo').innerHTML = screens[key] ? screens[key](id) : supportingPage(key, id);
   if (key === 'inicio' && phoneLayout.matches) arrangePhoneOverview();
+  if ($('#result-count')) updateListCount();
   if (focusSelector) $(focusSelector)?.focus({ preventScroll: true });
 }
 
@@ -600,7 +598,18 @@ function renderResults() {
   if (!$('#results') || !lists[key]) return;
   $('#results').innerHTML = lists[key]();
   if (key === 'emendas') $('#emenda-metrics').innerHTML = ledgerMetrics(totals(emendaRows()));
-  announce(integer($('#results').querySelectorAll('.data-row').length) + ' resultados');
+  updateListCount(true);
+}
+
+function updateListCount(speak = false) {
+  const total = $('#results .data-list')?.childElementCount ?? 0;
+  const summary = total === 1 ? '1 resultado' : `${integer(total)} resultados`;
+  const count = $('#result-count');
+  if (count) {
+    count.hidden = total === 0;
+    count.textContent = summary;
+  }
+  if (speak) announce(total ? summary : 'Nenhum resultado');
 }
 
 function announce(message) {
@@ -699,15 +708,26 @@ document.addEventListener('change', (event) => {
 });
 
 phoneLayout.addEventListener('change', () => {
-  if (overviewFlow.has(getRoute().key)) render();
+  render();
 });
 
-window.addEventListener('hashchange', () => {
-  state.query = '';
-  state.filter = '';
-  state.sort = '';
+const mobileListViews = new Map();
+
+window.addEventListener('hashchange', (event) => {
+  const previous = getRoute(new URL(event.oldURL).hash);
+  const next = getRoute();
+  const onPhone = phoneLayout.matches;
+  if (onPhone && !previous.id && $('#list-search')) {
+    const { query, filter, sort, scope, period } = state;
+    mobileListViews.set(previous.key, { query, filter, sort, scope, period, scroll: window.scrollY });
+  }
+  const saved = onPhone && !next.id ? mobileListViews.get(next.key) : undefined;
+  const valid = saved?.scope === state.scope && saved?.period === state.period;
+  state.query = valid ? saved.query : '';
+  state.filter = valid ? saved.filter : '';
+  state.sort = valid ? saved.sort : '';
   render('#conteudo');
-  window.scrollTo(0, 0);
+  window.scrollTo(0, valid ? saved.scroll : 0);
 });
 
 render();

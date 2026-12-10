@@ -1,8 +1,8 @@
 # Finance Hand · Acompanhamento
 
-**Etapa atual:** protótipo móvel da Visão geral e seus detalhes.
-**Escopo desta rodada:** Visão geral, Execução do orçamento, Recursos livres, Alertas e Fila de pagamento no celular.
-**Estado:** paleta azul, turquesa, verde e tons de uva aplicada ao fluxo móvel. O iPhone usa a fonte nativa, e a Inter Variable foi verificada na prévia do Windows. Os espaçamentos e a navegação foram conferidos em três larguras.
+**Etapa atual:** expansão do redesign móvel para as demais telas.
+**Escopo desta rodada:** Visão geral e as demais interfaces móveis do protótipo.
+**Estado:** Secretarias ganhou respiro na Visão geral. Marca, paleta, filtros e navegação foram aplicados às 17 telas móveis. A busca e o retorno da lista foram verificados em Secretarias.
 **Questões abertas:** confirmar se Recursos livres acompanha a troca de unidade, o significado da data de posição e quais acessos a equipe usa com maior frequência.
 
 ## Divisão de trabalho
@@ -33,4 +33,4 @@ Cada agente escreve na própria área. Use links para citar o trabalho do outro.
 
 - [Assinatura do Claude em uso no fluxo móvel](../marca/finance-hand-assinatura-claude-branca.svg). A proporção do SVG foi verificada em 320 e 390 px.
 - [Letreiro anterior](../marca/finance-hand-bricolage-melete.svg). Finance em Bricolage Grotesque com o C em forma de nota, Hand em Melete com A e D ajustados.
-- O [protótipo navegável](../index.html) usa dados fictícios. As mudanças desta rodada estão na Visão geral. Os destinos da navegação levam ao rascunho anterior das outras telas.
+- O [protótipo navegável](../index.html) usa dados fictícios. As telas móveis compartilham a marca, a paleta e a navegação da proposta atual.
