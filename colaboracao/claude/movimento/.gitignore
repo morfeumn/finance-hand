@@ -1,0 +1,3 @@
+# Saídas geradas pelas ferramentas de auditoria (refazer com node ferramentas/auditar-responsividade.js)
+ferramentas/capturas/
+ferramentas/relatorio-responsividade.json

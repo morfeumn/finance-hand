@@ -1,0 +1,124 @@
+/* Finance Hand · movimento
+   Responsável: Claude. Carregar DEPOIS de interface.css e visao-geral.css.
+   Só usa classes e atributos já existentes (ver "Contrato" no README.md desta pasta).
+   Anima apenas transform e opacity, para não forçar relayout em celulares simples. */
+
+:root {
+  /* Durações: curtas para resposta ao toque, médias para mudança de contexto. */
+  --fh-dur-toque: 100ms;    /* pressão de botão, linha, aba */
+  --fh-dur-curta: 180ms;    /* troca de estado no mesmo lugar */
+  --fh-dur-tela: 260ms;     /* transição entre telas */
+  --fh-dur-folha: 300ms;    /* folha de baixo abrindo */
+  --fh-dur-folha-sai: 200ms;/* folha de baixo fechando: sair é mais rápido que entrar */
+  --fh-dur-dado: 420ms;     /* barras crescendo ao abrir a tela */
+
+  /* Curvas: entrar desacelerando, sair acelerando. */
+  --fh-curva-entra: cubic-bezier(.2, 0, 0, 1);
+  --fh-curva-sai: cubic-bezier(.3, 0, 1, 1);
+  --fh-curva-padrao: cubic-bezier(.2, 0, 0, 1);
+
+  /* Deslocamento da tela que entra: pequeno, só para dar direção. */
+  --fh-desloca: 28px;
+}
+
+/* ---------- 1. Transição entre telas (View Transitions, mesmo documento) ----------
+   movimento.js marca :root[data-fh-nav] com "avancar", "voltar" ou "aba". */
+#conteudo { view-transition-name: fh-conteudo; }
+.topbar { view-transition-name: fh-topo; }
+.bottom-nav { view-transition-name: fh-abas; }
+.sidebar { view-transition-name: fh-lateral; }
+
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+/* Topo, abas e lateral ficam parados: a navegação acontece só no conteúdo. */
+::view-transition-group(fh-topo), ::view-transition-group(fh-abas), ::view-transition-group(fh-lateral) { animation-duration: 0s; }
+
+::view-transition-group(fh-conteudo) { animation-duration: var(--fh-dur-tela); animation-timing-function: var(--fh-curva-padrao); }
+::view-transition-old(fh-conteudo) { animation: fh-some var(--fh-dur-curta) var(--fh-curva-sai) both; }
+::view-transition-new(fh-conteudo) { animation: fh-aparece var(--fh-dur-tela) var(--fh-curva-entra) both; }
+
+:root[data-fh-nav="avancar"]::view-transition-old(fh-conteudo) { animation-name: fh-sai-esquerda; }
+:root[data-fh-nav="avancar"]::view-transition-new(fh-conteudo) { animation-name: fh-entra-direita; }
+:root[data-fh-nav="voltar"]::view-transition-old(fh-conteudo) { animation-name: fh-sai-direita; }
+:root[data-fh-nav="voltar"]::view-transition-new(fh-conteudo) { animation-name: fh-entra-esquerda; }
+/* Troca de aba: mesmo nível, sem direção. Só dissolve. */
+
+@keyframes fh-some { to { opacity: 0; } }
+@keyframes fh-aparece { from { opacity: 0; } }
+@keyframes fh-entra-direita { from { opacity: 0; transform: translateX(var(--fh-desloca)); } }
+@keyframes fh-sai-esquerda { to { opacity: 0; transform: translateX(calc(var(--fh-desloca) * -.5)); } }
+@keyframes fh-entra-esquerda { from { opacity: 0; transform: translateX(calc(var(--fh-desloca) * -1)); } }
+@keyframes fh-sai-direita { to { opacity: 0; transform: translateX(calc(var(--fh-desloca) * .5)); } }
+
+/* ---------- 2. Diálogo: folha de baixo no celular, aproximação no computador ---------- */
+#modal, #modal::backdrop {
+  transition: opacity var(--fh-dur-folha-sai) var(--fh-curva-sai),
+              transform var(--fh-dur-folha-sai) var(--fh-curva-sai),
+              overlay var(--fh-dur-folha-sai) allow-discrete,
+              display var(--fh-dur-folha-sai) allow-discrete;
+}
+#modal { opacity: 0; transform: translateY(8px) scale(.98); }
+#modal::backdrop { opacity: 0; }
+#modal[open] { opacity: 1; transform: none; transition-duration: var(--fh-dur-folha); transition-timing-function: var(--fh-curva-entra); }
+#modal[open]::backdrop { opacity: 1; transition-duration: var(--fh-dur-folha); }
+@starting-style {
+  #modal[open] { opacity: 0; transform: translateY(8px) scale(.98); }
+  #modal[open]::backdrop { opacity: 0; }
+}
+
+@media (max-width: 760px) {
+  /* Folha de baixo: presa à borda inferior, entra de baixo para cima. */
+  #modal {
+    margin: auto 0 0; width: 100%; max-width: 100%; max-height: min(88dvh, 760px);
+    border-radius: 20px 20px 0 0; border-bottom: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    opacity: 1; transform: translateY(100%);
+  }
+  #modal[open] { transform: none; }
+  @starting-style { #modal[open] { opacity: 1; transform: translateY(100%); } }
+  /* Alça visual: indica que a folha pode ser fechada para baixo. */
+  #modal .modal-head::before {
+    content: ""; position: absolute; top: 6px; left: 50%; width: 36px; height: 4px; margin-left: -18px;
+    border-radius: 2px; background: currentColor; opacity: .18;
+  }
+  #modal .modal-head { padding-top: 18px; }
+}
+
+/* ---------- 3. Resposta ao toque ---------- */
+.data-row, .button, .icon-button, .nav-item, .segments-control button, .text-link, .module-grid a {
+  transition: transform var(--fh-dur-toque) var(--fh-curva-padrao),
+              background-color var(--fh-dur-curta) var(--fh-curva-padrao),
+              color var(--fh-dur-curta) var(--fh-curva-padrao),
+              box-shadow var(--fh-dur-curta) var(--fh-curva-padrao);
+}
+.button:active, .icon-button:active, .segments-control button:active, .module-grid a:active { transform: scale(.97); }
+a.data-row:active { background-color: color-mix(in srgb, currentColor 6%, transparent); }
+.nav-item:active { transform: scale(.94); }
+
+/* ---------- 4. Dados entrando: barras crescem ao abrir uma tela ----------
+   Só durante a navegação (movimento.js põe data-fh-entrada por ~0,6 s),
+   para não repetir a animação quando o valor é ocultado ou o filtro muda. */
+:root[data-fh-entrada] .mini-progress i { animation: fh-barra var(--fh-dur-dado) var(--fh-curva-entra) both; transform-origin: left; }
+:root[data-fh-entrada] .segments { animation: fh-barra var(--fh-dur-dado) var(--fh-curva-entra) both; transform-origin: left; }
+@keyframes fh-barra { from { transform: scaleX(0); } }
+/* Escalonamento leve entre linhas da mesma lista (máx. ~5 linhas visíveis). */
+:root[data-fh-entrada] .data-row:nth-child(2) .mini-progress i { animation-delay: 40ms; }
+:root[data-fh-entrada] .data-row:nth-child(3) .mini-progress i { animation-delay: 80ms; }
+:root[data-fh-entrada] .data-row:nth-child(4) .mini-progress i { animation-delay: 120ms; }
+:root[data-fh-entrada] .data-row:nth-child(n+5) .mini-progress i { animation-delay: 160ms; }
+
+/* O valor principal NÃO tem animação de contagem: na gravação do app atual, a contagem
+   fez capturas e leituras mostrarem valores intermediários (ver claude/etapa-01-revisao.md).
+   Ele aparece junto com a tela, já no valor final. */
+
+/* ---------- 5. Movimento reduzido ----------
+   Sem deslocamento nem escala; só dissolve curto, que preserva a noção de mudança. */
+@media (prefers-reduced-motion: reduce) {
+  :root { --fh-desloca: 0px; --fh-dur-tela: 120ms; --fh-dur-folha: 120ms; --fh-dur-folha-sai: 100ms; }
+  ::view-transition-old(fh-conteudo), ::view-transition-new(fh-conteudo) { animation-name: fh-some, fh-aparece; }
+  :root[data-fh-nav]::view-transition-old(fh-conteudo) { animation-name: fh-some; }
+  :root[data-fh-nav]::view-transition-new(fh-conteudo) { animation-name: fh-aparece; }
+  #modal, #modal[open] { transform: none !important; }
+  @starting-style { #modal[open] { opacity: 0; transform: none; } }
+  .button:active, .icon-button:active, .segments-control button:active, .module-grid a:active, .nav-item:active { transform: none; }
+  :root[data-fh-entrada] .mini-progress i, :root[data-fh-entrada] .segments { animation: none; }
+}

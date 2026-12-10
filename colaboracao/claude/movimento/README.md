@@ -1,0 +1,57 @@
+# Movimento e responsividade · Claude
+
+Divisão combinada com a Sabrina em 10/12/2026: o Codex cuida do design da interface; o Claude, de movimento, transições e responsividade. Tudo aqui fica na área do Claude e **não altera** os arquivos do protótipo.
+
+## Como ver
+
+Abra [prototipo.html](prototipo.html). É uma cópia do `index.html` que carrega os arquivos da raiz mais as três camadas abaixo.
+
+## Como integrar no protótipo (tarefa do Codex)
+
+No `index.html`, depois dos CSS e do `interface.js`:
+
+```html
+<link rel="stylesheet" href="colaboracao/claude/movimento/movimento.css">
+<link rel="stylesheet" href="colaboracao/claude/movimento/responsivo.css">
+<script src="colaboracao/claude/movimento/movimento.js" defer></script>
+```
+
+Se preferir, copie os arquivos para a raiz. Nada mais precisa mudar.
+
+## Arquivos
+
+| Arquivo | O que faz |
+| --- | --- |
+| `movimento.css` | Tokens de duração e curva; transição entre telas; folha de baixo no celular; resposta ao toque; barras crescendo ao abrir; movimento reduzido. |
+| `movimento.js` | Envolve `render()` numa View Transition e marca a direção (`avancar`, `voltar`, `aba`). Atualizações no mesmo lugar (ocultar valores, trocar período) não animam a tela. |
+| `responsivo.css` | Correções da auditoria (abaixo). |
+| `ferramentas/` | `auditar-responsividade.js` (8 larguras × 8 telas) e `testar-movimento.js`. Saídas ficam fora do Git. |
+
+## Decisões de movimento
+
+- **Direção pela profundidade da rota.** Aba principal = nível 0, outra tela = 1, cada `/` = +1. Ir mais fundo entra pela direita; voltar entra pela esquerda; trocar de aba só dissolve. Topo, abas e lateral ficam parados.
+- **Durações curtas.** Toque 100 ms, estado 180 ms, tela 260 ms, folha 300 ms ao abrir e 200 ms ao fechar. Só `transform` e `opacity`.
+- **Folha de baixo no celular.** O `<dialog>` existente passa a subir da borda inferior, com alça e área segura do iPhone. No computador, aproxima-se levemente.
+- **Sem contagem no valor principal.** Na gravação do app atual, a contagem mostrava valores intermediários (-3.858.900 aos 00:59 antes de chegar a -5.651.702). Ver [revisão da etapa 01](../etapa-01-revisao.md). O valor aparece já no final.
+- **Movimento reduzido** (`prefers-reduced-motion`): sem deslocamento nem escala; só dissolve de 120 ms.
+
+## Auditoria de responsividade (10/12/2026)
+
+Oito larguras (320–1440 px) × oito telas. **Sem estouro horizontal e sem texto cortado** em nenhuma combinação.
+
+| Achado | Onde | Correção em `responsivo.css` |
+| --- | --- | --- |
+| "Pontos de atenção" quebrava uma palavra por linha ("Pagam / entos…"), título com 79 px de largura | Tablet 761–1090 px, Visão geral | Grade de baixo em uma coluna; título com 351 px e uma linha |
+| Alvos de toque abaixo de 44 px: Ano/Mês/Dia e 6 meses/30 dias (38), campos de busca (42), marca no topo (36) | Celular | Altura mínima de 44 px (WCAG 2.2 pede 24; 44 é a recomendação da Apple) |
+
+**Limites:** testado no Chromium do Playwright, simulando celular. Ainda não testado em Safari/iPhone real, nem com leitor de tela durante as transições. View Transitions não existe em navegadores antigos: nesses, a troca acontece sem animação, sem erro.
+
+## Contrato (o que este trabalho espera do protótipo)
+
+Se algum destes nomes mudar, avise o Claude pelo STATUS:
+
+- Função global `render()` em `interface.js`; rotas por `location.hash` (`chave/id`); abas principais `inicio`, `secretarias`, `financeiro`, `emendas`.
+- `#conteudo`, `.topbar`, `.bottom-nav`, `.sidebar`, `#modal` (`<dialog>`), `.modal-head`.
+- `.data-row`, `.button`, `.icon-button`, `.nav-item`, `.segments-control button`, `.text-link`, `.module-grid a`.
+- `.mini-progress i`, `.segments`, `.dashboard-bottom`, `[data-screen]` no `<body>`.
+- `.search-field input`, `#list-search`, `.mobile-brand`.

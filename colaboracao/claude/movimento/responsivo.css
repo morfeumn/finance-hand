@@ -1,0 +1,22 @@
+/* Finance Hand · responsividade
+   Responsável: Claude. Carregar DEPOIS de interface.css e visao-geral.css.
+   Cada regra corrige um achado da auditoria (ferramentas/auditar-responsividade.js). */
+
+/* Tablet (761–1090 px): "Pontos de atenção" quebrava uma palavra por linha
+   ("Pagam / entos / há…") porque a grade de baixo dividia a tela em duas colunas
+   e o valor + ícone espremiam o título. Uma coluna resolve sem mudar o conteúdo. */
+@media (min-width: 761px) and (max-width: 1090px) {
+  .dashboard-bottom, [data-screen="inicio"] .dashboard-bottom { grid-template-columns: minmax(0, 1fr); }
+}
+/* Rede de segurança para qualquer largura: o título da linha nunca quebra no meio da palavra. */
+.data-row .row-main strong { overflow-wrap: normal; word-break: normal; hyphens: manual; }
+.data-row .row-main { min-width: 8ch; }
+
+/* Celular: alvos de toque com pelo menos 44 px de altura.
+   Mediram 36–42 px: segmentos Ano/Mês/Dia e 6 meses/30 dias (38), busca (42), marca no topo (36).
+   Passam no mínimo da WCAG 2.2 (2.5.8, 24 px), mas ficam abaixo dos 44 pt recomendados pela Apple. */
+@media (max-width: 760px) {
+  .segments-control button { min-height: 44px; }
+  .search-field input, #list-search { min-height: 44px; }
+  .mobile-brand { min-height: 44px; display: inline-flex; align-items: center; }
+}
