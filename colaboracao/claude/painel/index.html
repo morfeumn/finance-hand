@@ -54,7 +54,7 @@ h1{font-size:clamp(22px,2vw,28px);line-height:1.2;letter-spacing:-.02em;margin:0
 .phone .cap{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 6px 10px;font-size:14px;color:var(--muted)}
 .phone .cap b{color:var(--ink);font-size:15px}
 .dev{position:relative;border-radius:46px;padding:8px;background:linear-gradient(150deg,#26305A 0%,#0B1230 38%,#070B1E 100%);box-shadow:inset 0 0 0 1px #ffffff1f,inset 0 0 0 2px #00000059,0 0 0 1px #0B12301f,0 30px 60px -28px #0B123073,0 10px 24px -12px #0B123040}
-.scr{position:relative;border-radius:38px;overflow:hidden;background:#070B1E;height:calc(var(--ph) - 16px);aspect-ratio:var(--ar,390/844);isolation:isolate;clip-path:inset(0 round 38px)}
+.scr{position:relative;border-radius:38px;overflow:hidden;background:#070B1E;height:calc(var(--ph) - 16px);aspect-ratio:390/678;isolation:isolate;clip-path:inset(0 round 38px)}
 .scr img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.006);cursor:zoom-in}
 .scr .mk{z-index:2}
 
@@ -117,7 +117,7 @@ dialog::backdrop{background:#0B1230cc}
 </head>
 <body>
 <a class="skip" href="#palco">Pular para a comparação</a>
-<div class="top"><img src="img/logo.svg" alt="Finance Hand"><p>Redesenho no celular · revisão de 10 dez 2026</p><span class="sp"></span>
+<div class="top"><img src="img/logo.svg" alt="Finance Hand"><span class="sp"></span>
  <div class="view" role="group" aria-label="Mostrar"><button type="button" data-v="both" class="both" aria-pressed="true">Lado a lado</button><button type="button" data-v="a" aria-pressed="false">App atual</button><button type="button" data-v="b" aria-pressed="false">Proposta</button></div></div>
 <div class="app">
  <nav class="rail" id="rail" aria-label="Telas"></nav>
@@ -132,7 +132,7 @@ const ST={r:['st-r','Redesenhada'],c:['st-c','Corrigida'],h:['st-h','Só cabeça
 // [id, nome, grupo, status, título, imagem, origem do "antes", marcadores, notas, imagem "antes" alternativa]
 const S=[
 ['visao-geral','Visão geral','Principais','r','O saldo agora diz de onde e de quando é, e abre a tela sem seletores no caminho','inicio','Gravação 00:03',
- [[1,[52,6],[72,10]],[2,[75,4],[92,9]],[3,[45,18],[70,15]],[4,[50,51],[5,38]],[5,[50,62],[58,69]]],
+ [[1,[52,6],[72,12]],[2,[75,4],[92,11]],[3,[45,18],[70,19]],[4,[50,51],[5,47]],[5,[50,62],[58,86]]],
  [['Unidade e período num chip, abaixo da logo','Antes eram dois seletores grandes entre o saldo e os totais. Um toque no chip abre os dois.','Alteração','Reconhecimento em vez de memorização',NN+'recognition-and-recall/'],
   ['Perfil de volta ao lado do sino','Estava no app atual e tinha sumido na versão do Codex. Busca, sino e perfil têm 44 px de toque.','Preservação','Consistência e padrões',NN+'consistency-and-standards/'],
   ['“Jacarezinho · posição em 09 dez 2026”','O cartão do app atual não mostra data em nenhum momento da gravação. O nome da unidade é o mesmo do chip.','Inclusão','Visibilidade do estado do sistema',NN+'visibility-system-status/'],
@@ -141,12 +141,12 @@ const S=[
 ['secretarias','Secretarias','Principais','h','Lista por secretaria com percentual e saldo na mesma linha','secretarias','Gravação 00:22',[],[]],
 ['financeiro','Financeiro','Principais','h','Arrecadação, pagamentos e saldos do município','financeiro','Gravação 01:27',[],[]],
 ['emendas','Emendas','Principais','r','O total volta a ser o número principal, e os tipos de emenda voltam para abas','emendas','Gravação 00:43',
- [[1,[62,39],[66,30]],[2,[93,61],[96,54]],[3,[97,77],[97,73]]],
+ [[1,[62,39],[66,37]],[2,[93,61],[96,67]],[3,[97,77],[97,91]]],
  [['Total grande, anel de % empenhado ao lado','A versão do Codex trocou isso por quatro cartões do mesmo tamanho. Voltou a estrutura do app atual, com empenhado, liquidado e pago numa linha.','Preservação','Hierarquia visual',NN+'visual-hierarchy-ux-definition/'],
   ['Todas, Individual, Bancada, Anos anteriores','Estavam escondidas num menu suspenso. Em abas, as quatro ficam à vista e a ativa fica sublinhada.','Alteração','Reconhecimento em vez de memorização',NN+'recognition-and-recall/'],
   ['Lista sem a bandeira repetida','O mesmo ícone em todas as linhas não diferenciava nada. Sem ele, o nome da emenda quebra menos.','Alteração','Design minimalista',NN+'aesthetic-minimalist-design/']]],
 ['orcamento','Execução do orçamento','Orçamento e despesas','c','Os valores da Movimentação não quebram mais no meio do número','orcamento','Versão do Codex',
- [[1,[50,74],[60,72]]],
+ [[1,[6,63],[5,75]]],
  [['“R$ 263.840.0 / 00” virou uma linha inteira','Em três colunas estreitas o número quebrava. Em linhas, cabe inteiro até em 320 px.','Correção','WCAG 1.4.10 Reflow','https://www.w3.org/WAI/WCAG22/Understanding/reflow.html']],'orcamento-codex'],
 ['dotacoes','Dotações','Orçamento e despesas','c','Ganhou o “← Financeiro” que as outras telas do grupo já tinham','dotacoes','Gravação 01:01',[],[['Link de voltar','Era a única tela fora das abas principais sem caminho de volta.','Correção','Controle e liberdade',NN+'user-control-and-freedom/']]],
 ['compromissos','Compromissos','Orçamento e despesas','h','Em aberto, liquidado a pagar e a liquidar','compromissos','Gravação 01:44',[],[]],
@@ -161,7 +161,7 @@ const S=[
 ['projecao','Projeção de fim de ano','Acompanhamento','h','Déficit de hoje separado dos cenários','projecao','Gravação 01:57',[],[]],
 ['reuniao','Para a reunião','Acompanhamento','h','Resumo para levar à reunião','reuniao','Gravação 01:51',[],[]],
 ['detalhe-emenda','Detalhe de emenda','Detalhes','r','A emenda vira uma tela própria e recupera a fonte e o código da ação','emenda-detalhe','Gravação 00:46',
- [[1,[50,40],[35,14]],[2,[85,55],[96,25]],[3,[70,66],[5,36]],[4,[55,82],[5,64]]],
+ [[1,[50,40],[35,17]],[2,[85,55],[96,31]],[3,[70,66],[5,45]],[4,[55,82],[5,80]]],
  [['Tela própria com “← Emendas”','No app atual o detalhe é uma folha sobre a lista. Como tela, cabe tudo e o voltar diz para onde vai.','Alteração','Controle e liberdade',NN+'user-control-and-freedom/'],
   ['“Recursos livres da prefeitura” de volta','A fonte aparece no app atual e tinha sumido na versão do Codex. É ela que diz o que se pode fazer com a verba.','Inclusão','Visibilidade do estado do sistema',NN+'visibility-system-status/'],
   ['O mesmo resumo da lista de emendas','Orçamento grande, anel e estágios no mesmo lugar. Quem sai da lista encontra os números onde esperava.','Preservação','Consistência interna',NN+'consistency-and-standards/'],
@@ -183,7 +183,7 @@ function show(){
  const id=location.hash.slice(1);let i=S.findIndex(s=>s[0]===id);if(i<0)i=0;const s=S[i];
  rail.querySelectorAll('a').forEach(a=>a.dataset.id===s[0]?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  rail.querySelector('[aria-current]')?.scrollIntoView({block:'nearest',inline:'nearest'});
- const head=`<div class="head"><div><p class="eyebrow">${s[1]} <span class="status"><i class="dot ${ST[s[3]][0]}"></i>${ST[s[3]][1]}</span></p><h1>${esc(s[4])}</h1></div>
+ const head=`<div class="head"><div><p class="eyebrow">${s[2]}</p><h1>${esc(s[1])}</h1></div>
   <div class="pager"><span>${i+1} de ${S.length}</span><button type="button" id="prev" aria-label="Tela anterior${i?': '+S[i-1][1]:''}" ${i?'':'disabled'}>←</button><button type="button" id="next" aria-label="Próxima tela${i<S.length-1?': '+S[i+1][1]:''}" ${i<S.length-1?'':'disabled'}>→</button></div></div>`;
  if(s[0]==='cores'){
   stage.innerHTML=head+`<div class="pal">${PAL.map(([c,n,u])=>`<div class="sw"><i style="background:${c}"></i><div><b>${n}</b><br><code>${c}</code><br>${u}</div></div>`).join('')}</div>
@@ -195,14 +195,14 @@ function show(){
    <p class="empty">A paleta ainda não foi aprovada pela equipe.</p>`;
  }else{
   const L=s[9]||s[5]+'-original';
-  const phone=(side,src,cap,label)=>`<figure class="phone ${(view==='a'&&side)||(view==='b'&&!side)?'hide':''}"><figcaption class="cap"><b>${label}</b><span>${cap}</span></figcaption><div class="dev"><div class="scr${side?'':' short'}"><img src="img/${src}.webp" alt="${esc(s[1]+' · '+label)}" data-zoom="${esc(s[1]+' · '+label)}">${marks(s[7],side)}</div></div></figure>`;
+  const phone=(side,src,cap,label)=>`<figure class="phone ${(view==='a'&&side)||(view==='b'&&!side)?'hide':''}"><figcaption class="cap"><b>${label}</b><span>${cap}</span></figcaption><div class="dev"><div class="scr${side?'':' short'}"><img src="img/${src}.webp?v=3" alt="${esc(s[1]+' · '+label)}" data-zoom="${esc(s[1]+' · '+label)}">${marks(s[7],side)}</div></div></figure>`;
   stage.innerHTML=head+`<div class="phones">${phone(0,L,s[6],'App atual')}${phone(1,s[5]+'-proposta','Protótipo','Proposta')}</div>`;
   notes.innerHTML=`<div class="nh"><h2>O que mudou</h2>${s[8].length?`<span>${s[8].length} ${s[8].length>1?'mudanças':'mudança'}</span>`:''}</div>`+(s[8].length?`<p class="sub">Toque numa nota ou num número na tela para ligar os dois.</p><ol class="nl">`+s[8].map((n,k)=>note(k+1,n[0],n[1],n[2],n[3],n[4])).join('')+'</ol>':
    `<p class="empty">Esta tela ainda não foi redesenhada. Por enquanto ela só recebeu o cabeçalho com perfil, as cores novas e mais espaço acima do título.${s[6]==='Rascunho inicial'?' A gravação não mostra esta tela, por isso o lado esquerdo é o rascunho inicial do protótipo.':''}</p>`);
  }
  document.getElementById('prev').onclick=()=>go(i-1);document.getElementById('next').onclick=()=>go(i+1);
  document.title=s[1]+' · Finance Hand · redesenho';
- stage.querySelectorAll('.scr img').forEach(im=>{if(im.complete&&im.naturalWidth)im.parentElement.style.setProperty('--ar',im.naturalWidth+'/'+im.naturalHeight)});
+ 
 }
 function go(i){if(S[i])location.hash=S[i][0]}
 function pick(n){
@@ -219,12 +219,12 @@ stage.addEventListener('click',e=>{
  const m=e.target.closest('.mk');if(m){const nt=pick(m.dataset.n);if(nt)nt.scrollIntoView({block:'nearest',behavior:'smooth'});return}
  const im=e.target.closest('img[data-zoom]');if(im){document.getElementById('dlg-i').src=im.src;document.getElementById('dlg-i').alt=im.alt;document.getElementById('dlg-t').textContent=im.dataset.zoom;dlg.showModal()}
 });
-stage.addEventListener('load',e=>{const im=e.target;if(im.tagName==='IMG'&&im.naturalWidth)im.parentElement.style.setProperty('--ar',im.naturalWidth+'/'+im.naturalHeight)},true);
-document.querySelectorAll('.view button').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.v;stage.addEventListener('load',e=>{const im=e.target;if(im.tagName==='IMG'&&im.naturalWidth)im.parentElement.style.setProperty('--ar',im.naturalWidth+'/'+im.naturalHeight)},true);
+
+document.querySelectorAll('.view button').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.v;
 document.querySelectorAll('.view button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));show()}));
 document.addEventListener('keydown',e=>{if(dlg.open||e.target.closest('input,select,textarea'))return;const i=Math.max(0,S.findIndex(s=>'#'+s[0]===location.hash));if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
 const narrow=matchMedia('(max-width:760px)');
-function fit(){if(narrow.matches&&view==='both'){view='b';stage.addEventListener('load',e=>{const im=e.target;if(im.tagName==='IMG'&&im.naturalWidth)im.parentElement.style.setProperty('--ar',im.naturalWidth+'/'+im.naturalHeight)},true);
+function fit(){if(narrow.matches&&view==='both'){view='b';
 document.querySelectorAll('.view button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v==='b')))}show()}
 narrow.addEventListener('change',fit);
 addEventListener('hashchange',()=>{show();scrollTo({top:0})});
