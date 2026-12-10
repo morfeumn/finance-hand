@@ -12,7 +12,7 @@
 | Claude (sessão do projeto) | Design da interface do protótipo móvel: layout, hierarquia, cores e textos das telas. Revisão independente da gravação quando pedida. | `colaboracao/claude/`, `redesenho.css` e os arquivos de interface |
 | Claude (sessão no Claude Code) | Movimento, transições, gestos e responsividade do protótipo móvel. | `colaboracao/claude/movimento/` |
 | Agente de documentação | Verificar princípios de UI/UX e exemplos em produtos reais, registrando o que é aplicável e os limites. | `colaboracao/documentacao/` |
-| Codex | Consolidar o diagnóstico do sistema, justificar decisões e definir as verificações de ponta a ponta. Editar a interface quando a etapa chegar à implementação. | `colaboracao/codex/`, este status e, na implementação, os arquivos de interface |
+| Codex | Consolidar o diagnóstico do sistema, justificar decisões e definir as verificações de ponta a ponta. Não edita mais a interface (decisão da Sabrina em 10/12/2026). | `colaboracao/codex/` |
 | Sabrina | Validar as decisões de produto e orientar o avanço. | Conversa |
 
 Cada agente escreve na própria área. Use links para citar o trabalho do outro. O Codex registra neste status as decisões e o ponto de retomada.
