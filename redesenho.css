@@ -300,3 +300,62 @@
 .amount-loss { color: #C62828; }
 .hero .amount-gain, .on-dark .amount-gain { color: #6EE7A1; }
 .hero .amount-loss, .on-dark .amount-loss { color: #FF9A94; }
+
+/* Telas refeitas a partir do app real (10/12/2026): Recursos livres, Arrecadações, Fila, Fontes e Detalhe de dotação.
+   Vale para celular e computador. */
+.view-tabs { display: flex; gap: 4px; margin: 4px 0 16px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); }
+.view-tabs button { flex: 1 1 0; min-height: 48px; padding: 0 12px; border: 0; border-bottom: 3px solid transparent; background: none;
+  color: var(--muted); font: inherit; font-size: .94rem; font-weight: 620; white-space: nowrap; cursor: pointer; }
+.view-tabs button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 720; }
+.view-row { margin: 16px 0; }
+.view-segments { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; }
+.view-segments button { min-height: 44px; font-size: .9rem; }
+.chart .view-segments { margin-bottom: 16px; }
+.sub-head { margin: 20px 0 4px; font-size: .8rem; font-weight: 720; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.line-chart { width: 100%; height: 150px; display: block; }
+.line-chart .area { fill: rgba(47, 75, 234, .1); }
+.line-chart .line { stroke: #2F4BEA; }
+.line-chart .dot { fill: #2F4BEA; }
+.line-chart.loss .area { fill: rgba(198, 40, 40, .1); }
+.line-chart.loss .line { stroke: #C62828; }
+.line-chart.loss .dot { fill: #C62828; }
+.bar-chart { display: grid; grid-template-columns: repeat(12, 1fr); align-items: end; gap: 4px; height: 150px; }
+.bar-chart div { display: grid; grid-template-rows: 1fr auto; height: 100%; gap: 6px; text-align: center; }
+.bar-chart span { align-self: end; height: var(--h); min-height: 3px; border-radius: 4px 4px 0 0; background: #2F4BEA; }
+.bar-chart small { font-size: .7rem; color: var(--muted); }
+.revenue-card { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.revenue-card .emenda-ring { position: relative; flex: none; display: grid; place-content: center; width: 92px; height: 92px; border-radius: 50%; text-align: center;
+  background: radial-gradient(closest-side, #fff 78%, transparent 79%), conic-gradient(#2F4BEA calc(var(--share) * 1%), #E3E7F5 0); }
+.revenue-card .emenda-ring strong { font-size: 1.15rem; font-weight: 760; line-height: 1; }
+.revenue-card .emenda-ring span { font-size: .7rem; color: var(--muted); }
+.queue-group { border-top: 1px solid var(--line); }
+.queue-group:first-of-type { border-top: 0; }
+.queue-group summary { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 12px; min-height: 64px; cursor: pointer; list-style: none; }
+.queue-group summary::-webkit-details-marker { display: none; }
+.queue-group summary span { display: grid; gap: 2px; }
+.queue-group summary strong { font-size: 1rem; }
+.queue-group summary small { font-size: .875rem; color: var(--muted); }
+.queue-group summary b { font-size: 1rem; font-variant-numeric: tabular-nums; }
+.queue-group summary svg { transition: transform .2s; color: var(--muted); }
+.queue-group[open] summary svg { transform: rotate(180deg); }
+.queue-group .data-list { margin: 0 0 12px; padding-left: 12px; border-left: 3px solid var(--line); }
+.mini-progress.wide { display: block; width: 100%; height: 6px; margin: 12px 0 4px; }
+.mini-progress.wide i { display: block; height: 100%; width: var(--fill); background: var(--accent); border-radius: inherit; }
+
+/* Cartão de resumo também no computador, usado pelas telas refeitas a partir do app real. */
+:where(body) .summary-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin-bottom: 24px; box-shadow: 0 1px 2px #0B12300a; }
+:where(body) .summary-hero { display: grid; gap: 4px; }
+:where(body) .summary-label { font-size: .94rem; font-weight: 600; color: var(--muted); }
+:where(body) .summary-hero strong { font-size: 1.85rem; line-height: 1.15; letter-spacing: -.02em; color: var(--ink); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+:where(body) .summary-hero small { font-size: .88rem; color: var(--muted); }
+:where(body) .summary-rows { margin: 16px 0 0; padding: 0; border-top: 1px solid var(--line); }
+:where(body) .summary-rows div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+:where(body) .summary-rows div:last-child { border-bottom: 0; padding-bottom: 0; }
+:where(body) .summary-rows dt { font-size: .94rem; color: var(--muted); }
+:where(body) .summary-rows dd { margin: 0; font-size: 1.02rem; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.summary-hero .summary-label { font-size: .94rem; color: var(--muted); font-weight: 600; }
+.panel-foot { display: flex; justify-content: flex-start; padding-top: 12px; margin-top: 4px; border-top: 1px solid var(--line); }
+.panel-foot .text-link { min-height: 44px; display: inline-flex; align-items: center; }
+.revenue-card .summary-hero { min-width: 0; }
+.revenue-card .summary-hero strong { font-size: clamp(1.45rem, 6.6vw, 1.85rem); white-space: nowrap; }
+.revenue-card .emenda-ring { width: 80px; height: 80px; }

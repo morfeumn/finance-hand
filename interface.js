@@ -35,7 +35,7 @@ const menu = {
 };
 const principal = ['inicio', 'secretarias', 'financeiro', 'emendas'];
 const operacao = ['orcamento', 'dotacoes', 'compromissos', 'fornecedores'];
-const secondary = ['recursos', 'receitas', 'pagamentos', 'despesas', 'indices', 'projecao', 'fontes', 'reuniao'];
+const secondary = ['recursos', 'receitas', 'pagamentos', 'indices', 'projecao', 'fontes', 'reuniao'];
 const definitions = [
   ['Orçamento', 'Valor previsto para as despesas no recorte selecionado.'],
   ['Empenhado', 'Parte do orçamento reservada para uma obrigação.'],
@@ -45,7 +45,7 @@ const definitions = [
   ['Recursos livres', 'Recursos sem destinação vinculada neste painel. O saldo financeiro e o saldo disponível do orçamento medem coisas diferentes.'],
   ['Compromissos em aberto', 'Valores empenhados que ainda precisam ser liquidados ou pagos.'],
 ];
-const state = { scope: 'municipio', period: 'dez', hidden: false, query: '', filter: '', sort: '', range: '6', unit: 'ano' };
+const state = { scope: 'municipio', period: 'dez', hidden: false, query: '', filter: '', sort: '', range: '6', unit: 'ano', view: {} };
 
 function getRoute(hash = location.hash) {
   const [key, id] = hash.slice(1).split('/');
@@ -341,8 +341,7 @@ function dotResults() {
 
 function dotPage(id) {
   const found = scoped(dotacoes).find((item) => item.id === id);
-  if (found) return breadDetail(found.ano ? found : snapshot(found), 'dotacoes',
-    `Dotação ${found.id} · ${lookup(found.sec).nome}${found.ano ? ' · Exercício ' + found.ano : ''} · ${found.meta}`);
+  if (found) return page(found.nome, `Dotação ${found.id} · ${lookup(found.sec).nome}${found.ano ? ' · Exercício ' + found.ano : ''}`, dotDetail(found), 'dotacoes');
   return page('Dotações', 'Localize a verba pela secretaria, pela fonte ou pelo código.',
     listPanel('Lista de dotações', 'Buscar dotação', dotResults(), [['', 'Todos os saldos'], ['saldo', 'Com saldo'], ['sem', 'Sem saldo']],
       [['', 'Maior saldo'], ['codigo', 'Código']], button('Planilha CSV', 'csv/dotacoes', 'download', 'small')), 'financeiro');
@@ -441,7 +440,7 @@ function financeChart(item) {
 }
 
 function financeLinks() {
-  return `<div class="module-grid">${['orcamento', 'recursos', 'receitas', 'pagamentos', 'despesas', 'projecao', 'indices', 'fontes'].map(moduleCard).join('')}</div>`;
+  return `<div class="module-grid">${['orcamento', 'recursos', 'receitas', 'pagamentos', 'projecao', 'indices', 'fontes'].map(moduleCard).join('')}</div>`;
 }
 
 function moduleCard(key) {
@@ -543,21 +542,12 @@ function supportingPage(key, origin) {
       })));
       break;
     case 'recursos':
-      description = 'Acompanhe o saldo financeiro das fontes livres.';
-      content = metrics([['Saldo de recursos livres', item.livre, 'wallet', 'violet',
-        phoneLayout.matches ? 'Posição em ' + recortes[state.period].data : '']]) +
-        panel('Saldo por secretaria', 'Valores negativos indicam déficit', dataList(items, (entry) => row({
-          title: entry.nome, amount: value(entry.livre), symbol: deptIcon(entry), color: 'dept ' + entry.cor, href: '#secretarias/' + entry.id })));
+      description = 'Saldo das fontes livres, o que mudou desde a última leitura e de onde vem o déficit.';
+      content = freeFunds(item);
       break;
     case 'receitas':
-      description = 'Veja os valores arrecadados até a data de corte.';
-      content = financeChart(item) + panel('Arrecadação por secretaria', '', dataList(items, (entry) => row({
-        title: entry.nome, amount: value(entry.receita, 'gain'), symbol: deptIcon(entry), color: 'dept ' + entry.cor, href: '#secretarias/' + entry.id })));
-      break;
-    case 'despesas':
-      description = 'Consulte os valores empenhados, liquidados e pagos.';
-      content = ledgerMetrics(item) + execPanel(item) + panel('Despesas pagas por secretaria', '', dataList(items, (entry) => row({
-        title: entry.nome, amount: value(entry.pago), symbol: deptIcon(entry), color: 'dept ' + entry.cor, href: '#secretarias/' + entry.id })));
+      description = 'Quanto entrou, em que período e de quais receitas.';
+      content = revenue(item);
       break;
     case 'indices':
       description = 'Acompanhe os indicadores municipais do exercício.';
@@ -577,17 +567,10 @@ function supportingPage(key, origin) {
           { title: 'Cenário adverso', meta: 'Receitas abaixo do esperado', amount: value(Math.round(item.livre * .57)) },
         ], row));
       break;
-    case 'fontes': {
-      description = 'Consulte a composição por origem e destinação da verba.';
-      const groups = new Map();
-      scoped(dotacoes).map(snapshot).forEach((entry) => {
-        const name = entry.meta.split(' · ')[0];
-        groups.set(name, (groups.get(name) || 0) + balance(entry));
-      });
-      content = panel('Saldo disponível nas dotações da amostra', '', dataList(Array.from(groups), ([title, amount]) => row({
-        title, amount: value(amount) })), jump('dotacoes', 'Ver dotações', 'text-link'));
+    case 'fontes':
+      description = 'Saldo de cada fonte, se é livre ou vinculada e quanto já foi empenhado.';
+      content = listPanel('Fontes com saldo', 'Buscar fonte', sourceResults());
       break;
-    }
     case 'reuniao':
       description = 'Revise e imprima um resumo do recorte atual.';
       content = `<div class="print-context"><strong>Jacarezinho · ${scopeLabel()}</strong><span>${recortes[state.period].nome} · dados até ${recortes[state.period].data}</span></div>` +
@@ -602,10 +585,154 @@ function supportingPage(key, origin) {
   return page(menu[key][0], description, content, returnTo);
 }
 
+// ---------------------------------------------------------------------------
+// Telas refeitas a partir das gravações do app real (10/12/2026):
+// Recursos livres, Arrecadações, Fila de pagamento, Fontes de recurso e Detalhe de dotação.
+// Os valores são fictícios, mas seguem as relações do app (ex.: saldo livre = arrecadado − empenhado).
+// ---------------------------------------------------------------------------
+const pick = (key, fallback) => state.view?.[key] ?? fallback;
+const short = (amount) => state.hidden ? '••' : 'R$ ' + new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 }).format(Math.abs(amount) / 1e6) + ' mi';
+
+function tabs(key, options, label, fallback) {
+  const active = pick(key, fallback);
+  return `<div class="emenda-tabs view-tabs" role="group" aria-label="${label}">${options.map(([option, text]) =>
+    `<button type="button" data-action="view/${key}:${option}" aria-pressed="${active === option}">${text}</button>`).join('')}</div>`;
+}
+
+function segmented(key, options, label, fallback) {
+  const active = pick(key, fallback);
+  return `<div class="segments-control view-segments" role="group" aria-label="${label}">${options.map(([option, text]) =>
+    `<button type="button" data-action="view/${key}:${option}" aria-pressed="${active === option}">${text}</button>`).join('')}</div>`;
+}
+
+function lineChart(labels, values, label, kind = 'loss') {
+  const max = Math.max(...values.map(Math.abs)) * 1.12;
+  const points = values.map((amount, index) => [12 + index * 476 / (values.length - 1), 135 - Math.abs(amount) / max * 120]);
+  const path = points.map((point) => point.join(',')).join(' ');
+  return `<div ${state.hidden ? 'hidden' : ''}><svg viewBox="0 0 500 150" role="img" aria-label="${label}" preserveAspectRatio="none" class="line-chart ${kind}">
+      <path d="M12 35H488M12 85H488M12 135H488" stroke="#e3e7f2" stroke-dasharray="4 5"/>
+      <polygon points="12,135 ${path} 488,135" class="area"/><polyline points="${path}" fill="none" class="line" stroke-width="3" vector-effect="non-scaling-stroke"/>
+      ${points.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" class="dot" stroke="white" stroke-width="1.5"/>`).join('')}
+    </svg><div class="chart-labels">${labels.map((text) => `<span>${text}</span>`).join('')}</div></div>
+    <details class="chart-details"><summary>Ver valores do gráfico</summary><dl>${labels.map((text, index) =>
+      `<div><dt>${text}</dt><dd>${value(values[index])}</dd></div>`).join('')}</dl></details>`;
+}
+
+function barChart(labels, values, label) {
+  const max = Math.max(...values) * 1.1;
+  return `<div class="bar-chart" role="img" aria-label="${label}" ${state.hidden ? 'hidden' : ''}>${values.map((amount, index) =>
+    `<div><span style="--h:${Math.round(amount / max * 100)}%"></span><small>${labels[index]}</small></div>`).join('')}</div>
+    <details class="chart-details"><summary>Ver valores do gráfico</summary><dl>${labels.map((text, index) =>
+      `<div><dt>${text}</dt><dd>${value(values[index], 'gain')}</dd></div>`).join('')}</dl></details>`;
+}
+
+function ring(share, caption) {
+  return `<div class="emenda-ring" style="--share:${share}" role="img" aria-label="${share}% ${caption}"><strong>${share}%</strong><span>${caption}</span></div>`;
+}
+
+function freeFunds(item) {
+  const fator = recortes[state.period].caixa;
+  const saldo = item.livre;
+  const arrecadado = Math.round(item.receita * .3433);
+  const empenhado = arrecadado - saldo;
+  const melhora = Math.round(Math.abs(saldo) * .00878);
+  const entrou = Math.round(arrecadado * .00792);
+  const fontes = [['Cota-parte do ICMS', .462], ['Cota-parte do FPM', .38], ['ISSQN', .097], ['IPTU', .061]];
+  const range = pick('deficit', '30');
+  const serie = { 7: [['03/12', .93], ['05/12', .97], ['07/12', 1.01], ['09/12', 1]], 30: [['11/11', .85], ['20/11', .29], ['27/11', .92], ['09/12', 1]], ano: [['Jan', .2], ['Abr', .45], ['Ago', .7], ['Dez', 1]] }[range];
+  const first = serie[0][1] * saldo;
+  return `<section class="summary-card"><div class="summary-hero"><span class="summary-label">Saldo das fontes livres</span><strong>${value(saldo)}</strong>
+      <small>${saldo < 0 ? 'Déficit' : 'Saldo positivo'} · posição em ${recortes[state.period].data}</small></div>
+      <dl class="summary-rows"><div><dt>Arrecadado</dt><dd>${value(arrecadado, 'gain')}</dd></div><div><dt>Empenhado</dt><dd>${value(empenhado)}</dd></div></dl></section>` +
+    panel(`Melhorou ${value(melhora, 'gain')} desde 08/12`, 'Comparação com a leitura anterior', dataList([
+      { title: 'Entrou de receita', amount: value(entrou, 'gain') },
+      { title: 'Foi empenhado', amount: value(-(entrou - melhora)) },
+    ], row) + `<h3 class="sub-head">De onde veio a receita</h3>` + dataList(fontes.map(([title, share]) => ({ title, amount: value(Math.round(entrou * share), 'gain') })), row) +
+      `<div class="panel-foot">${jump('receitas', 'Ver arrecadações', 'text-link')}</div>`) +
+    panel('Evolução do déficit', `Passou de ${short(first)} em ${serie[0][0]} para ${short(saldo)} em ${serie[serie.length - 1][0]}`,
+      `<div class="chart">${segmented('deficit', [['7', '7 dias'], ['30', '30 dias'], ['ano', 'Ano']], 'Intervalo do gráfico', '30')}
+      ${lineChart(serie.map(([label]) => label), serie.map(([, share]) => Math.round(saldo * share)), 'Gráfico da evolução do déficit')}</div>
+      <div class="panel-foot">${jump('projecao', 'Ver projeção para 31/12', 'text-link')}</div>`) +
+    panel('Déficit por fonte', '', dataList([
+      { title: 'Recursos livres da prefeitura', amount: value(Math.round(saldo * .49993)) },
+      { title: 'Recursos livres de anos anteriores', amount: value(saldo - Math.round(saldo * .49993)) },
+    ], row)) +
+    panel('Dinheiro das fontes livres', 'Posição bancária', dataList([{ title: 'Saldo no banco', amount: value(Math.round(saldo * .4066 * fator)) }], row));
+}
+
+function revenue(item) {
+  const scope = pick('receita-fonte', 'todas');
+  const range = pick('receita-periodo', 'ano');
+  const base = scope === 'livres' ? Math.round(item.receita * .3433) : item.receita;
+  const previsto = Math.round(base / .79);
+  const receitas = [['Cota-parte do FPM', .168, 83], ['Cota-parte do ICMS', .124, 77], ['Transferências do FUNDEB', .121, 92], ['ISSQN', .09, 104], ['IPTU', .062, 98], ['Transferências do SUS', .058, 88]];
+  const resumo = { ano: ['Arrecadado no ano', base, `de ${value(previsto)} previstos`], mes: ['Arrecadado em dezembro', Math.round(base * .0073), 'Até ' + recortes[state.period].data], dia: ['Arrecadado em 09/12', Math.round(base * .00104), 'Última leitura'] }[range];
+  const months = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+  const monthly = [.089, .092, .122, .066, .095, .083, .087, .089, .081, .084, .085, .007];
+  return tabs('receita-fonte', [['todas', 'Todas as fontes'], ['livres', 'Recursos livres']], 'Fontes', 'todas') +
+    `<div class="view-row">${segmented('receita-periodo', [['dia', 'Dia'], ['mes', 'Mês'], ['ano', 'Ano']], 'Período', 'ano')}</div>` +
+    `<section class="summary-card revenue-card"><div class="summary-hero"><span class="summary-label">${resumo[0]}</span><strong>${value(resumo[1], 'gain')}</strong><small>${resumo[2]}</small></div>
+      ${range === 'ano' ? ring(79, 'do previsto') : ''}</section>` +
+    (range === 'ano' ? panel('Arrecadação por mês', 'Valores de 2026', barChart(months, monthly.map((share) => Math.round(base * share)), 'Gráfico de arrecadação por mês')) : '') +
+    panel(range === 'ano' ? 'Receitas do ano' : range === 'mes' ? 'Receitas do mês' : 'Receitas do dia', range === 'ano' ? 'Percentual arrecadado do previsto' : '',
+      dataList(receitas.map(([title, share, pct]) => ({ title, meta: range === 'ano' ? `${pct}% do previsto` : '',
+        amount: value(Math.round(resumo[1] * share), 'gain') })), row));
+}
+
+function paymentQueue(item) {
+  const scope = pick('fila-fonte', 'livres');
+  const total = item.liquidado - item.pago;
+  const base = scope === 'livres' ? Math.round(total * .664) : total;
+  const faixas = [['Há mais de 30 dias', Math.round(base * .0356), 'loss'], ['Entre 21 e 30 dias', Math.round(base * .236), ''], ['Até 20 dias', Math.round(base * .7284), '']];
+  const grupos = [['29/10/2026', 42, .0097, [['Edm Consultoria e Gestão Empresarial', 'Administração']]],
+    ['05/11/2026', 35, .0187, [['Construtora Arquitetura e Construção', 'Desenvolvimento Urbano'], ['Nick Network Ltda', 'Administração']]],
+    ['11/11/2026', 29, .0412, [['Instituto Nacional do Seguro Social', 'Educação'], ['F.G.T.S.', 'Saúde']]],
+    ['24/11/2026', 16, .0631, [['Companhia de Energia', 'Desenvolvimento Urbano'], ['Promefarma Representações', 'Saúde']]]];
+  return tabs('fila-fonte', [['livres', 'Recursos livres'], ['vinculados', 'Vinculados']], 'Fontes', 'livres') +
+    `<section class="summary-card"><div class="summary-hero"><span class="summary-label">Liquidado a pagar</span><strong>${value(base)}</strong>
+      <small>${scope === 'livres' ? 'Somente recursos livres' : 'Recursos vinculados'} · todas as fontes somam ${value(total)}</small></div>
+      <dl class="summary-rows">${faixas.map(([label, amount, kind]) => `<div><dt>${label}</dt><dd>${value(amount, kind)}</dd></div>`).join('')}</dl></section>` +
+    panel('Por data da liquidação', 'Quanto mais antiga, mais urgente', grupos.map(([data, dias, share, itens]) => {
+      const amount = Math.round(base * share);
+      return `<details class="queue-group"${dias > 30 ? ' open' : ''}><summary><span><strong>${data}</strong><small>${dias} dias na fila · ${itens.length} ${itens.length > 1 ? 'empenhos' : 'empenho'}</small></span>
+        <b>${value(amount, dias > 30 ? 'loss' : '')}</b>${icon('chevron-down', 18)}</summary>
+        ${dataList(itens.map(([title, sec], index) => ({ title, meta: `Empenho 2026/00${6810 + index * 37} · ${sec}`, amount: value(Math.round(amount / itens.length)) })), row)}</details>`;
+    }).join(''));
+}
+
+function sourceResults() {
+  const item = totals(current());
+  const fontes = [['Recursos livres da prefeitura', 'Livre', .0198, 85], ['Convênio estadual: pavimentação de vias urbanas', 'Vinculado', .0108, 0],
+    ['Convênio estadual: drenagem e galerias pluviais', 'Vinculado', .0069, 0], ['Convênio federal: construção de creche', 'Vinculado', .0064, 5],
+    ['Fundo Municipal de Inovação', 'Vinculado', .0056, 0], ['FUNDEB: salário dos profissionais da educação', 'Vinculado', .0042, 89],
+    ['Educação: parte dos impostos (mínimo de 25%)', 'Vinculado', .0009, 94], ['Emenda parlamentar: aquisição de máquinas', 'Vinculado', .0002, 79]];
+  return dataList(fontes.filter(([title, tipo]) => match(title, tipo)).map(([title, tipo, share, pct]) => ({ title, meta: `${tipo} · ${pct}% empenhado`,
+    amount: value(Math.round(item.orcamento * share)), pct })), row);
+}
+
+function dotDetail(found) {
+  const item = found.ano ? found : snapshot(found);
+  const pct = item.orcamento ? Math.round(item.empenhado / item.orcamento * 100) : 0;
+  const lines = [['Orçamento', item.orcamento], ['Orçamento inicial', Math.round(item.orcamento * .92)], ['Empenhado', item.empenhado], ['Liquidado', item.liquidado], ['Pago', item.pago],
+    ['A liquidar', item.empenhado - item.liquidado], ['Liquidado a pagar', item.liquidado - item.pago]];
+  const mes = [['Empenhado', Math.round(item.empenhado * .04)], ['Liquidado', Math.round(item.liquidado * .05)], ['Pago', Math.round(item.pago * .06)]];
+  const ficha = [['Secretaria', lookup(found.sec).nome], ['Unidade', 'Gabinete do secretário'], ['Ação', found.nome], ['Fonte de recurso', found.meta.split(' · ')[0]],
+    ['Natureza da despesa', '4.4.90.51.00 · Obras e instalações'], ['Desdobramento', '7688 · Ruas, logradouros e estradas rurais'], ['Código da dotação', found.id]];
+  return `<section class="summary-card"><div class="summary-hero"><span class="summary-label">Saldo disponível</span><strong>${value(balance(item))}</strong>
+      <small>${pct}% do orçamento empenhado</small></div><span class="mini-progress wide" aria-hidden="true"><i style="--fill:${pct}%"></i></span>
+      <dl class="summary-rows">${lines.map(([label, amount]) => `<div><dt>${label}</dt><dd>${value(amount)}</dd></div>`).join('')}</dl></section>` +
+    panel('Movimento de dezembro', 'Valores lançados no mês corrente', `<dl class="emenda-detail-list">${mes.map(([term, amount]) => `<div><dt>${term} no mês</dt><dd>${value(amount)}</dd></div>`).join('')}</dl>`) +
+    panel('Identificação', 'Dados para localizar a dotação em outros sistemas', `<dl class="emenda-detail-list">${ficha.map(([term, text]) => `<div><dt>${term}</dt><dd>${text}</dd></div>`).join('')}</dl>`);
+}
+
 const screens = {
   inicio: dashboard, secretarias: secretaryPage, financeiro: financePage, emendas: emendaPage,
   orcamento: executionPage, dotacoes: dotPage, fornecedores: supplierPage,
-  compromissos: () => commitments('compromissos'), pagamentos: (origin) => commitments('pagamentos', origin),
+  compromissos: () => commitments('compromissos'),
+  pagamentos: (origin) => page(menu.pagamentos[0], 'Empenhos já liquidados que aguardam pagamento, dos mais antigos aos mais novos.', paymentQueue(totals(current())),
+    ['inicio', 'alertas'].includes(origin) ? origin : 'financeiro'),
+  // O atalho Despesas do app real abre a Execução do orçamento; não há tela separada.
+  despesas: () => { location.replace('#orcamento'); return ''; },
 };
 
 function alignScope(key, id) {
@@ -670,7 +797,7 @@ function render(focusSelector = '') {
 function renderResults() {
   const { key } = getRoute();
   const lists = { secretarias: secretaryResults, dotacoes: dotResults, emendas: emendaResults, fornecedores: supplierResults,
-    compromissos: () => commitResults('compromissos'), pagamentos: () => commitResults('pagamentos') };
+    compromissos: () => commitResults('compromissos'), fontes: sourceResults };
   if (!$('#results') || !lists[key]) return;
   $('#results').innerHTML = lists[key]();
   if (key === 'emendas') {
@@ -755,6 +882,7 @@ document.addEventListener('click', (event) => {
     'emenda-tipo': () => { state.filter = parameter || ''; renderResults(); },
     context: () => modal('Recorte do painel', `${contextFilters()}
       <p class="context-note">${icon('info', 15)} Os valores do protótipo são fictícios.</p>`),
+    view: () => { const [key, option] = parameter.split(':'); state.view = { ...state.view, [key]: option }; render(`[data-action="view/${parameter}"]`); },
     range: () => { state.range = parameter; render('[data-action="range/' + parameter + '"]'); },
     unit: () => { state.unit = parameter; render('[data-action="unit/' + parameter + '"]'); },
     csv: () => { if (!state.hidden) exportCsv(parameter); else modal('Valores ocultos', '<p>Mostre os valores na Visão geral antes de exportar a planilha.</p>'); },
