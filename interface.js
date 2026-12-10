@@ -10,6 +10,10 @@ function icon(name, size = 20) {
   return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + nodes + '</svg>';
 }
 
+// Ícone de cada secretaria (Lucide), no lugar da sigla.
+const deptIcons = { administracao: 'briefcase-business', financas: 'coins', educacao: 'graduation-cap', saude: 'heart-pulse', urbano: 'building', social: 'hand-heart' };
+const deptIcon = (item) => deptIcons[item.id] || 'building-2';
+
 const menu = {
   inicio: ['Visão geral', 'layout-dashboard'],
   secretarias: ['Secretarias', 'building-2'],
@@ -193,7 +197,7 @@ function dataList(items, render) {
 function departmentRow(item) {
   const fraction = item.empenhado / item.orcamento;
   return row({ title: item.nome, meta: `Saldo ${value(balance(item))}`, amount: percent(item.empenhado, item.orcamento),
-    pct: Math.round(fraction * 100), color: item.cor, initials: item.sigla, href: '#secretarias/' + item.id });
+    pct: Math.round(fraction * 100), symbol: deptIcon(item), color: 'dept ' + item.cor, href: '#secretarias/' + item.id });
 }
 
 function execPanel(item) {
@@ -473,7 +477,7 @@ function executionPage(origin) {
   const summary = movementPanel + breakdown;
   return page('Execução do orçamento', 'Veja em que etapa estão as verbas deste recorte.',
     summary + panel('Por secretaria', 'Movimentação paga no período', dataList(items, (entry) => row({ title: entry.nome, amount: value(movement(entry.pago)),
-      meta: `Empenhado ${value(movement(entry.empenhado))}`, initials: entry.sigla, color: entry.cor, href: '#secretarias/' + entry.id }))),
+      meta: `Empenhado ${value(movement(entry.empenhado))}`, symbol: deptIcon(entry), color: 'dept ' + entry.cor, href: '#secretarias/' + entry.id }))),
     origin === 'inicio' ? 'inicio' : 'financeiro');
 }
 
@@ -504,7 +508,7 @@ function openRows(key) {
 function commitResults(key) {
   return dataList(openRows(key), (item) => row({ title: item.nome, amount: value(key === 'pagamentos' ? item.fila : item.empenhado - item.pago),
     meta: key === 'pagamentos' ? `${integer(item.lancamentos)} empenhos liquidados` : `${value(item.liquidado - item.pago)} a pagar`,
-    initials: item.sigla, color: item.cor, href: '#secretarias/' + item.id }));
+    symbol: deptIcon(item), color: 'dept ' + item.cor, href: '#secretarias/' + item.id }));
 }
 
 function commitments(key, origin) {
@@ -536,17 +540,17 @@ function supportingPage(key, origin) {
       content = metrics([['Saldo de recursos livres', item.livre, 'wallet', 'violet',
         phoneLayout.matches ? 'Posição em ' + recortes[state.period].data : '']]) +
         panel('Saldo por secretaria', 'Valores negativos indicam déficit', dataList(items, (entry) => row({
-          title: entry.nome, amount: value(entry.livre), initials: entry.sigla, color: entry.cor, href: '#secretarias/' + entry.id })));
+          title: entry.nome, amount: value(entry.livre), symbol: deptIcon(entry), color: 'dept ' + entry.cor, href: '#secretarias/' + entry.id })));
       break;
     case 'receitas':
       description = 'Veja os valores arrecadados até a data de corte.';
       content = financeChart(item) + panel('Arrecadação por secretaria', '', dataList(items, (entry) => row({
-        title: entry.nome, amount: value(entry.receita), initials: entry.sigla, color: entry.cor, href: '#secretarias/' + entry.id })));
+        title: entry.nome, amount: value(entry.receita), symbol: deptIcon(entry), color: 'dept ' + entry.cor, href: '#secretarias/' + entry.id })));
       break;
     case 'despesas':
       description = 'Consulte os valores empenhados, liquidados e pagos.';
       content = ledgerMetrics(item) + execPanel(item) + panel('Despesas pagas por secretaria', '', dataList(items, (entry) => row({
-        title: entry.nome, amount: value(entry.pago), initials: entry.sigla, color: entry.cor, href: '#secretarias/' + entry.id })));
+        title: entry.nome, amount: value(entry.pago), symbol: deptIcon(entry), color: 'dept ' + entry.cor, href: '#secretarias/' + entry.id })));
       break;
     case 'indices':
       description = 'Acompanhe os indicadores municipais do exercício.';
