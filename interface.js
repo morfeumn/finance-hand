@@ -125,7 +125,8 @@ function header(key) {
 
 // Telas em que, no celular, a unidade e o período ficam no cabeçalho, e não no corpo da página.
 const headerContextScreens = new Set(['inicio', 'emendas', 'orcamento']);
-const headerContext = (key = getRoute().key) => phoneLayout.matches && headerContextScreens.has(key);
+// Desde 10/12/2026 vale para todas as telas do celular; a lista fica como registro de onde começou.
+const headerContext = () => phoneLayout.matches;
 const unitName = () => lookup(state.scope)?.nome || (phoneLayout.matches ? 'Jacarezinho' : 'Município inteiro');
 
 function contextChip() {
@@ -164,6 +165,12 @@ function panel(title, subtitle, content, action = '', symbol = '') {
 }
 
 function metrics(entries) {
+  // No celular: um valor em destaque e os demais em linhas de rótulo e valor, sem ícones decorativos.
+  if (phoneLayout.matches) {
+    const [[label, amount, , , note], ...rest] = entries;
+    return `<section class="summary-card"><div class="summary-hero"><span class="summary-label">${label}</span><strong>${value(amount)}</strong>${note ? `<small>${note}</small>` : ''}</div>${rest.length
+      ? `<dl class="summary-rows">${rest.map(([restLabel, restAmount]) => `<div><dt>${restLabel}</dt><dd>${value(restAmount)}</dd></div>`).join('')}</dl>` : ''}</section>`;
+  }
   return `<div class="metrics">${entries.map(([label, amount, symbol, color, note]) => `<div class="metric">
     <span class="tile ${color || 'violet'}">${icon(symbol, 19)}</span>
     <span class="metric-label">${label}</span><strong>${value(amount)}</strong>${note ? `<small>${note}</small>` : ''}
@@ -185,7 +192,7 @@ function dataList(items, render) {
 
 function departmentRow(item) {
   const fraction = item.empenhado / item.orcamento;
-  return row({ title: item.nome, meta: `${value(balance(item))} de saldo disponível`, amount: percent(item.empenhado, item.orcamento),
+  return row({ title: item.nome, meta: `Saldo ${value(balance(item))}`, amount: percent(item.empenhado, item.orcamento),
     pct: Math.round(fraction * 100), color: item.cor, initials: item.sigla, href: '#secretarias/' + item.id });
 }
 
@@ -284,7 +291,7 @@ function secretaryPage(id) {
       <div class="action-strip">${button('Ver dotações desta secretaria', 'scope-dotacoes/' + id, 'files', 'primary')}</div>`, 'secretarias');
   }
   return page('Secretarias', 'Consulte o saldo e o orçamento empenhado por unidade.',
-    listPanel('Execução por secretaria', 'Buscar secretaria', secretaryResults(), [],
+    listPanel('Orçamento empenhado por secretaria', 'Buscar secretaria', secretaryResults(), [],
       [['', 'Maior % empenhado'], ['saldo', 'Maior saldo'], ['nome', 'Nome (A–Z)']]));
 }
 
@@ -318,7 +325,7 @@ function dotRows() {
 
 function dotResults() {
   return dataList(dotRows(), (item) => row({ title: item.nome, meta: `${item.id} · ${lookup(item.sec).nome} · ${item.meta}`,
-    amount: value(balance(item)), tag: 'Saldo disponível', symbol: 'files', href: '#dotacoes/' + item.id }));
+    amount: value(balance(item)), tag: 'Saldo disponível', href: '#dotacoes/' + item.id }));
 }
 
 function dotPage(id) {
@@ -434,7 +441,12 @@ function moduleCard(key) {
 function financePage() {
   const item = totals(current());
   return page('Financeiro', 'Consulte a arrecadação, os pagamentos e as disponibilidades.', `
-    ${metrics([
+    ${metrics(phoneLayout.matches ? [
+      ['Saldo bancário hoje', Math.round(item.receita * .15), 'landmark', 'mint', 'Posição em ' + recortes[state.period].data],
+      ['Disponibilidade contábil', Math.round(item.receita * .084), 'wallet', 'sand'],
+      ['Arrecadação no ano', item.receita, 'coins', 'violet'],
+      ['Pagamentos no ano', item.pago, 'receipt-text', 'sky'],
+    ] : [
       ['Arrecadação no ano', item.receita, 'coins', 'violet'],
       ['Pagamentos no ano', item.pago, 'receipt-text', 'sky'],
       ['Saldo bancário', Math.round(item.receita * .15), 'landmark', 'mint'],
@@ -472,7 +484,7 @@ function supplierRows() {
 
 function supplierResults() {
   return dataList(supplierRows(), (item) => row({ title: item.nome, amount: value(item.valor),
-    meta: state.period === 'dez' ? item.meta : lookup(item.sec).nome + ' · acumulado até novembro', symbol: 'briefcase-business' }));
+    meta: state.period === 'dez' ? item.meta : lookup(item.sec).nome + ' · acumulado até novembro' }));
 }
 
 function supplierPage() {
@@ -491,7 +503,7 @@ function openRows(key) {
 
 function commitResults(key) {
   return dataList(openRows(key), (item) => row({ title: item.nome, amount: value(key === 'pagamentos' ? item.fila : item.empenhado - item.pago),
-    meta: key === 'pagamentos' ? `${integer(item.lancamentos)} empenhos liquidados há mais de 30 dias` : `${value(item.liquidado - item.pago)} a pagar`,
+    meta: key === 'pagamentos' ? `${integer(item.lancamentos)} empenhos liquidados` : `${value(item.liquidado - item.pago)} a pagar`,
     initials: item.sigla, color: item.cor, href: '#secretarias/' + item.id }));
 }
 
@@ -540,14 +552,14 @@ function supportingPage(key, origin) {
       description = 'Acompanhe os indicadores municipais do exercício.';
       content = panel('Indicadores do município', 'Limites e percentuais ilustrativos do protótipo', state.scope === 'municipio'
         ? dataList([
-          { title: 'Educação', meta: 'Mínimo de referência · 25%', amount: state.period === 'dez' ? '33,5%' : '32,8%', symbol: 'scale' },
-          { title: 'Saúde', meta: 'Mínimo de referência · 15%', amount: state.period === 'dez' ? '23,3%' : '21,6%', symbol: 'scale' },
-          { title: 'Despesa com pessoal', meta: 'Limite de alerta de referência · 48,6%', amount: state.period === 'dez' ? '47,2%' : '46,9%', symbol: 'scale' },
+          { title: 'Educação', meta: 'Mínimo exigido: 25%', amount: state.period === 'dez' ? '33,5%' : '32,8%', tag: 'Cumpre o mínimo', tagClass: 'mint' },
+          { title: 'Saúde', meta: 'Mínimo exigido: 15%', amount: state.period === 'dez' ? '23,3%' : '21,6%', tag: 'Cumpre o mínimo', tagClass: 'mint' },
+          { title: 'Despesa com pessoal', meta: 'Limite de alerta: 48,6%', amount: state.period === 'dez' ? '47,2%' : '46,9%', tag: 'Perto do alerta', tagClass: 'sand' },
         ], row) : '<div class="empty"><strong>Indicadores disponíveis para o município inteiro</strong><p>Altere a unidade do painel para consultar os valores.</p></div>');
       break;
     case 'projecao':
       description = 'Compare cenários estimados para o encerramento do ano.';
-      content = metrics([['Déficit no recorte atual', Math.abs(item.livre), 'wallet', 'pink']]) +
+      content = metrics([['Saldo de recursos livres hoje', item.livre, 'wallet', 'pink', 'Posição em ' + recortes[state.period].data + '. Valor negativo indica déficit.']]) +
         panel('Saldo projetado em 31/12/2026', 'Estimativas simuladas para recursos livres', dataList([
           { title: 'Cenário favorável', meta: 'Maior recuperação de receitas', amount: value(Math.round(item.livre * .14)) },
           { title: 'Cenário base', meta: 'Ritmo esperado de arrecadação', amount: value(Math.round(item.livre * .31)) },
@@ -562,7 +574,7 @@ function supportingPage(key, origin) {
         groups.set(name, (groups.get(name) || 0) + balance(entry));
       });
       content = panel('Saldo disponível nas dotações da amostra', '', dataList(Array.from(groups), ([title, amount]) => row({
-        title, amount: value(amount), symbol: 'landmark' })), jump('dotacoes', 'Ver dotações', 'text-link'));
+        title, amount: value(amount) })), jump('dotacoes', 'Ver dotações', 'text-link'));
       break;
     }
     case 'reuniao':

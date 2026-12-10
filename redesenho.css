@@ -244,3 +244,39 @@
   [data-screen="orcamento"] .panel-head:has(.segments-control) { flex-wrap: wrap; row-gap: 12px; }
   [data-screen="orcamento"] .panel-head .segments-control { flex: 1 1 100%; display: grid; grid-template-columns: repeat(3, 1fr); }
 }
+
+/* ===== Demais telas (10/12/2026) =====
+   Público: servidores da prefeitura de várias idades. Texto secundário com pelo menos 14 px,
+   rótulos explícitos, um valor em destaque por tela e nenhum ícone que se repita igual em todas as linhas. */
+@media (max-width: 760px) {
+  /* Resumo: um valor em destaque e os demais em linhas */
+  .finance-mobile .summary-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin-bottom: 24px; box-shadow: 0 1px 2px #0B12300a; }
+  .finance-mobile .summary-hero { display: grid; gap: 4px; }
+  .finance-mobile .summary-label { font-size: .94rem; font-weight: 600; color: var(--muted); }
+  .finance-mobile .summary-hero strong { font-size: 1.85rem; line-height: 1.15; letter-spacing: -.02em; color: var(--ink); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .finance-mobile .summary-hero small { font-size: .88rem; color: var(--muted); }
+  .finance-mobile .summary-rows { margin: 16px 0 0; padding: 0; border-top: 1px solid var(--line); }
+  .finance-mobile .summary-rows div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .finance-mobile .summary-rows div:last-child { border-bottom: 0; padding-bottom: 0; }
+  .finance-mobile .summary-rows dt { font-size: .94rem; color: var(--muted); }
+  .finance-mobile .summary-rows dd { margin: 0; font-size: 1.02rem; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  /* Leitura confortável para todas as idades */
+  .finance-mobile .row-main strong { font-size: 1rem; line-height: 1.35; }
+  .finance-mobile .row-main small { font-size: .875rem; line-height: 1.4; }
+  .finance-mobile .row-side strong { font-size: 1rem; }
+  .finance-mobile .panel-head h2 { font-size: 1.12rem; }
+  .finance-mobile .panel-head p { font-size: .875rem; }
+  .finance-mobile .page-head p { font-size: .94rem; line-height: 1.45; }
+  .finance-mobile .badge { font-size: .78rem; padding: 3px 8px; border-radius: 6px; font-weight: 650; }
+  .finance-mobile .list-count, .finance-mobile .results-count { font-size: .875rem; }
+  .finance-mobile .bottom-nav .nav-item span { font-size: .78rem; }
+  .finance-mobile .module-card strong { font-size: 1rem; }
+  .finance-mobile .data-row { min-height: 64px; }
+}
+@media (max-width: 760px) {
+  /* Botões de ação ocupam a largura toda: alvo maior e nenhum vão ao lado */
+  .finance-mobile .action-strip { display: grid; margin-top: 24px; }
+  .finance-mobile .action-strip .button { width: 100%; justify-content: center; min-height: 52px; font-size: 1rem; }
+  .finance-mobile .print-context { margin-bottom: 16px; }
+}
