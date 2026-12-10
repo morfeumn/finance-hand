@@ -326,7 +326,7 @@ function dotPage(id) {
     `Dotação ${found.id} · ${lookup(found.sec).nome}${found.ano ? ' · Exercício ' + found.ano : ''} · ${found.meta}`);
   return page('Dotações', 'Localize a verba pela secretaria, pela fonte ou pelo código.',
     listPanel('Lista de dotações', 'Buscar dotação', dotResults(), [['', 'Todos os saldos'], ['saldo', 'Com saldo'], ['sem', 'Sem saldo']],
-      [['', 'Maior saldo'], ['codigo', 'Código']], button('Planilha CSV', 'csv/dotacoes', 'download', 'small')));
+      [['', 'Maior saldo'], ['codigo', 'Código']], button('Planilha CSV', 'csv/dotacoes', 'download', 'small')), 'financeiro');
 }
 
 function emendaRows() {
