@@ -87,3 +87,56 @@
   .emenda-stages div { display: flex; justify-content: space-between; padding: 0; }
   .emenda-stages div + div { border-left: 0; }
 }
+
+/* Respiro na Visão geral (pedido em 10/12/2026: "tudo parece muito juntinho").
+   Base de 8 px: 16 entre itens de um grupo, 24 entre blocos, 32 entre seções. */
+@media (max-width: 760px) {
+  .finance-mobile .topbar { padding-top: 10px; padding-bottom: 4px; }
+  .context-chip { margin: 6px 0 8px -2px; }
+
+  [data-screen="inicio"] .hero { padding-top: 16px; padding-bottom: 24px; }
+  [data-screen="inicio"] .hero-heading p { margin-top: 4px; }
+  [data-screen="inicio"] .hero-amount-row { margin-top: 16px; }
+  [data-screen="inicio"] .hero-bottom { padding-top: 12px; }
+
+  [data-screen="inicio"] .dashboard-top { margin-top: 24px; }
+  [data-screen="inicio"] .overview-right { gap: 0; }
+
+  /* Os três totais viram linhas (rótulo à esquerda, valor à direita) e formam um só cartão com o percentual empenhado. */
+  [data-screen="inicio"] .overview-right > .metrics {
+    grid-template-columns: minmax(0, 1fr);
+    border-radius: 12px 12px 0 0;
+    border-bottom: 0;
+  }
+  [data-screen="inicio"] .overview-right .metric {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+    padding: 14px 16px;
+  }
+  [data-screen="inicio"] .overview-right .metric + .metric { border-left: 0; border-top: 1px solid var(--line); }
+  [data-screen="inicio"] .overview-right .metric .metric-label { font-size: .86rem; }
+  [data-screen="inicio"] .overview-right .metric strong { margin-top: 0; font-size: 1rem; font-variant-numeric: tabular-nums; }
+  [data-screen="inicio"] .mobile-execution-summary {
+    border-radius: 0 0 12px 12px;
+    padding: 6px 16px;
+    background: #f7f9fc;
+  }
+
+  [data-screen="inicio"] .dashboard-bottom { margin-top: 32px; row-gap: 32px; }
+  [data-screen="inicio"] .dashboard-bottom .panel { padding-top: 16px; }
+  [data-screen="inicio"] .dashboard-bottom .panel:last-child { padding-top: 16px; }
+  [data-screen="inicio"] .dashboard-bottom .panel-head { margin-bottom: 8px; }
+  [data-screen="inicio"] .dashboard-bottom .data-row { min-height: 64px; padding-block: 12px; }
+}
+@media (max-width: 760px) {
+  .finance-mobile[data-screen="emendas"] main { padding-top: 24px; }
+  .finance-mobile[data-screen="emendas"] .page-head-compact { margin-bottom: 16px !important; }
+  .finance-mobile[data-screen="emendas"] .back { margin-top: -12px; }
+  .emenda-summary { padding: 20px 16px; row-gap: 20px; }
+  .emenda-stages { padding-top: 16px; }
+  .emenda-tabs { margin: 24px 0 16px; }
+  .emenda-list .search-field { margin-bottom: 12px; }
+  .emenda-list .data-row { padding-block: 12px; min-height: 64px; }
+  .emenda-detail-list { margin-top: 16px; }
+  .emenda-detail-list div { min-height: 52px; }
+  .finance-mobile[data-screen="emendas"] .action-strip { margin-top: 24px; }
+}
