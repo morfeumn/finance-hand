@@ -85,7 +85,9 @@
     content: ""; position: absolute; top: 6px; left: 50%; width: 36px; height: 4px; margin-left: -18px;
     border-radius: 2px; background: currentColor; opacity: .18;
   }
-  #modal .modal-head { padding-top: 18px; }
+  #modal .modal-head { padding-top: 18px; touch-action: none; }
+  /* Durante o arraste para fechar, o fundo clareia na proporção do arraste. */
+  #modal[open]::backdrop { opacity: calc(1 - var(--fh-arraste, 0)); }
 }
 
 /* ---------- 3. Resposta ao toque ---------- */

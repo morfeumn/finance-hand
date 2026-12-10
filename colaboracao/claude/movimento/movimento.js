@@ -140,6 +140,60 @@
     const vel = dx / Math.max(1, performance.now() - t0);
     soltar(dx > window.innerWidth * LIMIAR || vel > VELOCIDADE);
   };
+  // ---------- Arrastar a folha de baixo para fechar (celular) ----------
+  // Começa pela alça/cabeçalho, ou pelo conteúdo quando ele já está rolado até o topo.
+  const celular = window.matchMedia('(max-width: 760px)');
+  let f = null;
+
+  function soltarFolha(fecha) {
+    const d = document.getElementById('modal');
+    const dur = reduzido.matches ? 0 : (fecha ? 200 : 260);
+    d.style.transition = `transform ${dur}ms cubic-bezier(${fecha ? '.3,0,1,1' : '.2,0,0,1'})`;
+    d.style.transform = fecha ? 'translateY(100%)' : '';
+    d.style.setProperty('--fh-arraste', fecha ? '1' : '0');
+    setTimeout(() => {
+      if (fecha) d.close();
+      requestAnimationFrame(() => { d.style.transition = ''; d.style.transform = ''; d.style.removeProperty('--fh-arraste'); });
+    }, dur);
+  }
+
+  document.addEventListener('touchstart', (e) => {
+    const d = document.getElementById('modal');
+    if (!celular.matches || !d?.open || e.touches.length !== 1 || !d.contains(e.target)) return;
+    const naAlca = !!e.target.closest('.modal-head');
+    const corpo = d.querySelector('.modal-body');
+    const noTopo = d.scrollTop <= 0 && (!corpo || corpo.scrollTop <= 0);
+    if (!naAlca && !noTopo) return;
+    // Campos e botões do cabeçalho continuam funcionando normalmente.
+    if (e.target.closest('input, select, textarea')) return;
+    f = { y0: e.touches[0].clientY, x0: e.touches[0].clientX, t0: performance.now(), dy: 0, ativo: false, h: d.getBoundingClientRect().height };
+  }, { passive: true });
+
+  document.addEventListener('touchmove', (e) => {
+    if (!f) return;
+    const dy = e.touches[0].clientY - f.y0, dx = e.touches[0].clientX - f.x0;
+    if (!f.ativo) {
+      if (dy < 0 || Math.abs(dx) > Math.abs(dy)) { f = null; return; } // para cima = rolar; lateral = ignora
+      if (dy < 8) return;
+      f.ativo = true;
+    }
+    e.preventDefault();
+    f.dy = Math.max(0, dy);
+    const d = document.getElementById('modal');
+    d.style.transition = 'none';
+    d.style.transform = `translateY(${f.dy}px)`;
+    d.style.setProperty('--fh-arraste', Math.min(1, f.dy / f.h).toFixed(3));
+  }, { passive: false });
+
+  document.addEventListener('touchend', () => {
+    if (!f) return;
+    const { ativo, dy, t0, h } = f; f = null;
+    if (!ativo) return;
+    const vel = dy / Math.max(1, performance.now() - t0);
+    soltarFolha(dy > h * 0.25 || vel > VELOCIDADE);
+  });
+  document.addEventListener('touchcancel', () => { if (f?.ativo) soltarFolha(false); f = null; });
+
   document.addEventListener('touchend', fim);
   document.addEventListener('touchcancel', () => { if (g?.ativo) soltar(false); g = null; });
 })();
