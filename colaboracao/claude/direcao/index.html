@@ -135,7 +135,11 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .key:first-child { margin-left: 0; }
 .filters.seg { display: flex; gap: 4px; padding: 4px; border-radius: 24px; background: var(--dark2); }
 .filters.seg button { flex: 1 1 auto; height: 40px; padding: 0 10px; border: 0; background: none; font-size: 14px; white-space: nowrap; }
-.filters.seg button[aria-pressed=true] { background: #fff; }
+.filters.seg { position: relative; }
+.filters.seg button, .filters.seg button[aria-pressed=true] { position: relative; z-index: 1; background: none; transition: color .3s ease; }
+.seg-pill { position: absolute; top: 4px; bottom: 4px; left: 0; width: 0; border-radius: 20px; background: #fff; transition: transform .42s cubic-bezier(.22,1,.36,1), width .42s cubic-bezier(.22,1,.36,1); }
+.seg-pill.now { transition: none; }
+#lista-sec li { background: var(--page); }
 .search input::-webkit-search-cancel-button { -webkit-appearance: none; }
 .toast { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: 8px;
   padding: 12px 18px; border-radius: 999px; background: var(--pill); color: var(--pill-ink); font-size: 14px; font-weight: 500; white-space: nowrap; box-shadow: 0 8px 24px rgba(0, 0, 0, .18); }
@@ -294,7 +298,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
     const row = (ic, title, cls = '') => `<li class="tap ${cls}"><span class="badge">${I(ic)}</span><span class="what"><strong>${title}</strong></span>${cls ? '' : I('chev', 'chev')}</li>`;
     return `
     <section class="hero" id="hero">
-      <div class="bar"><span class="spacer"></span><h1>Conta</h1><button class="round" data-go="notificacoes" aria-label="Notificações">${I('bell')}</button></div>
+      <div class="bar"><button class="round" data-go="inicio" aria-label="Voltar">${I('back')}</button><h1>Conta</h1><button class="round" data-go="notificacoes" aria-label="Notificações">${I('bell')}</button></div>
       <div class="me"><span class="avatar">${iniciais}</span><strong>${user.nome}</strong><small>${user.perfil} · ${user.orgao}</small></div>
     </section>
     <section class="sec"><div class="sec-h"><h2>Aparência</h2></div>
@@ -315,10 +319,10 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
     const p = tot.emp / tot.orc * 100;
     return `
     <section class="hero" id="hero">
-      <div class="bar"><span class="spacer"></span><h1>Secretarias</h1><button class="round" data-go="notificacoes" aria-label="Notificações">${I('bell')}</button></div>
+      <div class="bar"><button class="round" data-go="inicio" aria-label="Voltar">${I('back')}</button><h1>Secretarias</h1><button class="round" data-go="notificacoes" aria-label="Notificações">${I('bell')}</button></div>
       <div class="count"><small>Orçamento empenhado no município</small><strong data-roll>${pctTxt(p)}</strong>
         <div class="track"><i style="width:${p}%"></i></div><small>${v(mi(tot.emp))} de ${v(mi(tot.orc))}</small></div>
-      <div class="filters seg" role="group" aria-label="Ordenar">
+      <div class="filters seg" role="group" aria-label="Ordenar"><i class="seg-pill" aria-hidden="true"></i>
         <button data-act="ordem:pct" aria-pressed="${S.ordem === 'pct'}">Mais usadas</button>
         <button data-act="ordem:saldo" aria-pressed="${S.ordem === 'saldo'}">Menor saldo</button>
         <button data-act="ordem:nome" aria-pressed="${S.ordem === 'nome'}">A a Z</button>
@@ -369,6 +373,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
 
   function draw(anim = '') {
     view.innerHTML = views[S.view]();
+    pilula(true);
     document.body.classList.toggle('inner', INNER.includes(S.view));
     nav.innerHTML = tabs.map(([k, l, ic]) => `<button ${(S.view === k || (S.view === 'secretaria' && k === 'secretarias')) ? 'aria-current="page"' : ''} data-go="${k}" aria-label="${l}">${I(ic)}<span>${l}</span></button>`).join('');
     view.getAnimations().forEach((a) => a.cancel());
@@ -412,7 +417,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
     if (a === 'ocultar') S.hidden = !S.hidden;
     if (a === 'alerta') S.alertas[p] = !S.alertas[p];
     if (a === 'filtro') S.filtro = p;
-    if (a === 'ordem') S.ordem = p;
+    if (a === 'ordem') { if (S.ordem !== p) { S.ordem = p; reordenar(); } return; }
     if (a === 'lidas') {
       if (!notes.some((n) => n.novo)) return toast('Nada novo para marcar');
       // Os pontos vermelhos somem e os títulos perdem o negrito antes da lista se atualizar.
@@ -438,7 +443,28 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
     const tmp = document.createElement('div'); tmp.innerHTML = secretarias();
     view.querySelector('#lista-sec').innerHTML = tmp.querySelector('#lista-sec').innerHTML;
   });
+  // Ordenação: a pílula desliza até o botão escolhido e cada secretaria escorrega da posição antiga para a nova (FLIP).
+  function pilula(now) {
+    const seg = view.querySelector('.filters.seg'); if (!seg) return;
+    const pill = seg.querySelector('.seg-pill'), on = seg.querySelector('[aria-pressed=true]');
+    pill.classList.toggle('now', !!now || calm.matches);
+    pill.style.width = on.offsetWidth + 'px'; pill.style.transform = `translateX(${on.offsetLeft}px)`;
+  }
+  function reordenar() {
+    view.querySelectorAll('.filters.seg button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.act === 'ordem:' + S.ordem));
+    pilula();
+    const ul = view.querySelector('#lista-sec'), antes = {};
+    ul.querySelectorAll('li[data-go]').forEach((li) => { antes[li.dataset.go] = li.getBoundingClientRect().top; });
+    const tmp = document.createElement('div'); tmp.innerHTML = secretarias();
+    ul.innerHTML = tmp.querySelector('#lista-sec').innerHTML;
+    if (calm.matches) return;
+    ul.querySelectorAll('li[data-go]').forEach((li, i) => {
+      const dy = (antes[li.dataset.go] ?? li.getBoundingClientRect().top) - li.getBoundingClientRect().top;
+      if (dy) li.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 520, delay: i * 18, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+    });
+  }
   draw();
+  document.fonts?.ready.then(() => pilula(true)); addEventListener('resize', () => pilula(true));
 
   // Abertura: logo entra, segura, e o grafite encolhe até o formato do bloco do saldo.
   const splash = document.getElementById('splash'), logo = splash.querySelector('img');
