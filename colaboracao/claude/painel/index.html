@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finance Hand · do app original à proposta</title>
+<meta name="claude:search" content="Mesa de revisão do redesenho móvel do Finance Hand, um painel de gestão financeira municipal. Uma tela por vez: o app atual e a proposta em dois celulares lado a lado, com pontos numerados ligados a notas curtas sobre o que mudou e por quê. Lista de telas, anterior e próxima, e um link por tela.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+/* Tipografia do iOS (SF Pro, pela fonte do sistema); Inter só fora dos aparelhos Apple. */
+/* VOICE: a mesa de revisão do próprio Finance Hand; frases curtas, números concretos.
+   IDEA: o app aberto em dois aparelhos sobre a mesa: o atual e o proposto.
+   PICTURE: dois celulares em tamanho real, com pontos numerados.
+   COLOUR and TYPE: as cores do app (azul-noite, ciano da logo, azul elétrico, superfície clara); SF Pro pela fonte do sistema, Inter fora da Apple.
+   LAYOUT: lista de telas | dois aparelhos | notas. Abaixo de 760 px, um aparelho por vez com alternância. */
+:root{color-scheme:light;--night:#0B1230;--cyan:#67E0FF;--blue:#2F4BEA;--blue-d:#2438C4;--page:#F5F7FB;--line:#DDE2EE;--ink:#0E1630;--muted:#5A6480;--soft:#EEF1FF}
+:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Inter,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit}
+a{color:var(--blue)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.skip{position:absolute;left:12px;top:-60px;z-index:20;background:#fff;padding:10px 14px;border-radius:8px}.skip:focus{top:12px}
+.top{background:var(--night);color:#fff;display:flex;align-items:center;gap:16px;padding:12px max(3vw,16px);position:sticky;top:0;z-index:10;min-height:56px}
+.top img{height:24px;width:auto}
+.top p{margin:0;color:#AAB4D6;font-size:14px}
+.top .sp{flex:1}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr) 400px;min-height:calc(100dvh - 56px)}
+.rail{border-right:1px solid var(--line);background:#fff;padding:16px 10px;position:sticky;top:56px;height:calc(100dvh - 56px);overflow:auto}
+.rail h2{font-size:12px;font-weight:700;color:var(--muted);margin:16px 10px 6px}
+.rail h2:first-child{margin-top:0}
+.rail a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;padding:6px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:500}
+.rail a:hover{background:var(--soft)}
+.rail a[aria-current=page]{background:var(--soft);color:var(--blue-d);font-weight:700;box-shadow:inset 3px 0 var(--blue)}
+.dot{flex:none;width:8px;height:8px;border-radius:50%;display:inline-block}
+.st-r{background:var(--blue)}.st-c{background:#E0861F}.st-h{background:#C2C9DB}
+.stage{padding:24px clamp(16px,3vw,40px) 40px}
+.rail{background:var(--page)}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px 24px;margin:0 auto 24px;max-width:var(--pw)}
+.eyebrow{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);margin:0 0 6px}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--ink)}
+h1{font-size:clamp(22px,2vw,28px);line-height:1.2;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.pager{display:flex;align-items:center;gap:4px;padding:4px;background:#fff;border:1px solid var(--line);border-radius:999px;box-shadow:0 1px 2px #0B12300d,0 8px 20px -14px #0B123040}
+.pager .ct{font-size:13px;font-weight:600;color:var(--muted);padding:0 10px;white-space:nowrap;letter-spacing:.02em}
+.pager .ct b{color:var(--ink);font-weight:700}
+.pager button{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;min-width:40px;border-radius:999px;border:0;background:transparent;color:var(--ink);cursor:pointer;font-size:14px;font-weight:600;padding:0;transition:background-color .18s,transform .18s}
+.pager button svg{flex:none}
+.pager #prev:hover:not(:disabled){background:var(--soft)}
+.pager #next{background:var(--night);color:#fff;padding:0 14px 0 18px;box-shadow:inset 0 0 0 1px #67E0FF33}
+.pager #next{flex:1 1 auto;justify-content:space-between}
+.pager #next span{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pager #next svg{color:var(--cyan)}
+.pager #next:hover:not(:disabled){background:#1A2350}
+.pager #next:hover:not(:disabled) svg{transform:translateX(2px)}
+.pager svg{transition:transform .18s}
+.pager button:disabled{opacity:.35;cursor:default}
+.pager #next:disabled{background:var(--soft);color:var(--muted);box-shadow:none}
+.stage{--ph:clamp(520px,calc(100dvh - 230px),760px);--pw:100%}
+.phones{display:flex;justify-content:center;align-items:flex-start;gap:clamp(16px,3vw,40px)}
+.phone{flex:0 1 auto;margin:0}
+.phone .cap{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 6px 10px;font-size:14px;color:var(--muted)}
+.phone .cap b{color:var(--ink);font-size:15px}
+.dev{position:relative;border-radius:46px;padding:8px;background:linear-gradient(150deg,#26305A 0%,#0B1230 38%,#070B1E 100%);box-shadow:inset 0 0 0 1px #ffffff1f,inset 0 0 0 2px #00000059,0 0 0 1px #0B12301f,0 30px 60px -28px #0B123073,0 10px 24px -12px #0B123040}
+.scr{position:relative;border-radius:38px;overflow:hidden;background:#070B1E;height:calc(var(--ph) - 16px);aspect-ratio:576/1174;isolation:isolate;clip-path:inset(0 round 38px)}
+.scr img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.006);cursor:zoom-in}
+.scr .mk{z-index:2}
+
+.mk{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:var(--blue);color:#fff;font:700 12px -apple-system,BlinkMacSystemFont,Inter,sans-serif;display:grid;place-items:center;box-shadow:0 2px 6px #0B123055;cursor:pointer;padding:0;transition:transform .18s}
+.mk.on{transform:translate(-50%,-50%) scale(1.3);background:var(--night);box-shadow:0 0 0 4px var(--cyan)}
+.phone.hide{display:none}
+.notes{background:var(--page);padding:24px 24px 40px 0}
+.nh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 4px}
+.notes h2{font-size:18px;line-height:1.3;letter-spacing:-.01em;margin:0}
+.nh span{font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
+.notes .sub{font-size:13px;line-height:1.45;color:var(--muted);margin:0 0 16px}
+.nl{list-style:none;margin:0;padding:0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 1px 2px #0B12300a}
+.note{position:relative;padding:16px 20px 18px;border-top:1px solid var(--line);transition:background-color .18s}
+.note:first-child{border-top:0}
+.note::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--blue);transform:scaleY(0);transition:transform .18s}
+.note.on{background:#F7F8FF}.note.on::before{transform:none}
+.note button{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer}
+.note button:disabled{cursor:default}
+.note button:focus-visible{outline:2px solid var(--blue);outline-offset:4px;border-radius:6px}
+.meta{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.n{flex:none;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;font-size:11px;display:grid;place-items:center}
+.note.on .n{background:var(--night);box-shadow:0 0 0 3px var(--cyan)}
+.kind{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:6px;background:#2F4BEA;color:#fff;box-shadow:inset 0 -1px 0 #0000001f}
+.k-inclusao{background:#0E7490}.k-preservacao{background:#7C3AED}.k-correcao{background:#C2410C}
+.note strong{display:block;font-size:15px;font-weight:650;line-height:1.35;letter-spacing:-.005em;text-wrap:pretty}
+.note p{margin:6px 0 0;font-size:14px;line-height:1.55;color:#3A4460;text-wrap:pretty}
+.note .pr{display:inline-flex;align-items:center;gap:4px;margin-top:10px;font-size:13px;font-weight:600;color:var(--blue);text-decoration:none}
+.note .pr:hover{text-decoration:underline}
+.nl+.empty{margin-top:12px}
+.note .ju{margin:12px 0 0;padding:12px 0 0;border-top:1px dashed var(--line);display:grid;gap:10px}
+.note .ju div{margin:0}
+.note dt{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 3px}
+.note dt a{color:var(--blue);text-transform:none;letter-spacing:0;font-size:12px;font-weight:600;text-decoration:none}
+.note dt a:hover{text-decoration:underline}
+.note dd{margin:0;font-size:13.5px;line-height:1.55;color:#3A4460;text-wrap:pretty}
+.note .lim dd{color:#5A6480}
+
+.empty{font-size:14px;color:var(--muted);background:var(--page);border-radius:12px;padding:14px;margin:0}
+.pal{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;max-width:820px;margin:0 auto}
+.sw{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.sw i{display:block;height:84px;border-bottom:1px solid var(--line)}
+.sw div{padding:10px 12px;font-size:14px}.sw code{color:var(--muted);font-size:13px}
+.ctr{max-width:820px;margin:20px auto 0;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.ctr div{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--line);font-size:14px}
+.ctr div:first-child{border-top:0}
+.ctr .s{width:56px;height:32px;border-radius:8px;display:grid;place-items:center;font-weight:700;flex:none;border:1px solid var(--line)}
+.ctr b{margin-left:auto;white-space:nowrap}
+dialog{border:0;padding:0;background:transparent}
+dialog::backdrop{background:#0B1230cc}
+.zoom{background:#fff;border-radius:16px;overflow:hidden;width:min(94vw,480px)}
+.zoom header{display:flex;justify-content:space-between;align-items:center;padding:8px 8px 8px 16px;border-bottom:1px solid var(--line);font-weight:600;font-size:14px}
+.zoom header button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:600}
+.zoom>div{max-height:calc(92vh - 62px);overflow:auto}.zoom img{display:block;width:100%}
+@media(max-width:1180px){.app{grid-template-columns:200px minmax(0,1fr)}.notes{grid-column:2;padding:0 clamp(16px,3vw,40px) 40px;max-width:760px;justify-self:center;width:100%}}
+@media(max-width:860px){
+ .notes{padding:0 16px 32px}
+ .app{grid-template-columns:minmax(0,1fr)}
+ .rail{position:sticky;top:56px;z-index:5;height:auto;display:flex;gap:4px;overflow-x:auto;padding:8px 12px;border-right:0;border-bottom:1px solid var(--line);scrollbar-width:none}
+ .rail h2{display:none}.rail a{flex:none}
+ .rail a[aria-current=page]{box-shadow:inset 0 -3px var(--blue)}
+ .notes{grid-column:1}
+ .top p{display:none}
+}
+@media(max-width:760px){.pager{width:100%}.pager #next span{max-width:none}.phones{gap:10px}.phone{flex:1 1 0;width:auto}.dev{border-radius:26px;padding:5px}.scr{height:auto;width:100%;border-radius:21px;clip-path:inset(0 round 21px)}.mk{width:20px;height:20px;font-size:11px}.head{grid-template-columns:minmax(0,1fr)}.top img{height:20px}.phone .cap{margin:0 4px 8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#palco">Pular para a comparação</a>
+<div class="top"><img src="img/logo.svg" alt="Finance Hand"><span class="sp"></span></div>
+<div class="app">
+ <nav class="rail" id="rail" aria-label="Telas"></nav>
+ <main class="stage" id="palco"></main>
+ <aside class="notes" id="notes" aria-label="O que mudou"></aside>
+</div>
+<dialog id="dlg" aria-label="Captura ampliada"><div class="zoom"><header><span id="dlg-t"></span><form method="dialog"><button>Fechar</button></form></header><div><img id="dlg-i" alt=""></div></div></dialog>
+<script>
+{
+const NN='https://www.nngroup.com/articles/';
+const ST={r:['st-r','Redesenhada'],c:['st-c','Corrigida'],h:['st-h','Só cabeçalho e cores']};
+// [id, nome, grupo, status, título, imagem, origem do "antes", marcadores, notas, imagem "antes" alternativa]
+const S=[
+['visao-geral','Visão geral','Principais','r','O saldo agora diz de onde e de quando é, e abre a tela sem seletores no caminho','inicio','Gravação 00:03',
+ [[1,[52,11],[72,15]],[2,[75,9],[92,15]],[3,[45,20],[70,21]],[4,[50,49],[5,45]],[5,[50,57],[58,79]]],
+ [['Unidade e período num chip, abaixo da logo','Trocar de unidade ou de período é algo que se faz poucas vezes; ler o saldo é o que se faz toda vez que o app abre. Quando os seletores ocupam a primeira dobra, a tarefa rara empurra a tarefa frequente para baixo. Resumir o recorte num chip resolve as duas coisas ao mesmo tempo: o contexto dos números continua sempre à vista, de modo que ninguém lê um valor sem saber a que unidade e a que período ele se refere, e a edição só aparece quando alguém pede por ela. É o princípio da revelação progressiva, mostrar o estado e guardar o controle para o momento em que ele é necessário.','Alteração','Visibilidade do estado do sistema',NN+'visibility-system-status/'],
+  ['Perfil ao lado do sino','A conta fica no canto superior direito na grande maioria dos apps, e é ali que as pessoas procuram primeiro, sem pensar. Colocá-la em outro lugar obrigaria cada usuário a reaprender um gesto que ele já faz em todos os outros aplicativos. Busca, notificações e perfil também têm algo em comum: servem ao app inteiro, e não a uma tela específica. Agrupá-los no cabeçalho separa as ações globais das ações de cada tela e deixa claro onde está cada tipo de comando. A área de toque de 44 px garante que os três sejam acertados com o dedo mesmo nos celulares mais estreitos.','Preservação','Consistência e padrões',NN+'consistency-and-standards/'],
+  ['“Jacarezinho · posição em 09 dez 2026”','Um saldo financeiro só tem sentido com data. O mesmo valor lido na segunda e na sexta pode ser outro, e um número sem referência de tempo convida a pessoa a supor que ele é de hoje. Num painel usado para decidir pagamentos e levar números a reuniões, essa suposição é um risco real. Mostrar a data de posição torna o estado do sistema visível e protege contra decisões tomadas com dados desatualizados. Repetir o nome da unidade junto ao valor reforça que o saldo pertence ao recorte escolhido no cabeçalho.','Inclusão','Visibilidade do estado do sistema',NN+'visibility-system-status/'],
+  ['Orçamento, empenhado e saldo em linhas','Números financeiros são lidos comparando: quanto do orçamento já foi empenhado, quanto ainda sobra. Valores alinhados à direita, com algarismos de largura fixa, ficam um embaixo do outro casa a casa, e a comparação acontece num relance. Em colunas estreitas, valores na casa das centenas de milhões encostam na borda ou quebram de linha, e um número partido pode ser lido como dois. Reunir os três totais e o percentual num só cartão também comunica, pela proximidade, que eles formam um único conjunto de informação.','Alteração','Proximidade (Gestalt)',NN+'gestalt-proximity/'],
+  ['Pendências no lugar da grade de atalhos','A primeira tela de um painel deve responder o que precisa de atenção agora. Atalhos que apenas levam a outras telas repetem um trabalho que a barra inferior e o menu já fazem, e ocupam justamente o espaço mais valioso do app. Pagamentos parados há mais de 30 dias e secretarias perto do limite do orçamento são situações que pedem decisão; trazê-las para o início transforma a abertura do app de um menu num resumo útil. Cada elemento que não informa compete com os que informam, e retirá-lo deixa o que importa mais evidente.','Alteração','Design minimalista',NN+'aesthetic-minimalist-design/']]],
+['secretarias','Secretarias','Principais','r','','secretarias','Gravação 00:22',[[1,null,[69,60]],[2,null,[4,64]],[3,null,[4,37]],[4,null,[4,55]]],[['Percentual com o título que o explica','Um percentual sozinho ao lado de uma barra obriga a adivinhar o que está sendo medido. Dizer no título que se trata do orçamento empenhado elimina a dúvida para quem abre a tela pela primeira vez, sem precisar de legenda ou de ajuda.','Alteração','Correspondência com o mundo real',NN+'match-system-real-world/'],['Saldo em frase curta','Frases longas embaixo do nome quebravam em duas linhas e empurravam a lista para baixo. Uma etiqueta curta e direta é lida mais depressa, cabe numa linha e deixa o valor em evidência.','Alteração','Design minimalista',NN+'aesthetic-minimalist-design/'],['Letras maiores em todo o app','Quem usa o painel são servidores de várias idades, e textos de 11 ou 12 px exigem esforço de quem já não enxerga de perto como antes. Nenhum texto secundário fica abaixo de 14 px, nomes e valores têm 16 px e os botões de ação têm pelo menos 44 px de altura. Ler sem apertar os olhos é o requisito mínimo de um painel que orienta decisões.','Inclusão','Acessibilidade','https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html'],['Ícone para cada secretaria','Siglas como ADM, FIN ou EDU precisam ser lidas e decodificadas, e em tamanho pequeno se confundem umas com as outras. Um desenho reconhecível, como a pasta da Administração, o capelo da Educação ou o coração da Saúde, é identificado antes mesmo de ler o nome e ajuda a encontrar a secretaria de relance, sobretudo para quem repete a consulta todos os dias. O fundo claro com sombra suave segue o padrão dos ícones de ajustes do iOS, familiar para quem já usa iPhone, e separa o ícone do cartão sem acrescentar mais uma cor à tela.','Inclusão','Reconhecer em vez de lembrar',NN+'recognition-and-recall/']]],
+['financeiro','Financeiro','Principais','r','','financeiro','Gravação 01:27',[[1,null,[4,42]],[2,null,[4,58]]],[['Saldo bancário em destaque','A pergunta mais frequente ao abrir a área financeira é quanto dinheiro há disponível agora. Destacar o saldo bancário, com a data de posição, responde a isso de imediato; arrecadação e pagamentos do ano ficam logo abaixo, em linhas, para quem quer o contexto. A arrecadação também já aparece em destaque no gráfico, então repeti-la em tamanho grande seria redundante.','Alteração','Hierarquia visual',NN+'visual-hierarchy-ux-definition/'],['Verde para o que entra, vermelho para o que falta','Quem percorre uma tela de valores quer saber, antes de tudo, se a notícia é boa ou ruim. Arrecadação em verde e déficit em vermelho respondem a isso antes da leitura do número, e o sinal de menos, fácil de passar despercebido, deixa de ser a única pista de um saldo negativo. Valores sem movimento ficam na cor do texto, para que as duas cores sejam reservadas ao que pede atenção e não percam força. A cor sempre acompanha um rótulo ou o próprio sinal, então quem não distingue verde de vermelho continua entendendo o valor.','Inclusão','Visibilidade do estado',NN+'visibility-system-status/']]],
+['emendas','Emendas','Principais','r','O total volta a ser o número principal, e os tipos de emenda voltam para abas','emendas','Gravação 00:43',
+ [[1,[62,38],[66,36]],[2,[93,57],[96,62]],[3,[97,70],[97,83]]],
+ [['Total grande, anel de empenhado ao lado','Tamanho e peso dizem ao olho por onde começar. Quando vários cartões têm o mesmo tamanho, nenhum se destaca, e a pessoa precisa percorrer todos para encontrar o número principal. Com um único ponto focal, a pergunta mais comum da tela, quanto há em emendas e quanto já foi comprometido, se responde num relance. Os estágios menores ficam disponíveis para quem quer o detalhe, sem disputar atenção com o total.','Preservação','Hierarquia visual',NN+'visual-hierarchy-ux-definition/'],
+  ['Todas, Individual, Bancada, Anos anteriores','Opções que estão à vista não exigem que a pessoa saiba que elas existem. Num menu suspenso fechado, quem não o abre nunca descobre que há uma categoria de anos anteriores. Reconhecer é sempre mais fácil do que lembrar. Para poucas categorias que se excluem entre si, abas são o padrão mais direto: mostram todas as alternativas de uma vez, indicam claramente qual está ativa e trocam de uma para outra com um único toque.','Alteração','Reconhecimento em vez de memorização',NN+'recognition-and-recall/'],
+  ['Lista sem o ícone repetido','Um elemento que aparece idêntico em todas as linhas não diferencia nenhuma delas. Ele não ajuda a encontrar uma emenda, apenas ocupa espaço e compete com o que de fato informa. Nomes de emendas costumam ser longos, e cada centímetro de largura faz diferença no número de linhas que eles ocupam. Uma lista mais limpa é mais rápida de percorrer, porque o olho passa direto de um nome ao seguinte.','Alteração','Design minimalista',NN+'aesthetic-minimalist-design/']]],
+['orcamento','Execução do orçamento','Orçamento e despesas','c','Os valores da Movimentação não quebram mais no meio do número','orcamento','Versão anterior',
+ [[1,[50,20],[62,15]],[2,[6,66],[5,60]]],
+ [['Um só controle de período','Dois controles de tempo um logo abaixo do outro obrigam a pessoa a descobrir sozinha qual deles manda em quê, e o erro mais provável é mudar um achando que está mudando o outro. Colocar cada controle junto do conteúdo que ele altera torna essa relação evidente sem precisar de explicação. Manter o período no cabeçalho, como nas demais telas, também evita que a mesma função apareça em lugares diferentes conforme a tela, o que obrigaria a reaprender o app a cada navegação.','Alteração','Consistência e padrões',NN+'consistency-and-standards/'],
+  ['Valores da Movimentação em linhas inteiras','Num painel financeiro, um número partido em duas linhas não é só um problema estético: ele pode ser lido como dois números diferentes. Um valor precisa ser lido inteiro e de uma vez. Em linhas, cada valor tem toda a largura da tela à disposição e cabe sem quebra mesmo nos celulares mais estreitos. Usar o mesmo formato dos totais da Visão geral também faz com que o mesmo tipo de dado seja sempre lido da mesma forma em todo o app.','Correção','WCAG 1.4.10 Reflow','https://www.w3.org/WAI/WCAG22/Understanding/reflow.html']],'orcamento-codex'],
+['dotacoes','Dotações','Orçamento e despesas','r','','dotacoes','Gravação 01:01',[[1,null,[4,67]],[2,null,[4,24]]],[['Lista sem o ícone repetido','Um ícone idêntico em todas as linhas não ajuda a distinguir nenhuma delas e só disputa espaço com o nome e o valor, que são o que a pessoa procura. Sem ele, os nomes longos quebram em menos linhas e a lista fica mais rápida de percorrer, o que pesa ainda mais para quem precisa de letras maiores.','Alteração','Design minimalista',NN+'aesthetic-minimalist-design/'],['Caminho de volta para Financeiro','Toda tela secundária precisa mostrar de onde se veio e como voltar. Sem isso, a pessoa depende do botão do navegador ou de um gesto do sistema e pode se sentir presa numa tela sem saída visível. As telas que são a raiz de uma aba dispensam esse link, porque a própria barra inferior já cumpre esse papel.','Correção','Controle e liberdade',NN+'user-control-and-freedom/']]],
+['compromissos','Compromissos','Orçamento e despesas','r','','compromissos','Gravação 01:44',[[1,null,[4,44]]],[['Valor em aberto em destaque','O que a pessoa quer saber nesta tela é quanto ainda falta pagar. Um único número em destaque responde a isso num relance, e as etapas que o compõem ficam em linhas logo abaixo, comparáveis de cima para baixo. Cartões do mesmo tamanho com ícones coloridos davam o mesmo peso a tudo e faziam o olho procurar o principal.','Alteração','Hierarquia visual',NN+'visual-hierarchy-ux-definition/']]],
+['fontes','Fontes de recurso','Orçamento e despesas','r','','fontes','Gravação de Fontes · 00:05',[[1,null,[4,59]]],[['Livre ou vinculada, e quanto já foi usado','Para quem decide uma despesa, a primeira coisa a saber sobre uma fonte é se o dinheiro pode ser usado livremente ou se está preso a uma finalidade, e quanto dele já foi comprometido. O app atual já mostra isso em cada linha, e a proposta mantém as duas informações no mesmo lugar, agora escritas no mesmo tamanho de letra das demais telas, junto da barra de empenho.','Preservação','Reconhecer em vez de lembrar',NN+'recognition-and-recall/']]],
+['recursos','Recursos livres','Acompanhamento','r','','recursos','Gravação 2 · 00:00',[[1,null,[4,59]],[2,null,[4,73]],[3,null,null]],[['Saldo, arrecadado e empenhado num só cartão','O saldo das fontes livres é a diferença entre o que foi arrecadado e o que foi empenhado. Com os três no mesmo cartão, um embaixo do outro, essa conta fica visível sem esforço: quem lê vê o resultado e, logo abaixo, as duas parcelas que o explicam. Em cartões separados, lado a lado, a relação entre eles precisava ser deduzida, e o leitor tinha de saltar de um bloco para outro para entender por que o saldo é negativo.','Alteração','Hierarquia visual',NN+'visual-hierarchy-ux-definition/'],['A comparação com a leitura anterior continua no alto','Depois de ver o saldo, a pergunta de quem acompanha o caixa todos os dias é se ele melhorou ou piorou desde ontem. O app atual responde a isso logo no início, com o que entrou e o que foi empenhado, e esse bloco foi mantido na mesma posição. A frase do título agora diz o resultado inteiro, com o valor, para que a resposta venha antes mesmo da leitura das linhas.','Preservação','Visibilidade do estado',NN+'visibility-system-status/'],['Gráfico do déficit sem repetir o número','No app atual, o cartão do gráfico repete em tamanho grande o mesmo saldo que já abre a tela e acumula legenda, projeções e três links num espaço pequeno. O gráfico passa a contar só a evolução, com uma frase que diz de quanto para quanto o déficit foi, e os valores de cada ponto ficam numa lista que se abre com um toque, legível para quem não enxerga bem as marcações miúdas. A projeção até o fim do ano tem tela própria, e o link para ela fica ao pé do cartão.','Alteração','Design minimalista',NN+'aesthetic-minimalist-design/']]],
+['receitas','Arrecadações','Acompanhamento','r','','receitas','Gravação 2 · 00:12',[[1,null,[80,60]],[2,null,[4,82]]],[['Arrecadado do previsto, como já era','Comparar o que entrou com o que estava previsto é a leitura mais útil desta tela, porque diz se a receita está no ritmo esperado. O app atual já faz isso bem, com o valor e o percentual lado a lado, e a proposta mantém o mesmo arranjo. Mudar o que já funciona obrigaria as pessoas a reaprender uma tela que elas consultam com frequência.','Preservação','Consistência e padrões',NN+'consistency-and-standards/'],['Valores do gráfico numa lista','As barras mostram a tendência dos meses de relance, mas os rótulos de cada barra, em letra muito pequena e com abreviações como 23,9 mi, são difíceis de ler para quem tem a vista cansada. Uma lista que se abre logo abaixo do gráfico traz o valor completo de cada mês, em letra normal, e também permite que leitores de tela anunciem os números.','Alteração','Acessibilidade','https://www.w3.org/WAI/tutorials/images/complex/']]],
+['pagamentos','Fila de pagamento','Acompanhamento','r','','pagamentos','Gravação 2 · 00:32',[[1,null,[4,68]],[2,null,null],[3,null,null]],[['Um total e as faixas de atraso em linhas','No app atual, cinco cartões do mesmo tamanho dividem o topo da tela, e a pessoa precisa descobrir sozinha qual deles importa mais. O total a pagar passa a ser o número em destaque, e as três faixas de atraso ficam logo abaixo, em linhas, da mais antiga para a mais recente. Assim a ordem de leitura acompanha a ordem de urgência.','Alteração','Hierarquia visual',NN+'visual-hierarchy-ux-definition/'],['Atraso dito por extenso','Um “42 dias” solto, ao lado de um número 1 sem rótulo, deixa a pessoa adivinhando o que cada valor significa. Escrever “42 dias na fila · 1 empenho” não ocupa quase nada a mais e elimina a dúvida para quem abre a tela pela primeira vez ou usa o app de vez em quando.','Alteração','Correspondência com o mundo real',NN+'match-system-real-world/'],['A pendência mais antiga já aberta','Quem abre a fila quer saber primeiro o que está atrasado há mais tempo. O grupo com mais de 30 dias já aparece aberto, com os empenhos à vista, e os demais ficam fechados até que a pessoa toque neles. Isso poupa toques justamente no caso que mais exige ação.','Inclusão','Flexibilidade e eficiência',NN+'flexibility-efficiency-heuristic/']]],
+['indices','Índices legais','Acompanhamento','r','','indices','Gravação 01:31',[[1,null,[57,50]]],[['Situação dita em palavras','Um percentual ao lado de um limite obriga a pessoa a fazer a conta para saber se está tudo bem. Dizer em palavras se o índice cumpre o mínimo ou está perto do alerta tira essa carga, e a cor da etiqueta reforça a mensagem sem ser a única forma de transmiti-la.','Inclusão','Visibilidade do estado do sistema',NN+'visibility-system-status/']]],
+['projecao','Projeção de fim de ano','Acompanhamento','r','','projecao','Gravação 01:57',[[1,null,[4,46]]],[['Saldo de hoje com o mesmo sinal dos cenários','Os cenários aparecem como saldos negativos, e o valor atual aparecia como um déficit positivo. Com sinais diferentes, comparar hoje com o fim do ano exigia inverter um dos números de cabeça. Mostrar o saldo atual da mesma forma que os cenários torna a comparação direta: basta ver se o número fica maior ou menor.','Correção','Consistência e padrões',NN+'consistency-and-standards/']]],
+['reuniao','Para a reunião','Acompanhamento','r','','reuniao','Gravação 01:51',[[1,null,[4,55]]],[['Um número principal para a reunião','Numa reunião, o resumo precisa começar pela informação que vai orientar a conversa. O déficit de recursos livres em destaque, seguido do que há a pagar e do saldo disponível, dá a ordem natural de leitura. O botão de imprimir ocupa a largura toda, mais fácil de encontrar e de tocar.','Alteração','Hierarquia visual',NN+'visual-hierarchy-ux-definition/']]],
+['detalhe-emenda','Detalhe de emenda','Detalhes','r','A emenda vira uma tela própria e recupera a fonte e o código da ação','emenda-detalhe','Gravação 00:46',
+ [[1,[50,39],[35,19]],[2,[85,52],[96,32]],[3,[70,62],[5,44]],[4,[55,76],[5,73]]],
+ [['Tela própria com “← Emendas”','Uma folha sobre a lista tem altura limitada e esconde parte do conteúdo atrás de uma rolagem interna, o que torna fácil perder informações importantes. Como tela própria, o detalhe tem espaço para mostrar tudo de forma contínua. O link de voltar também diz exatamente para onde leva, em vez de depender de um gesto de arrastar para fechar que nem todos conhecem. Isso dá à pessoa controle sobre a navegação e a confiança de que sempre consegue retornar à lista.','Alteração','Controle e liberdade',NN+'user-control-and-freedom/'],
+  ['Fonte do recurso logo abaixo do nome','O detalhe de uma emenda existe para responder de onde vem o dinheiro e o que se pode fazer com ele. A fonte é a informação que responde a essa pergunta: recurso livre e recurso vinculado seguem regras de uso diferentes, e confundir um com o outro tem consequências. Sem a fonte em destaque, a tela mostra valores mas não completa a tarefa para a qual foi aberta.','Inclusão','Visibilidade do estado do sistema',NN+'visibility-system-status/'],
+  ['O mesmo resumo da lista de emendas','Quem sai da lista e entra numa emenda espera encontrar os números no mesmo lugar e no mesmo formato. Repetir a estrutura do resumo elimina o esforço de reaprender a ler a tela e deixa a comparação entre o total e uma emenda quase automática. A mudança de assunto fica clara pelo título; o layout permanece familiar, e a atenção vai para os dados em vez de para a interface.','Preservação','Consistência interna',NN+'consistency-and-standards/'],
+  ['Saldo, a pagar e código da ação','São os termos e campos que a equipe de finanças já usa no dia a dia, na mesma linguagem do sistema contábil. Um app que fala a língua de quem o usa dispensa tradução mental e reduz erros de interpretação. O código da ação orçamentária, em especial, permite cruzar a emenda com o orçamento sem precisar procurar em outro sistema, o que encurta uma tarefa que antes exigia várias consultas.','Inclusão','Correspondência com o mundo real',NN+'match-system-real-world/']]],
+['detalhe-secretaria','Detalhe de secretaria','Detalhes','r','','secretaria-detalhe','Gravação 00:28',[[1,null,[4,44]]],[['Orçamento da secretaria em destaque','Ao abrir uma secretaria, a primeira referência é o tamanho do orçamento dela; as etapas da despesa só se entendem em relação a ele. O destaque único e as linhas abaixo seguem o mesmo padrão das outras telas, então quem já leu uma lê todas.','Alteração','Hierarquia visual',NN+'visual-hierarchy-ux-definition/']]],
+['detalhe-dotacao','Detalhe de dotação','Detalhes','r','','dotacao-detalhe','Gravação de Dotação · 00:12',[[1,null,[4,32]],[2,null,null]],[['Página inteira em vez de folha sobreposta','No app atual, a dotação abre numa folha que cobre parte da lista e precisa ser rolada por dentro, com um X pequeno para fechar, e a ação completa abre ainda uma segunda camada. Rolar dentro de uma folha é fácil de confundir com o gesto de fechá-la, e quem tem menos firmeza no toque pode perder o que estava lendo. Numa página própria, a rolagem é a de sempre e o caminho de volta fica escrito no alto, como nas demais telas de detalhe.','Alteração','Controle e liberdade',NN+'user-control-and-freedom/'],['Valores separados da identificação','No app atual, valores, códigos e nomes de cadastro se alternam na mesma lista, e um código como 4.4.90.51.00 aparece entre dois valores em reais. A proposta agrupa primeiro o dinheiro, depois o movimento do mês e por fim a identificação da dotação, com secretaria, unidade, ação, fonte, natureza da despesa, desdobramento e código. Quem procura um valor não tropeça num código, e quem precisa do código para outro sistema sabe onde encontrá-lo.','Alteração','Hierarquia visual',NN+'visual-hierarchy-ux-definition/']]],
+['cores','Cores','Identidade','r','Azul-noite e ciano saem da própria logo; o azul elétrico marca o que se toca','','',[],[]]
+];
+const PAL=[['#0B1230','Azul-noite','Cabeçalho e saldo'],['#67E0FF','Ciano da logo','Sinal sobre o escuro'],['#2F4BEA','Azul elétrico','Ações e dados'],['#F5F7FB','Superfície','Fundo das telas'],['#0E1630','Texto','Valores e títulos'],['#5A6480','Texto secundário','Rótulos']];
+const CTR=[['#fff','#0B1230','Valor do saldo sobre o azul-noite','18,4:1'],['#67E0FF','#0B1230','Seta e ponto do sino','12,0:1'],['#fff','#2F4BEA','Botão principal','6,3:1'],['#2F4BEA','#fff','Links e aba ativa','6,3:1'],['#5A6480','#F5F7FB','Rótulos sobre a superfície','5,5:1']];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const AR=d=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const KC={'Alteração':'','Inclusão':' k-inclusao','Preservação':' k-preservacao','Correção':' k-correcao'};
+const note=(k,t,x,kind,pr,url,fixed,why,ev,lim)=>`<li class="note"${fixed?'':` data-n="${k}"`}><button type="button"${fixed?' disabled':' aria-pressed="false"'}><span class="meta"><span class="n">${k}</span><span class="kind${KC[kind]||''}">${kind}</span></span><strong>${esc(t)}</strong></button><p>${esc(x)}</p>${why||ev||lim?`<dl class="ju">${why?`<div><dt>Por quê${pr?` · <a href="${url}" target="_blank" rel="noopener">${esc(pr)} <span aria-hidden="true">↗</span></a>`:''}</dt><dd>${esc(why)}</dd></div>`:''}${ev?`<div><dt>Evidência</dt><dd>${esc(ev)}</dd></div>`:''}${lim?`<div class="lim"><dt>Limite</dt><dd>${esc(lim)}</dd></div>`:''}</dl>`:(pr?`<a class="pr" href="${url}" target="_blank" rel="noopener">${esc(pr)} <span aria-hidden="true">↗</span></a>`:'')}</li>`;
+const rail=document.getElementById('rail'),stage=document.getElementById('palco'),notes=document.getElementById('notes'),dlg=document.getElementById('dlg');
+let view='both';
+let g='';rail.innerHTML=S.map(s=>{const h=s[2]!==g?`<h2>${s[2]}</h2>`:'';g=s[2];return h+`<a href="#${s[0]}" data-id="${s[0]}"><span>${s[1]}</span><i class="dot ${ST[s[3]][0]}" title="${ST[s[3]][1]}"></i></a>`}).join('');
+const marks=(m,side)=>m.map(([n,a,b])=>{const p=side?b:a;if(!p)return '';return `<button type="button" class="mk" data-n="${n}" style="left:${p[0]}%;top:${p[1]}%" aria-label="Ponto ${n}">${n}</button>`}).join('');
+function show(){
+ const id=location.hash.slice(1);let i=S.findIndex(s=>s[0]===id);if(i<0)i=0;const s=S[i];
+ rail.querySelectorAll('a').forEach(a=>a.dataset.id===s[0]?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ rail.querySelector('[aria-current]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+ const head=`<div class="head"><div><p class="eyebrow">${s[2]}</p><h1>${esc(s[1])}</h1></div>
+  <nav class="pager" aria-label="Telas"><button type="button" id="prev" aria-label="Tela anterior${i?': '+S[i-1][1]:''}" ${i?'':'disabled'}>${AR('m15 18-6-6 6-6')}</button><span class="ct"><b>${String(i+1).padStart(2,'0')}</b> / ${S.length}</span><button type="button" id="next" aria-label="Próxima tela${i<S.length-1?': '+S[i+1][1]:''}" ${i<S.length-1?'':'disabled'}><span>${i<S.length-1?esc(S[i+1][1]):'Fim'}</span>${AR('m9 18 6-6-6-6')}</button></nav></div>`;
+ if(s[0]==='cores'){
+  stage.innerHTML=head+`<div class="pal">${PAL.map(([c,n,u])=>`<div class="sw"><i style="background:${c}"></i><div><b>${n}</b><br><code>${c}</code><br>${u}</div></div>`).join('')}</div>
+   <div class="ctr">${CTR.map(([f,b,u,r])=>`<div><span class="s" style="color:${f};background:${b}">Aa</span><span>${u}</span><b>${r}</b></div>`).join('')}</div>`;
+  notes.innerHTML=`<div class="nh"><h2>Por que essas cores</h2><span>3 decisões</span></div><p class="sub">O critério da equipe é transmitir modernidade e tecnologia.</p><ol class="nl">
+   ${note(1,'Escuro só no topo','O escuro marca o que é identidade e destaque, a marca e o número principal, e transmite o ar moderno e tecnológico que se espera de uma ferramenta de gestão atual. O fundo claro fica para a leitura longa de listas e valores, que cansa menos e funciona melhor sob luz forte. Um tema escuro inteiro pareceria mais ousado, mas pioraria justamente a tarefa principal do app, que é ler números com precisão.','Alteração',null,null,true)}
+   ${note(2,'Ciano é sinal, não fundo','Quando uma cor tem uma única função, as pessoas aprendem o que ela significa sem precisar de legenda. O ciano vem da própria logo e, usado apenas como sinal sobre o fundo escuro, passa a significar algo a que vale prestar atenção. Se fosse usado também como fundo ou decoração, perderia esse papel e passaria a competir com o azul elétrico, que marca as ações. Cores com papéis fixos tornam a interface previsível.','Inclusão',null,null,true)}
+   ${note(3,'Contraste acima de 4,5:1 em todo texto','4,5:1 é o mínimo recomendado para que texto comum seja lido com conforto por qualquer pessoa, inclusive quem tem baixa visão. Num painel consultado em reuniões, projetado numa parede ou lido no celular sob o sol, contraste baixo vira número lido errado. Medir cada combinação de texto e fundo garante que a escolha estética das cores nunca custe legibilidade.','Correção','WCAG 1.4.3','https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html',true)}</ol>
+   <p class="empty">A paleta ainda não foi aprovada pela equipe.</p>`;
+ }else{
+  const L=s[9]||s[5]+'-original';
+  const phone=(side,src,cap,label)=>`<figure class="phone ${(view==='a'&&side)||(view==='b'&&!side)?'hide':''}"><figcaption class="cap"><b>${label}</b></figcaption><div class="dev"><div class="scr${side?'':' short'}"><img src="img/${src}.webp?v=10" alt="${esc(s[1]+' · '+label)}" data-zoom="${esc(s[1]+' · '+label)}">${marks(s[7],side)}</div></div></figure>`;
+  stage.innerHTML=head+`<div class="phones">${phone(0,L,s[6],'App atual')}${phone(1,s[5]+'-proposta','Protótipo','Proposta')}</div>`;
+  notes.innerHTML=`<div class="nh"><h2>O que mudou</h2>${s[8].length?`<span>${s[8].length} ${s[8].length>1?'mudanças':'mudança'}</span>`:''}</div>`+(s[8].length?`<p class="sub">Toque numa nota ou num número na tela para ligar os dois.</p><ol class="nl">`+s[8].map((n,k)=>note(k+1,n[0],n[1],n[2],n[3],n[4])).join('')+'</ol>':
+   `<p class="empty">Esta tela ainda não foi redesenhada. Ela já usa o cabeçalho com perfil, as cores novas e o espaçamento acima do título; o layout do conteúdo será revisto numa próxima etapa.</p>`);
+ }
+ document.getElementById('prev').onclick=()=>go(i-1);document.getElementById('next').onclick=()=>go(i+1);
+ document.title=s[1]+' · Finance Hand · redesenho';
+ 
+}
+function go(i){if(S[i])location.hash=S[i][0]}
+function pick(n){
+ const cur=notes.querySelector(`.note[data-n="${n}"]`);const on=cur&&!cur.classList.contains('on');
+ document.querySelectorAll('.note.on,.mk.on').forEach(e=>e.classList.remove('on'));
+ notes.querySelectorAll('.note button').forEach(b=>b.setAttribute('aria-pressed','false'));
+ if(!on)return null;
+ cur.classList.add('on');cur.querySelector('button').setAttribute('aria-pressed','true');
+ stage.querySelectorAll(`.mk[data-n="${n}"]`).forEach(m=>m.classList.add('on'));
+ return cur;
+}
+notes.addEventListener('click',e=>{const b=e.target.closest('.note button');if(b&&!b.disabled)pick(b.closest('.note').dataset.n)});
+stage.addEventListener('click',e=>{
+ const m=e.target.closest('.mk');if(m){const nt=pick(m.dataset.n);if(nt)nt.scrollIntoView({block:'nearest',behavior:'smooth'});return}
+ const im=e.target.closest('img[data-zoom]');if(im){document.getElementById('dlg-i').src=im.src;document.getElementById('dlg-i').alt=im.alt;document.getElementById('dlg-t').textContent=im.dataset.zoom;dlg.showModal()}
+});
+
+document.addEventListener('keydown',e=>{if(dlg.open||e.target.closest('input,select,textarea'))return;const i=Math.max(0,S.findIndex(s=>'#'+s[0]===location.hash));if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+addEventListener('hashchange',()=>{show();scrollTo({top:0})});
+show();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+/* Tema escuro, no padrão do iOS: fundo preto, superfícies em #1C1C1E e #2C2C2E,
+   texto branco e secundário em cinza claro. Vale quando a pessoa escolhe "Escuro",
+   ou "Sistema" com o aparelho no modo escuro (interface.js marca html[data-tema]). */
+html[data-tema="escuro"] { color-scheme: dark; background: #000; }
+html[data-tema="escuro"] body:is(*, .finance-mobile, [data-screen]) {
+  --ink: #F5F5F7 !important;
+  --muted: #A1A1AA !important;
+  --accent: #6E8BFF !important;
+  --accent-deep: #8FA4FF !important;
+  --page: #000 !important;
+  --line: #38383A !important;
+  --white: #1C1C1E !important;
+  --violet: #23284A !important;  --violet-ink: #A9B6FF !important;
+  --sky: #10303B !important;     --sky-ink: #7FD8F2 !important;
+  --mint: #0F3326 !important;    --mint-ink: #6EE7A1 !important;
+  --sand: #3A2A0E !important;    --sand-ink: #FBC86A !important;
+  --pink: #3D1620 !important;    --pink-ink: #FF8FA3 !important;
+  --night: #0B1230;
+  --shadow-card: 0 0 0 .5px rgba(255, 255, 255, .06);
+  --shadow-control: 0 0 0 .5px rgba(255, 255, 255, .10);
+  --shadow-pressed: 0 0 0 .5px rgba(255, 255, 255, .14);
+  background: #000 !important;
+  color: var(--ink);
+}
+/* Superfícies */
+html[data-tema="escuro"] :is(.panel, .metric, .summary-card, .module-card, .emenda-summary, .ios-list, .ios-option, .profile-card,
+  .emenda-list .data-list, .emenda-detail-list, .revenue-card, .queue-group, .sidebar, .print-context, .metrics) {
+  background-color: #1C1C1E !important; color: var(--ink); border-color: #38383A !important;
+}
+html[data-tema="escuro"] :is(.button:not(.primary), .search-field, .select-control, .select-control select, .segments-control, .view-segments, .view-tabs,
+  .icon-button:not(.on-dark):not(.topbar *), .search-top:not(.topbar *), .emenda-stages dd) {
+  background-color: #2C2C2E !important; color: var(--ink) !important; border-color: #3A3A3C !important;
+}
+html[data-tema="escuro"] :is(.segments-control, .view-segments) button[aria-pressed="true"],
+html[data-tema="escuro"] .view-segments [aria-pressed="true"] { background: #636366 !important; color: #fff !important; }
+html[data-tema="escuro"] input { color: var(--ink); background: transparent; }
+html[data-tema="escuro"] input::placeholder { color: #8E8E93; }
+html[data-tema="escuro"] :is(.row-side strong, .summary-rows dd, .hero-amount-row .hero-value, .department-row .row-side strong) { color: var(--ink); }
+html[data-tema="escuro"] .ios-option:active, html[data-tema="escuro"] .data-row:active { background: #2C2C2E !important; }
+html[data-tema="escuro"] .ios-option + .ios-option::before { background: #38383A; }
+html[data-tema="escuro"] .data-list > * + * { border-color: #38383A; }
+/* Janela (folha de baixo) */
+html[data-tema="escuro"] dialog, html[data-tema="escuro"] .modal-head { background: #1C1C1E; color: var(--ink); border-color: #38383A; }
+html[data-tema="escuro"] #modal:has(.ios-group) .modal-body,
+html[data-tema="escuro"] #modal:has(.ios-group) .modal-head { background: #000; }
+html[data-tema="escuro"] dialog::backdrop { background: rgba(0, 0, 0, .6); }
+/* Navegação de baixo */
+html[data-tema="escuro"] #bottom-nav { background: rgba(22, 22, 24, .86) !important; border-color: #38383A !important; }
+/* Valores: verde e vermelho do modo escuro do iOS */
+html[data-tema="escuro"] .amount-gain { color: #30D158; }
+html[data-tema="escuro"] .amount-loss, html[data-tema="escuro"] .data-row.level-high .row-side strong { color: #FF453A; }
+html[data-tema="escuro"] .data-row.level-mid .row-side strong { color: #FFB340; }
+/* Ícones das secretarias */
+html[data-tema="escuro"] .tile.dept { background: #2C2C2E; box-shadow: 0 0 0 .5px rgba(255, 255, 255, .08); }
+html[data-tema="escuro"] .ios-switch { background: #39393D; }
+html[data-tema="escuro"] .profile-avatar { background: #23284A; }
+html[data-tema="escuro"] .theme-picker button { background: #1C1C1E; }
+/* Aba ativa: só a linha de cima, sem caixa */
+html[data-tema="escuro"] #bottom-nav .nav-item { border-color: transparent; }
+html[data-tema="escuro"] #bottom-nav .nav-item.active { background: transparent; color: var(--accent); border-color: var(--accent) transparent transparent; }
+html[data-tema="escuro"] :is(.segments-control, .view-segments) [aria-pressed="true"] { border-color: transparent !important; box-shadow: none; }
+/* Anéis de percentual com o miolo da cor do cartão */
+html[data-tema="escuro"] .emenda-ring { background: radial-gradient(closest-side, #1C1C1E 76%, transparent 77%), conic-gradient(var(--accent) calc(var(--share) * 1%), #3A3A3C 0) !important; }
+html[data-tema="escuro"] :is(.emenda-ring, .ring) :is(strong, span) { color: var(--ink); }
+html[data-tema="escuro"] .mobile-execution-summary { background: #1C1C1E !important; border-color: #38383A !important; }
+html[data-tema="escuro"] .badge.neutral { background: #2C2C2E; color: #D1D1D6; }
+html[data-tema="escuro"] .mini-progress { background: #3A3A3C !important; }
+html[data-tema="escuro"] .data-row.level-high .mini-progress i { background: #FF453A; }
+html[data-tema="escuro"] .data-row.level-mid .mini-progress i { background: #FF9F0A; }
+html[data-tema="escuro"] .segments i.available, html[data-tema="escuro"] .legend i.available { background: #48484A !important; border-color: #636366 !important; }
+/* Computador: barra de cima, menu lateral e item ativo */
+@media (min-width: 761px) {
+  html[data-tema="escuro"] .topbar { background: rgba(0, 0, 0, .85) !important; border-color: #38383A !important; color: var(--ink); }
+  html[data-tema="escuro"] .topbar :is(.icon-button, .search-top) { background: #2C2C2E !important; color: var(--ink) !important; border-color: #3A3A3C !important; }
+  html[data-tema="escuro"] .side-context { background: #2C2C2E !important; border-color: #3A3A3C !important; color: var(--ink); }
+  html[data-tema="escuro"] .sidebar .nav-item.active { background: #23284A !important; color: #C9D2FF !important; border-color: #343C6E !important; box-shadow: none; }
+  html[data-tema="escuro"] .sidebar .brand img { filter: brightness(0) invert(1); }
+}

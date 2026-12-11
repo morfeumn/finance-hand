@@ -1,0 +1,439 @@
+/* Redesenho do Claude para Visão geral e Emendas no celular (10/12/2026).
+   Regras: contexto no cabeçalho, um valor em destaque por tela, sem ícones decorativos.
+   Crítica que motiva as mudanças: colaboracao/claude/critica-comparativo-mobile.md */
+
+.context-chip { display: none; }
+.context-note { display: flex; align-items: center; gap: 6px; margin-top: 12px; color: var(--muted); font-size: .8rem; }
+
+@media (max-width: 760px) {
+  /* Aba ativa sem o verde-limão, que não pertence à paleta. */
+  .finance-mobile .bottom-nav .nav-item.active { background: #e3edfa; color: var(--accent-deep); border-top-color: var(--accent); }
+  .finance-mobile .segments-control button[aria-pressed="true"] { background: #fff; border-color: var(--accent); color: var(--accent-deep); }
+
+  /* Cabeçalho: logo em cima, recorte (unidade e período) logo abaixo, como no app original. */
+  /* Logo e ações na primeira linha; o recorte ocupa a largura toda na segunda, para não truncar em 320 px. */
+  .finance-mobile .topbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; row-gap: 0; }
+  .finance-mobile .top-context { display: contents; }
+  .finance-mobile .municipal-header { grid-column: 1; grid-row: 1; }
+  .finance-mobile .top-actions { grid-column: 2; grid-row: 1; }
+  .finance-mobile .context-chip { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
+  .context-chip {
+    display: inline-flex; align-items: center; gap: 6px; max-width: 100%;
+    min-height: 32px; padding: 0 10px; margin: 0 0 6px -2px;
+    border: 1px solid #ffffff38; border-radius: 999px; background: #ffffff1a;
+    color: #f2f7ff; font-size: .8rem; font-weight: 650; white-space: nowrap;
+  }
+  .context-chip span { overflow: hidden; text-overflow: ellipsis; }
+  .context-chip-period { color: #cfe0f7; font-weight: 600; }
+  .context-chip-period::before { content: "·"; margin-right: 6px; color: #cfe0f7; }
+  .context-chip:hover { background: #ffffff2e; }
+  .context-chip:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  /* Toque confortável sem aumentar o desenho do chip. */
+  .context-chip { position: relative; }
+  .context-chip::after { content: ""; position: absolute; inset: -6px 0; }
+  .modal-body .context-filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+
+  /* Visão geral: o cartão de saldo continua logo abaixo do cabeçalho, sem seletores no meio. */
+  [data-screen="inicio"] .hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding-top: 6px; }
+  [data-screen="inicio"] .hero-top .hero-heading { min-width: 0; }
+  [data-screen="inicio"] .dashboard-top { margin-top: 16px; }
+
+  /* Emendas: total em destaque, percentual empenhado e estágios na mesma superfície. */
+  .page-head-compact { margin-bottom: 12px !important; }
+  .page-head-compact p { font-size: .86rem; }
+  .emenda-summary {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 12px; align-items: center;
+    padding: 16px; background: #fff; border: 1px solid var(--line); border-radius: 12px;
+  }
+  .emenda-total { display: grid; gap: 2px; min-width: 0; }
+  .emenda-total span { color: var(--muted); font-size: .82rem; font-weight: 600; }
+  .emenda-total strong { font-size: clamp(1.55rem, 7.4vw, 2rem); font-weight: 720; letter-spacing: -.035em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .emenda-total small { color: var(--muted); font-size: .76rem; }
+  .emenda-ring {
+    width: 76px; height: 76px; border-radius: 50%; display: grid; place-content: center; text-align: center;
+    background: radial-gradient(closest-side, #fff 76%, transparent 77%), conic-gradient(var(--accent) calc(var(--share) * 1%), #dfe6ef 0);
+  }
+  .emenda-ring strong { font-size: 1.05rem; font-weight: 720; line-height: 1; }
+  .emenda-ring span { font-size: .6rem; color: var(--muted); }
+  .emenda-stages { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-top: 12px; border-top: 1px solid var(--line); }
+  .emenda-stages div { min-width: 0; padding-inline: 8px; }
+  .emenda-stages div:first-child { padding-left: 0; }
+  .emenda-stages div + div { border-left: 1px solid var(--line); }
+  .emenda-stages dt { color: var(--muted); font-size: .74rem; font-weight: 600; }
+  .emenda-stages dd { margin: 2px 0 0; font-size: clamp(.78rem, 3.5vw, .92rem); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  .emenda-tabs { display: flex; gap: 4px; margin: 16px 0 10px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); }
+  .emenda-tabs button {
+    flex: none; min-height: 44px; padding: 0 10px; border: 0; border-bottom: 2px solid transparent; background: none;
+    color: var(--muted); font-size: .88rem; font-weight: 620;
+  }
+  .emenda-tabs button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 720; }
+  .emenda-list .search-field { margin-bottom: 8px; }
+  .emenda-list .data-list { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding-inline: 12px; }
+  [data-screen="emendas"] .emenda-list .data-row .tile,
+  [data-screen="emendas"] .emenda-list .data-row > .tile { display: none; }
+  [data-screen="emendas"] .emenda-list .data-row:first-child { border-top: 0; }
+
+  .emenda-detail-list { margin-top: 12px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 0 16px; }
+  .emenda-detail-list div { display: flex; justify-content: space-between; gap: 12px; min-height: 46px; align-items: center; }
+  .emenda-detail-list div + div { border-top: 1px solid var(--line); }
+  .emenda-detail-list dt { color: var(--muted); font-size: .86rem; }
+  .emenda-detail-list dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+}
+
+@media (max-width: 355px) {
+  .emenda-ring { width: 64px; height: 64px; }
+  .emenda-stages { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .emenda-stages div { display: flex; justify-content: space-between; padding: 0; }
+  .emenda-stages div + div { border-left: 0; }
+}
+
+/* Respiro na Visão geral (pedido em 10/12/2026: "tudo parece muito juntinho").
+   Base de 8 px: 16 entre itens de um grupo, 24 entre blocos, 32 entre seções. */
+@media (max-width: 760px) {
+  .finance-mobile .topbar { padding-top: 10px; padding-bottom: 4px; }
+  .context-chip { margin: 6px 0 8px -2px; }
+
+  [data-screen="inicio"] .hero { padding-top: 16px; padding-bottom: 24px; }
+  [data-screen="inicio"] .hero-heading p { margin-top: 4px; }
+  [data-screen="inicio"] .hero-amount-row { margin-top: 16px; }
+  [data-screen="inicio"] .hero-bottom { padding-top: 12px; }
+
+  [data-screen="inicio"] .dashboard-top { margin-top: 24px; }
+  [data-screen="inicio"] .overview-right { gap: 0; }
+
+  /* Os três totais viram linhas (rótulo à esquerda, valor à direita) e formam um só cartão com o percentual empenhado. */
+  [data-screen="inicio"] .overview-right > .metrics {
+    grid-template-columns: minmax(0, 1fr);
+    border-radius: 12px 12px 0 0;
+    border-bottom: 0;
+  }
+  [data-screen="inicio"] .overview-right .metric {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+    padding: 14px 16px;
+  }
+  [data-screen="inicio"] .overview-right .metric + .metric { border-left: 0; border-top: 1px solid var(--line); }
+  [data-screen="inicio"] .overview-right .metric .metric-label { font-size: .86rem; }
+  [data-screen="inicio"] .overview-right .metric strong { margin-top: 0; font-size: 1rem; font-variant-numeric: tabular-nums; }
+  [data-screen="inicio"] .mobile-execution-summary {
+    border-radius: 0 0 12px 12px;
+    padding: 6px 16px;
+    background: #f7f9fc;
+  }
+
+  [data-screen="inicio"] .dashboard-bottom { margin-top: 32px; row-gap: 32px; }
+  [data-screen="inicio"] .dashboard-bottom .panel { padding-top: 16px; }
+  [data-screen="inicio"] .dashboard-bottom .panel:last-child { padding-top: 16px; }
+  [data-screen="inicio"] .dashboard-bottom .panel-head { margin-bottom: 8px; }
+  [data-screen="inicio"] .dashboard-bottom .data-row { min-height: 64px; padding-block: 12px; }
+}
+@media (max-width: 760px) {
+  /* Respiro entre o cabeçalho azul e o título em todas as telas, não só em Emendas. */
+  .finance-mobile:not([data-screen="inicio"]) main { padding-top: 24px; }
+  .finance-mobile:not([data-screen="inicio"]) .back { margin-top: -12px; margin-bottom: 4px; }
+  .finance-mobile:not([data-screen="inicio"]) .page-head { margin-bottom: 24px; gap: 16px; }
+  .finance-mobile[data-screen="emendas"] .page-head-compact { margin-bottom: 16px !important; }
+  .emenda-summary { padding: 20px 16px; row-gap: 20px; }
+  .emenda-stages { padding-top: 16px; }
+  .emenda-tabs { margin: 24px 0 16px; }
+  .emenda-list .search-field { margin-bottom: 12px; }
+  .emenda-list .data-row { padding-block: 12px; min-height: 64px; }
+  .emenda-detail-list { margin-top: 16px; }
+  .emenda-detail-list div { min-height: 52px; }
+  .finance-mobile[data-screen="emendas"] .action-strip { margin-top: 24px; }
+}
+
+/* Cabeçalho com respiro e com o perfil ao lado da busca e das notificações. */
+.profile-card { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.profile-card div { display: grid; gap: 2px; }
+.profile-card small { color: var(--muted); font-size: .82rem; }
+.profile-avatar { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--sky, #e5eff8); color: var(--accent); }
+@media (min-width: 761px) { .profile-top { width: 44px; } }
+@media (max-width: 760px) {
+  .finance-mobile .topbar { padding: 14px var(--mobile-gutter) 16px; row-gap: 12px; }
+  .context-chip { margin: 0 0 0 -2px; min-height: 34px; padding: 0 12px; gap: 8px; }
+  .finance-mobile .top-actions { gap: 2px; margin-right: -8px; }
+  .finance-mobile .top-actions .icon-button { width: 44px; min-width: 44px; }
+  .finance-mobile .municipal-header img { width: clamp(140px, 46vw, 184px); }
+}
+/* Ajuste de 10/12: o chip e o cartão do saldo estavam distantes demais (cerca de 40 px).
+   Agora há 16 px do chip até o nome do indicador. O cabeçalho das outras telas continua como foi aprovado. */
+@media (max-width: 760px) {
+  /* Só na Visão geral: o cartão azul continua o cabeçalho, então o espaço do cabeçalho já conta. */
+  .finance-mobile[data-screen="inicio"] .topbar { padding-bottom: 0; }
+  [data-screen="inicio"] .hero { padding-top: 16px; }
+  [data-screen="inicio"] .hero-top { padding-top: 0; min-height: 0; }
+  .finance-mobile .top-actions .search-top { width: 44px; min-width: 44px; }
+}
+
+/* ── Paleta "Noite" (10/12/2026) ─────────────────────────────────────────
+   Critério da Sabrina: transmitir modernidade e tecnologia.
+   Base nas cores da própria logo: azul-noite #111E52 e ciano #67E0FF.
+   Cabeçalho e saldo em azul-noite quase preto (#0B1230), com brilho sutil;
+   ciano só como sinal sobre fundo escuro; azul elétrico #2F4BEA para ações
+   sobre fundo claro. Contrastes medidos: branco/#0B1230 18,4:1; ciano/#0B1230
+   12,0:1; #2F4BEA/branco 6,3:1; #5A6480/#F5F7FB 5,5:1. */
+@media (max-width: 760px) {
+  body.finance-mobile {
+    --night: #0B1230;
+    --night-2: #16205A;
+    --cyan: #67E0FF;
+    --ink: #0E1630;
+    --muted: #5A6480;
+    --accent: #2F4BEA;
+    --accent-deep: #2438C4;
+    --page: #F5F7FB;
+    --line: #DDE2EE;
+    --signal: var(--cyan);
+    --violet: #EEF1FF;
+    --violet-ink: #2F4BEA;
+    --sky: #E8F7FC;
+    --sky-ink: #0E6E8C;
+    background: var(--page);
+  }
+  .finance-mobile .topbar { background: var(--night); }
+  [data-screen="inicio"] .hero {
+    background:
+      radial-gradient(95% 85% at 100% 100%, #2F4BEA55 0%, transparent 70%),
+      radial-gradient(80% 70% at 0% 100%, #67E0FF1f 0%, transparent 70%),
+      var(--night);
+  }
+  .finance-mobile .municipal-header:hover,
+  .finance-mobile .top-actions :is(.icon-button, .search-top):hover,
+  [data-screen="inicio"] .hero .on-dark:hover { background: #ffffff14; }
+  .finance-mobile .alert-top i { background: var(--cyan); border-color: var(--night); }
+  [data-screen="inicio"] .hero-heading p { color: #AAB4D6; }
+  [data-screen="inicio"] .hero-link svg { color: var(--cyan); }
+
+  .context-chip { background: #ffffff0f; border-color: #67E0FF40; }
+  .context-chip > svg:first-child { color: var(--cyan); }
+  .context-chip-period, .context-chip-period::before { color: #AAB4D6; }
+  .context-chip:hover { background: #ffffff1f; }
+
+  .finance-mobile .bottom-nav .nav-item.active { background: transparent; color: var(--accent); border-top-color: var(--accent); }
+  .finance-mobile .bottom-nav .nav-item:hover,
+  .finance-mobile .button.subtle:hover, .finance-mobile .button:hover { background: #EEF1FF; }
+  .finance-mobile .context-filters .select-control select:hover { background: #EEF1FF; border-color: #9AA8F5; }
+  .finance-mobile a.data-row:hover { background: #F0F3FF; }
+  .finance-mobile .module-card:hover { background: #EEF1FF; border-color: #9AA8F5; }
+  .finance-mobile .mini-progress, [data-screen="inicio"] .mini-progress { background: #E3E7F5; }
+  .finance-mobile .mini-progress i { background: var(--accent); }
+
+  .finance-mobile .paid { background: var(--accent); }
+  .finance-mobile .liquid { background: #7186F2; }
+  .finance-mobile .committed { background: #B4C0F8; }
+  .finance-mobile .available { background: #E3E7F5; border-color: #C9D0E6; }
+  .emenda-ring { background: radial-gradient(closest-side, #fff 76%, transparent 77%), conic-gradient(var(--accent) calc(var(--share) * 1%), #E3E7F5 0); }
+
+  /* Números com algarismos de mesma largura: leitura de painel financeiro. */
+  .finance-mobile :is(.hero-value, .metric strong, .row-side strong, .legend strong) { font-variant-numeric: tabular-nums; }
+}
+/* Execução do orçamento: os três valores de Movimentação quebravam no meio ("R$ 263.840.0 / 00").
+   No celular viram linhas (rótulo à esquerda, valor à direita), como os totais da Visão geral. */
+@media (max-width: 760px) {
+  .finance-mobile[data-screen="orcamento"] .panel .metrics { grid-template-columns: minmax(0, 1fr); gap: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .finance-mobile[data-screen="orcamento"] .panel .metric { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border: 0; border-radius: 0; padding: 12px 14px; }
+  .finance-mobile[data-screen="orcamento"] .panel .metric + .metric { border-top: 1px solid var(--line); }
+  .finance-mobile[data-screen="orcamento"] .panel .metric .tile { display: none; }
+  .finance-mobile[data-screen="orcamento"] .panel .metric .metric-label { margin: 0; }
+  .finance-mobile[data-screen="orcamento"] .panel .metric strong { font-size: .98rem; white-space: nowrap; }
+}
+
+/* Execução do orçamento: período no chip do cabeçalho; Ano/Mês/Dia só escolhe a granularidade da Movimentação e fica dentro do painel dela. */
+@media (max-width: 760px) {
+  [data-screen="orcamento"] .panel-head:has(.segments-control) { flex-wrap: wrap; row-gap: 12px; }
+  [data-screen="orcamento"] .panel-head .segments-control { flex: 1 1 100%; display: grid; grid-template-columns: repeat(3, 1fr); }
+}
+
+/* ===== Demais telas (10/12/2026) =====
+   Público: servidores da prefeitura de várias idades. Texto secundário com pelo menos 14 px,
+   rótulos explícitos, um valor em destaque por tela e nenhum ícone que se repita igual em todas as linhas. */
+@media (max-width: 760px) {
+  /* Resumo: um valor em destaque e os demais em linhas */
+  .finance-mobile .summary-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin-bottom: 24px; box-shadow: 0 1px 2px #0B12300a; }
+  .finance-mobile .summary-hero { display: grid; gap: 4px; }
+  .finance-mobile .summary-label { font-size: .94rem; font-weight: 600; color: var(--muted); }
+  .finance-mobile .summary-hero strong { font-size: 1.85rem; line-height: 1.15; letter-spacing: -.02em; color: var(--ink); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .finance-mobile .summary-hero small { font-size: .88rem; color: var(--muted); }
+  .finance-mobile .summary-rows { margin: 16px 0 0; padding: 0; border-top: 1px solid var(--line); }
+  .finance-mobile .summary-rows div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .finance-mobile .summary-rows div:last-child { border-bottom: 0; padding-bottom: 0; }
+  .finance-mobile .summary-rows dt { font-size: .94rem; color: var(--muted); }
+  .finance-mobile .summary-rows dd { margin: 0; font-size: 1.02rem; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  /* Leitura confortável para todas as idades */
+  .finance-mobile .row-main strong { font-size: 1rem; line-height: 1.35; }
+  .finance-mobile .row-main small { font-size: .875rem; line-height: 1.4; }
+  .finance-mobile .row-side strong { font-size: 1rem; }
+  .finance-mobile .panel-head h2 { font-size: 1.12rem; }
+  .finance-mobile .panel-head p { font-size: .875rem; }
+  .finance-mobile .page-head p { font-size: .94rem; line-height: 1.45; }
+  .finance-mobile .badge { font-size: .78rem; padding: 3px 8px; border-radius: 6px; font-weight: 650; }
+  .finance-mobile .list-count, .finance-mobile .results-count { font-size: .875rem; }
+  .finance-mobile .bottom-nav .nav-item span { font-size: .78rem; }
+  .finance-mobile .module-card strong { font-size: 1rem; }
+  .finance-mobile .data-row { min-height: 64px; }
+}
+@media (max-width: 760px) {
+  /* Botões de ação ocupam a largura toda: alvo maior e nenhum vão ao lado */
+  .finance-mobile .action-strip { display: grid; margin-top: 24px; }
+  .finance-mobile .action-strip .button { width: 100%; justify-content: center; min-height: 52px; font-size: 1rem; }
+  .finance-mobile .print-context { margin-bottom: 16px; }
+}
+
+/* Ícone de secretaria no estilo iOS: fundo claro, ícone na cor da secretaria e sombra suave (10/12/2026, em teste). */
+.tile.dept {
+  background: rgba(255, 255, 255, .92);
+  border-radius: 11px;
+  box-shadow: 0 0 0 .5px rgba(11, 18, 48, .06), 0 1px 2px rgba(11, 18, 48, .08), 0 4px 12px rgba(11, 18, 48, .08);
+}
+.tile.dept.violet { color: var(--violet-ink); }
+.tile.dept.sky { color: var(--sky-ink); }
+.tile.dept.mint { color: var(--mint-ink); }
+.tile.dept.sand { color: var(--sand-ink); }
+.tile.dept.pink { color: var(--pink-ink); }
+.tile.dept svg { width: 20px; height: 20px; stroke-width: 1.9; }
+.finance-mobile .data-row .tile.dept { width: 36px; height: 36px; border-radius: 10px; }
+
+/* Sentido do valor (10/12/2026): verde para entrada, vermelho para déficit ou perda; sem movimento fica na cor do texto. */
+.amount-gain { color: #15803D; }
+.amount-loss { color: #D70015; }
+.hero .amount-gain, .on-dark .amount-gain { color: #6EE7A1; }
+.hero .amount-loss, .on-dark .amount-loss { color: #FF453A; }
+
+/* Telas refeitas a partir do app real (10/12/2026): Recursos livres, Arrecadações, Fila, Fontes e Detalhe de dotação.
+   Vale para celular e computador. */
+.view-tabs { display: flex; gap: 4px; margin: 4px 0 16px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); }
+.view-tabs button { flex: 1 1 0; min-height: 48px; padding: 0 12px; border: 0; border-bottom: 3px solid transparent; background: none;
+  color: var(--muted); font: inherit; font-size: .94rem; font-weight: 620; white-space: nowrap; cursor: pointer; }
+.view-tabs button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 720; }
+.view-row { margin: 16px 0; }
+.view-segments { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; }
+.view-segments button { min-height: 44px; font-size: .9rem; }
+.chart .view-segments { margin-bottom: 16px; }
+.sub-head { margin: 20px 0 4px; font-size: .8rem; font-weight: 720; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.line-chart { width: 100%; height: 150px; display: block; }
+.line-chart .area { fill: rgba(47, 75, 234, .1); }
+.line-chart .line { stroke: #2F4BEA; }
+.line-chart .dot { fill: #2F4BEA; }
+.line-chart.loss .area { fill: rgba(215, 0, 21, .1); }
+.line-chart.loss .line { stroke: #D70015; }
+.line-chart.loss .dot { fill: #D70015; }
+.bar-chart { display: grid; grid-template-columns: repeat(12, 1fr); align-items: end; gap: 4px; height: 150px; }
+.bar-chart div { display: grid; grid-template-rows: 1fr auto; height: 100%; gap: 6px; text-align: center; }
+.bar-chart span { align-self: end; height: var(--h); min-height: 3px; border-radius: 4px 4px 0 0; background: #2F4BEA; }
+.bar-chart small { font-size: .7rem; color: var(--muted); }
+.revenue-card { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.revenue-card .emenda-ring { position: relative; flex: none; display: grid; place-content: center; width: 92px; height: 92px; border-radius: 50%; text-align: center;
+  background: radial-gradient(closest-side, #fff 78%, transparent 79%), conic-gradient(#2F4BEA calc(var(--share) * 1%), #E3E7F5 0); }
+.revenue-card .emenda-ring strong { font-size: 1.15rem; font-weight: 760; line-height: 1; }
+.revenue-card .emenda-ring span { font-size: .7rem; color: var(--muted); }
+.queue-group { border-top: 1px solid var(--line); }
+.queue-group:first-of-type { border-top: 0; }
+.queue-group summary { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 12px; min-height: 64px; cursor: pointer; list-style: none; }
+.queue-group summary::-webkit-details-marker { display: none; }
+.queue-group summary span { display: grid; gap: 2px; }
+.queue-group summary strong { font-size: 1rem; }
+.queue-group summary small { font-size: .875rem; color: var(--muted); }
+.queue-group summary b { font-size: 1rem; font-variant-numeric: tabular-nums; }
+.queue-group summary svg { transition: transform .2s; color: var(--muted); }
+.queue-group[open] summary svg { transform: rotate(180deg); }
+.queue-group .data-list { margin: 0 0 12px; padding-left: 12px; border-left: 3px solid var(--line); }
+.mini-progress.wide { display: block; width: 100%; height: 6px; margin: 12px 0 4px; }
+.mini-progress.wide i { display: block; height: 100%; width: var(--fill); background: var(--accent); border-radius: inherit; }
+
+/* Cartão de resumo também no computador, usado pelas telas refeitas a partir do app real. */
+:where(body) .summary-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin-bottom: 24px; box-shadow: 0 1px 2px #0B12300a; }
+:where(body) .summary-hero { display: grid; gap: 4px; }
+:where(body) .summary-label { font-size: .94rem; font-weight: 600; color: var(--muted); }
+:where(body) .summary-hero strong { font-size: 1.85rem; line-height: 1.15; letter-spacing: -.02em; color: var(--ink); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+:where(body) .summary-hero small { font-size: .88rem; color: var(--muted); }
+:where(body) .summary-rows { margin: 16px 0 0; padding: 0; border-top: 1px solid var(--line); }
+:where(body) .summary-rows div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+:where(body) .summary-rows div:last-child { border-bottom: 0; padding-bottom: 0; }
+:where(body) .summary-rows dt { font-size: .94rem; color: var(--muted); }
+:where(body) .summary-rows dd { margin: 0; font-size: 1.02rem; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.summary-hero .summary-label { font-size: .94rem; color: var(--muted); font-weight: 600; }
+.panel-foot { display: flex; justify-content: flex-start; padding-top: 12px; margin-top: 4px; border-top: 1px solid var(--line); }
+.panel-foot .text-link { min-height: 44px; display: inline-flex; align-items: center; }
+.revenue-card .summary-hero { min-width: 0; }
+.revenue-card .summary-hero strong { font-size: clamp(1.45rem, 6.6vw, 1.85rem); white-space: nowrap; }
+.revenue-card .emenda-ring { width: 80px; height: 80px; }
+
+/* Profundidade no estilo iOS (10/12/2026): cartões flutuam levemente sobre o fundo e o que se toca tem sombra curta.
+   As bordas ficam mais claras para que a sombra, e não o contorno, separe o cartão do fundo. */
+:root {
+  --shadow-card: 0 0 0 .5px rgba(11, 18, 48, .04), 0 1px 2px rgba(11, 18, 48, .05), 0 8px 24px -6px rgba(11, 18, 48, .12);
+  --shadow-control: 0 0 0 .5px rgba(11, 18, 48, .05), 0 1px 2px rgba(11, 18, 48, .08), 0 3px 8px -2px rgba(11, 18, 48, .10);
+  --shadow-pressed: 0 1px 3px rgba(11, 18, 48, .14), 0 0 0 .5px rgba(11, 18, 48, .06);
+}
+:is(body, .finance-mobile)[data-screen] :is(.panel, .metric, .summary-card, .emenda-summary, .module-card) {
+  box-shadow: var(--shadow-card); border-color: rgba(11, 18, 48, .06);
+}
+.button, .search-field, .select-control, .context-chip {
+  box-shadow: var(--shadow-control);
+}
+.button.primary { box-shadow: 0 1px 2px rgba(47, 75, 234, .25), 0 6px 16px -4px rgba(47, 75, 234, .45); }
+.segments-control button[aria-pressed="true"], .finance-mobile .segments-control button[aria-pressed="true"] { box-shadow: var(--shadow-pressed); }
+.button:active, .module-card:active { box-shadow: var(--shadow-pressed); transform: translateY(1px); }
+@media print { .panel, .metric, .summary-card, .button { box-shadow: none !important; } }
+@media (max-width: 760px) {
+  /* Na Visão geral, o cartão é o bloco .metrics; as linhas internas não levam sombra própria. */
+  .finance-mobile[data-screen="inicio"] .metrics { box-shadow: var(--shadow-card); }
+  .finance-mobile[data-screen="inicio"] .metrics .metric { box-shadow: none; }
+  /* Blocos de lista da Visão geral são planos, sem fundo de cartão: sem sombra. */
+  .finance-mobile[data-screen="inicio"] .dashboard-bottom .panel { box-shadow: none; }
+}
+
+/* Déficit no saldo da Visão geral: botão contornado em vermelho vivo, sem fundo (10/12/2026). */
+[data-screen="inicio"] .hero .hero-status:not(.positive) {
+  background: rgba(255, 69, 58, .10); color: #FF5E54; border: 1.5px solid #FF453A;
+  box-shadow: 0 0 0 1px rgba(255, 69, 58, .15), 0 0 14px rgba(255, 69, 58, .35);
+}
+/* Percentual das secretarias pela faixa de empenho, como no app original. */
+.data-row.level-high .row-side strong { color: #D70015; }
+.data-row.level-high .mini-progress i { background: #D70015; }
+.data-row.level-mid .row-side strong { color: #B45309; }
+.data-row.level-mid .mini-progress i { background: #D97706; }
+
+/* Recorte do painel em listas agrupadas no estilo do iOS (Ajustes): rótulo do grupo em cima, linhas separadas por fio fino, marca à direita. */
+.ios-group { margin: 4px 0 20px; }
+.ios-group h3 { margin: 0 0 8px 16px; font-size: .8rem; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--muted); }
+.ios-list { overflow: hidden; border-radius: 14px; background: #fff; box-shadow: var(--shadow-card); }
+.ios-option { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 10px 16px;
+  border: 0; background: #fff; color: var(--ink); font: inherit; text-align: left; cursor: pointer; position: relative; }
+.ios-option + .ios-option::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; height: .5px; background: rgba(11, 18, 48, .14); }
+.ios-option span { display: grid; gap: 2px; }
+.ios-option strong { font-size: 1.02rem; font-weight: 560; }
+.ios-option small { font-size: .84rem; color: var(--muted); }
+.ios-option svg { flex: none; color: var(--accent); stroke-width: 2.4; }
+.ios-option[aria-checked="true"] strong { font-weight: 680; }
+.ios-option:active { background: #EEF1F8; }
+.ios-done { margin-top: 4px; }
+.ios-done .button { width: 100%; min-height: 52px; justify-content: center; }
+#modal:has(.ios-group) .modal-body { background: #F2F3F7; }
+a[data-href] { cursor: pointer; }
+
+/* Menu da conta, Alertas e detalhe de secretaria */
+a.ios-option { text-decoration: none; }
+a.ios-option svg, button.ios-option[data-action]:not([role]) svg { color: #A3A9BA; stroke-width: 2.2; }
+.ios-option.danger strong { color: #D70015; }
+.ios-switch { flex: none; position: relative; width: 51px; height: 31px; border-radius: 999px; background: #E3E5EC; transition: background .2s; }
+.ios-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, .15), 0 1px 1px rgba(0, 0, 0, .16); transition: transform .2s; }
+[aria-checked="true"] > .ios-switch { background: #34C759; }
+[aria-checked="true"] > .ios-switch::after { transform: translateX(20px); }
+#modal:has(.ios-group) .profile-card { background: #fff; border-radius: 14px; padding: 14px 16px; margin-bottom: 18px; box-shadow: var(--shadow-card, none); }
+.profile-avatar { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #E8ECFB; color: var(--accent); flex: none; }
+.profile-card strong { font-size: 1.05rem; }
+.modal-text { margin: 0; font-size: 1rem; line-height: 1.55; color: var(--ink); }
+button.hero-link { background: transparent; border: 0; box-shadow: none; padding: 0; font: inherit; font-weight: 650; font-size: .88rem; color: #fff; cursor: pointer; }
+
+/* Seleção de tema no menu: três opções lado a lado, como no Ajustes do iPhone */
+.theme-picker { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.theme-picker button { display: grid; justify-items: center; gap: 6px; min-height: 76px; padding: 12px 6px; border: 2px solid transparent; border-radius: 14px;
+  background: #fff; color: var(--ink); font: inherit; font-size: .95rem; font-weight: 560; cursor: pointer; box-shadow: var(--shadow-control, none); }
+.theme-picker button svg { color: var(--muted); }
+.theme-picker button[aria-checked="true"] { border-color: var(--accent); }
+.theme-picker button[aria-checked="true"] svg { color: var(--accent); }
+.ios-note { margin: 8px 16px 0; font-size: .82rem; color: var(--muted); }
