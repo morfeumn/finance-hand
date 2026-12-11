@@ -546,14 +546,22 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
         .map(([g, ic, t, d, val, tone, sub]) => `<li class="tap" data-go="${g}"><span class="badge">${I(ic)}</span><span class="what"><strong>${t}</strong><small>${d}</small></span><span class="amt"><strong class="${tone}">${val}</strong>${sub ? `<small>${sub}</small>` : ''}</span>${I('chev', 'chev')}</li>`).join('')}
     </ul></section>`; };
 
-  const arrecadacao = () => { const per = S.arrPer, base = { ano: MUN.arrec, mes: 2103130, dia: 299630 }[per], pa = MUN.arrec / MUN.prev * 100, maior = Math.max(...MESES.map((m) => m[1]));
+  // Gráfico de barras da arrecadação, um para cada período. A barra mais escura é a que já está fechada; a clara ainda está em andamento.
+  const GRAF = {
+    ano: { t: 'Por mês', d: 'Dezembro ainda está no começo.', aria: 'Arrecadação por mês em 2026', b: MESES.map(([m, x], i) => [m, x, i === 11]) },
+    mes: { t: 'Por dia', d: 'Fim de semana não tem crédito. O dia 9 ainda está em andamento.', aria: 'Arrecadação por dia em dezembro', b: [['01', .19, 0], ['02', .12, 0], ['03', .15, 0], ['04', .17, 0], ['05', 0, 0], ['06', 0, 0], ['07', .11, 0], ['08', .12, 0], ['09', .14, 1]] },
+    dia: { t: 'Por horário', d: 'Créditos lidos no banco ao longo do dia.', aria: 'Arrecadação por horário em 09/12', b: [['8h', .08, 0], ['9h', .21, 0], ['10h', .14, 0], ['11h', .09, 0], ['12h', .05, 0], ['13h', .11, 0], ['14h', .18, 0], ['15h', .14, 1]] },
+  };
+  const grafico = (per) => { const g = GRAF[per], maior = Math.max(...g.b.map((x) => x[1]));
+    return `<section class="sec"><div class="sec-h"><h2>${g.t}</h2></div><div class="bars" role="img" aria-label="${g.aria}">${g.b.map(([m, x, agora], i) => `<span><i style="--h:${x / maior * 100}%;--a:${i * 35}ms"${agora ? ' class="now"' : ''}></i><small>${m}</small></span>`).join('')}</div><p class="hint">${g.d}</p></section>`; };
+  const arrecadacao = () => { const per = S.arrPer, base = { ano: MUN.arrec, mes: 2103130, dia: 299630 }[per], pa = MUN.arrec / MUN.prev * 100;
     return `
     <section class="hero" id="hero">${topo('Arrecadação')}
       <div class="count"><small>${{ ano: 'Arrecadado em 2026', mes: 'Arrecadado em dezembro', dia: 'Arrecadado em 09/12' }[per]}</small><strong data-roll class="in">${v(per === 'ano' ? mi(base) : brl(base))}</strong>
         ${per === 'ano' ? `<div class="track"><i style="width:${pa}%"></i></div><small>${pc(pa)} dos ${v(mi(MUN.prev))} previstos</small>` : `<small>${per === 'mes' ? 'até 09/12' : 'última leitura do banco'}</small>`}</div>
       ${seg('arrPer', [['dia', 'Dia'], ['mes', 'Mês'], ['ano', 'Ano']], 'Período')}
     </section>
-    ${per === 'ano' ? `<section class="sec"><div class="sec-h"><h2>Por mês</h2></div><div class="bars" role="img" aria-label="Arrecadação por mês em 2026">${MESES.map(([m, x], i) => `<span><i style="--h:${x / maior * 100}%;--a:${i * 35}ms"${i === 11 ? ' class="now"' : ''}></i><small>${m}</small></span>`).join('')}</div><p class="hint">Dezembro ainda está no começo.</p></section>` : ''}
+    ${grafico(per)}
     <section class="sec"><div class="sec-h"><h2>De onde veio</h2></div><ul class="list">
       ${RECEITAS.map(([t, sh, prev]) => `<li><span class="what"><strong>${t}</strong>${per === 'ano' ? `<small>${prev}% do previsto</small>` : ''}</span><span class="amt"><strong class="good">${v(brl(Math.round(base * sh)))}</strong></span></li>`).join('')}
     </ul></section>`; };
