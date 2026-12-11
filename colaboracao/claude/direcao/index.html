@@ -116,6 +116,21 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .tabs button span { display: none; }
 .tabs button[aria-current] { background: var(--pill); color: var(--pill-ink); padding: 0 18px; }
 .tabs button[aria-current] span { display: inline; }
+.track { height: 6px; border-radius: 3px; background: var(--dark3); overflow: hidden; margin: 12px auto 8px; max-width: 280px; }
+.track i { display: block; height: 100%; background: #fff; border-radius: 3px; }
+.track.bad i { background: var(--loss); } .track.warn i { background: #ffa53a; }
+.count .on-bad { color: #ff8a80; } .count .on-warn { color: #ffc27a; }
+.dept.big { width: 64px; height: 64px; border-radius: 18px; margin: 8px auto 12px; }
+.dept.big svg { width: 30px; height: 30px; }
+.search { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border-radius: 16px; background: var(--card); box-shadow: 0 0 0 1px var(--line); color: var(--ink2); margin-bottom: 6px; }
+.search input { flex: 1; border: 0; outline: 0; background: none; font: inherit; font-size: 16px; color: var(--ink); }
+.hint { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; color: var(--ink2); font-size: 13px; margin: 10px 0 0; }
+.key { display: inline-block; width: 10px; height: 4px; border-radius: 2px; background: currentColor; margin-left: 6px; }
+.key:first-child { margin-left: 0; }
+.filters.seg { display: flex; gap: 4px; padding: 4px; border-radius: 24px; background: var(--dark2); }
+.filters.seg button { flex: 1 1 auto; height: 40px; padding: 0 10px; border: 0; background: none; font-size: 14px; white-space: nowrap; }
+.filters.seg button[aria-pressed=true] { background: #fff; }
+.search input::-webkit-search-cancel-button { -webkit-appearance: none; }
 .toast { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: 8px;
   padding: 12px 18px; border-radius: 999px; background: var(--pill); color: var(--pill-ink); font-size: 14px; font-weight: 500; white-space: nowrap; box-shadow: 0 8px 24px rgba(0, 0, 0, .18); }
 .toast svg { width: 18px; height: 18px; color: var(--gain); }
@@ -169,6 +184,8 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
     edu: '<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
     sau: '<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/><path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>',
     chev: '<path d="m9 18 6-6-6-6"/>',
+    urb: '<path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M12 6h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M16 6h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/><path d="M8 6h.01"/><path d="M9 22v-3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/><rect x="4" y="2" width="16" height="20" rx="2"/>',
+    soc: '<path d="M11 14h2a2 2 0 0 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16"/><path d="m14.45 13.39 5.05-4.694C20.196 8 21 6.85 21 5.75a2.75 2.75 0 0 0-4.797-1.837.276.276 0 0 1-.406 0A2.75 2.75 0 0 0 11 5.75c0 1.2.802 2.248 1.5 2.946L16 11.95"/><path d="m2 15 6 6"/><path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a1 1 0 0 0-2.75-2.91"/>',
   };
   const I = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
 
@@ -178,7 +195,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
   const iniciais = nome.split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
   const saudacao = () => { const h = new Date().getHours(); return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'; };
 
-  const S = { view: 'inicio', hidden: false, tema: 'claro', filtro: 'todas', alertas: { deficit: true, fila: true, receita: false } };
+  const S = { sec: 'adm', from: 'secretarias', ordem: 'pct', busca: '', view: 'inicio', hidden: false, tema: 'claro', filtro: 'todas', alertas: { deficit: true, fila: true, receita: false } };
   const notes = [
     { dia: 'Hoje', hora: '08:12', ic: 'wallet', t: 'Déficit dos recursos livres aumentou', d: 'Subiu R$ 152.858 desde a leitura de 09/12.', tone: 'bad', novo: true },
     { dia: 'Hoje', hora: '07:40', ic: 'clock', t: 'Pagamentos parados há mais de 30 dias', d: '21 empenhos liquidados somam R$ 214.000.', tone: 'bad', novo: true },
@@ -188,6 +205,24 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
     { dia: 'Esta semana', hora: 'seg', ic: 'flag', t: 'Emenda de saúde foi paga', d: 'Serviços de média e alta complexidade, R$ 280.000.', tone: 'good' },
   ];
   const v = (txt) => S.hidden ? '••••••' : txt;
+  const SECS = [
+    { id: 'adm', nome: 'Administração', orc: 22000000, emp: 20400000, liq: 19800000, pago: 19100000, fila: 79000, n: 2 },
+    { id: 'fin', nome: 'Finanças', orc: 12000000, emp: 10920000, liq: 10100000, pago: 9960000, fila: 51000, n: 4 },
+    { id: 'edu', nome: 'Educação', orc: 86500000, emp: 70930000, liq: 69700000, pago: 66800000, fila: 44000, n: 7 },
+    { id: 'sau', nome: 'Saúde', orc: 83800000, emp: 67878000, liq: 66500000, pago: 64400000, fila: 35000, n: 6 },
+    { id: 'urb', nome: 'Desenvolvimento Urbano', orc: 100000000, emp: 68950000, liq: 63000000, pago: 61700000, fila: 0, n: 0 },
+    { id: 'soc', nome: 'Assistência Social', orc: 50900000, emp: 24762000, liq: 24400000, pago: 22900000, fila: 5000, n: 2 },
+  ];
+  const brl = (x) => (x < 0 ? '−' : '') + 'R$ ' + Math.abs(Math.round(x)).toLocaleString('pt-BR');
+  const mi = (x) => 'R$ ' + (x / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mi';
+  const pctOf = (d) => d.emp / d.orc * 100;
+  const tone = (p) => p > 90 ? 'bad' : p >= 75 ? 'warn' : '';
+  const pctTxt = (p) => p.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%';
+  const secRow = (d) => { const p = pctOf(d), t = tone(p);
+    return `<li class="tap" data-go="secretaria:${d.id}"><span class="dept">${I(d.id)}</span><span class="what"><strong>${d.nome}</strong><small>Saldo ${v(mi(d.orc - d.emp))}</small></span><span class="amt"><strong class="${t}">${pctTxt(p)}</strong><span class="prog ${t}"><i style="width:${p}%"></i></span></span>${I('chev', 'chev')}</li>`; };
+  const tipos = (d) => (d.id === 'fin' ? [['Amortização da dívida', .31, .84], ['Pessoal', .27, .88], ['Custeio', .22, .91], ['Juros da dívida', .14, .83], ['Obras e equipamentos', .06, .24]]
+    : [['Pessoal', .52, .96], ['Custeio', .33, .93], ['Obras e equipamentos', .15, .88]]).map(([t, share, used]) => {
+      const orc = d.orc * share, emp = orc * Math.min(used * (d.emp / d.orc) / .9, 1); return { t, saldo: orc - emp, p: emp / orc * 100 }; });
 
   const inicio = () => `
     <section class="hero" id="hero" aria-label="Saldo">
@@ -220,11 +255,8 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
       </ul>
     </section>
     <section class="sec">
-      <div class="sec-h"><h2>Secretarias</h2><button>Ver todas</button></div>
-      <ul class="list">${[['Administração', 'adm', 92.7, '1,6 mi'], ['Finanças', 'fin', 91, '1,1 mi'], ['Educação', 'edu', 82, '15,6 mi'], ['Saúde', 'sau', 81, '15,9 mi']].map(([n, ic, p, saldo]) => {
-        const t = p > 90 ? 'bad' : p >= 75 ? 'warn' : '';
-        return `<li><span class="dept">${I(ic)}</span><span class="what"><strong>${n}</strong><small>Saldo ${v('R$ ' + saldo)}</small></span><span class="amt"><strong class="${t}">${p.toLocaleString('pt-BR')}%</strong><span class="prog ${t}"><i style="width:${p}%"></i></span></span></li>`;
-      }).join('')}</ul>
+      <div class="sec-h"><h2>Secretarias</h2><button data-go="secretarias">Ver todas</button></div>
+      <ul class="list">${[...SECS].sort((x, y) => pctOf(y) - pctOf(x)).slice(0, 4).map(secRow).join('')}</ul>
     </section>
     <p class="foot">Dados fictícios, para demonstração.</p>`;
 
@@ -269,7 +301,53 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
     <p class="foot">Finance Hand · protótipo com dados fictícios</p>`;
   };
 
-  const views = { inicio, notificacoes, perfil };
+  const secretarias = () => {
+    const tot = SECS.reduce((a, d) => ({ orc: a.orc + d.orc, emp: a.emp + d.emp }), { orc: 0, emp: 0 });
+    const ord = { pct: (x, y) => pctOf(y) - pctOf(x), saldo: (x, y) => (x.orc - x.emp) - (y.orc - y.emp), nome: (x, y) => x.nome.localeCompare(y.nome) }[S.ordem];
+    const lista = SECS.filter((d) => !S.busca || d.nome.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').includes(S.busca)).sort(ord);
+    const p = tot.emp / tot.orc * 100;
+    return `
+    <section class="hero" id="hero">
+      <div class="bar"><span class="spacer"></span><h1>Secretarias</h1><button class="round" data-go="notificacoes" aria-label="Notificações">${I('bell')}</button></div>
+      <div class="count"><small>Orçamento empenhado no município</small><strong data-roll>${pctTxt(p)}</strong>
+        <div class="track"><i style="width:${p}%"></i></div><small>${v(mi(tot.emp))} de ${v(mi(tot.orc))}</small></div>
+      <div class="filters seg" role="group" aria-label="Ordenar">
+        <button data-act="ordem:pct" aria-pressed="${S.ordem === 'pct'}">Mais usadas</button>
+        <button data-act="ordem:saldo" aria-pressed="${S.ordem === 'saldo'}">Menor saldo</button>
+        <button data-act="ordem:nome" aria-pressed="${S.ordem === 'nome'}">A a Z</button>
+      </div>
+    </section>
+    <section class="sec">
+      <label class="search">${I('search')}<input id="busca" type="search" placeholder="Buscar secretaria" value="${S.busca}" autocomplete="off"></label>
+      <ul class="list" id="lista-sec">${lista.map(secRow).join('') || '<li><span class="what"><small>Nenhuma secretaria com esse nome.</small></span></li>'}</ul>
+      <p class="hint"><span class="key bad"></span>acima de 90% <span class="key warn"></span>entre 75% e 90%</p>
+    </section>`;
+  };
+
+  const secretaria = () => {
+    const d = SECS.find((x) => x.id === S.sec) || SECS[0], p = pctOf(d), t = tone(p);
+    return `
+    <section class="hero" id="hero">
+      <div class="bar"><button class="round" data-go="${S.from}" aria-label="Voltar">${I('back')}</button><h1>Secretaria</h1><span class="spacer"></span></div>
+      <div class="me"><span class="dept big">${I(d.id)}</span><strong>${d.nome}</strong><small>Jacarezinho · até 09 dez</small></div>
+      <div class="count" style="margin:18px 0 14px"><small>Orçamento empenhado</small><strong data-roll class="${t ? 'on-' + t : ''}">${pctTxt(p)}</strong>
+        <div class="track ${t}"><i style="width:${p}%"></i></div></div>
+      <div class="pair">
+        <div class="mini"><div class="top">Orçamento</div><strong data-roll>${v(mi(d.orc))}</strong><small>autorizado no ano</small></div>
+        <div class="mini"><div class="top">Saldo disponível</div><strong data-roll>${v(mi(d.orc - d.emp))}</strong><small>ainda pode empenhar</small></div>
+      </div>
+    </section>
+    ${d.fila ? `<section class="sec"><div class="sec-h"><h2>Pendência</h2></div><ul class="list"><li><span class="badge">${I('clock')}</span><span class="what"><strong>Pagamentos parados</strong><small>${d.n} ${d.n > 1 ? 'empenhos' : 'empenho'} há mais de 30 dias</small></span><span class="amt"><strong class="bad">${v(brl(d.fila))}</strong><small>Atrasado</small></span></li></ul></section>` : ''}
+    <section class="sec"><div class="sec-h"><h2>Por tipo de despesa</h2></div><ul class="list">${tipos(d).map((x) => { const tt = tone(x.p);
+      return `<li><span class="what"><strong>${x.t}</strong><small>${Math.round(x.p)}% empenhado</small></span><span class="amt"><strong>${v(brl(x.saldo))}</strong><small>de saldo</small><span class="prog ${tt}"><i style="width:${x.p}%"></i></span></span></li>`; }).join('')}</ul></section>
+    <section class="sec"><div class="sec-h"><h2>Caminho do dinheiro</h2></div><ul class="list">
+      <li><span class="what"><strong>Empenhado</strong><small>reservado para gastar</small></span><span class="amt"><strong>${v(brl(d.emp))}</strong></span></li>
+      <li><span class="what"><strong>Liquidado</strong><small>serviço ou compra entregue</small></span><span class="amt"><strong>${v(brl(d.liq))}</strong></span></li>
+      <li><span class="what"><strong>Pago</strong><small>saiu da conta</small></span><span class="amt"><strong>${v(brl(d.pago))}</strong></span></li></ul></section>
+    <p class="foot">Dados fictícios, para demonstração.</p>`;
+  };
+
+  const views = { inicio, notificacoes, perfil, secretarias, secretaria };
   const tabs = [['inicio', 'Início', 'home'], ['secretarias', 'Secretarias', 'building'], ['financeiro', 'Financeiro', 'chart'], ['emendas', 'Emendas', 'flag'], ['perfil', 'Conta', 'user']];
   const view = document.getElementById('view'), nav = document.getElementById('tabs');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -284,18 +362,21 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
 
   function draw(anim = '') {
     view.innerHTML = views[S.view]();
-    document.body.classList.toggle('inner', S.view === 'notificacoes');
-    nav.innerHTML = tabs.map(([k, l, ic]) => `<button ${S.view === k ? 'aria-current="page"' : ''} data-go="${k}" aria-label="${l}">${I(ic)}<span>${l}</span></button>`).join('');
+    document.body.classList.toggle('inner', INNER.includes(S.view));
+    nav.innerHTML = tabs.map(([k, l, ic]) => `<button ${(S.view === k || (S.view === 'secretaria' && k === 'secretarias')) ? 'aria-current="page"' : ''} data-go="${k}" aria-label="${l}">${I(ic)}<span>${l}</span></button>`).join('');
     view.getAnimations().forEach((a) => a.cancel());
     if (anim && !calm.matches) view.animate([{ opacity: 0, transform: anim }, { opacity: 1, transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.22,1,.36,1)' });
   }
   // Troca de tela em dois tempos: a atual some de leve (140 ms) e a nova entra devagar (460 ms), sem salto.
   let busy = false;
-  function go(to) {
-    if (!views[to] || to === S.view || busy) return;
-    const deeper = to === 'notificacoes', back = S.view === 'notificacoes';
+  const INNER = ['notificacoes', 'secretaria'];
+  function go(dest) {
+    const [to, param] = dest.split(':');
+    if (!views[to] || (to === S.view && !param) || busy) return;
+    if (to === 'secretaria') { S.sec = param; S.from = S.view; }
+    const deeper = INNER.includes(to), back = INNER.includes(S.view) && !deeper;
     const shift = deeper ? 'translateX(14px)' : back ? 'translateX(-14px)' : 'translateY(8px)';
-    const swap = () => { S.view = to; scrollTo(0, 0); draw(shift); busy = false; if (to === 'inicio') roll(); };
+    const swap = () => { S.view = to; scrollTo(0, 0); draw(shift); busy = false; roll(); };
     if (calm.matches) return swap();
     busy = true;
     view.animate([{ opacity: 1 }, { opacity: 0, transform: deeper ? 'translateX(-6px)' : back ? 'translateX(6px)' : 'none' }],
@@ -324,6 +405,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
     if (a === 'ocultar') S.hidden = !S.hidden;
     if (a === 'alerta') S.alertas[p] = !S.alertas[p];
     if (a === 'filtro') S.filtro = p;
+    if (a === 'ordem') S.ordem = p;
     if (a === 'lidas') {
       if (!notes.some((n) => n.novo)) return toast('Nada novo para marcar');
       // Os pontos vermelhos somem e os títulos perdem o negrito antes da lista se atualizar.
@@ -343,6 +425,12 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
   }, true);
   addEventListener('click', (e) => { const el = e.target.closest('[data-go],[data-act]'); if (!el || Date.now() - handled < 800) return; act(el); }, true);
 
+  view.addEventListener('input', (e) => {
+    if (e.target.id !== 'busca') return;
+    S.busca = e.target.value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+    const tmp = document.createElement('div'); tmp.innerHTML = secretarias();
+    view.querySelector('#lista-sec').innerHTML = tmp.querySelector('#lista-sec').innerHTML;
+  });
   draw();
 
   // Abertura: logo entra, segura, e o grafite encolhe até o formato do bloco do saldo.
