@@ -130,7 +130,7 @@ function header(key) {
   const moreActive = !principal.includes(key);
   const brand = 'finance-hand-letreiro-clara.svg';
   $('#sidebar').innerHTML = `
-    <a href="#inicio" class="brand"><img src="marca/${brand}" alt="Finance Hand"></a>
+    <a href="#inicio" class="brand"><img src="../marca/${brand}" alt="Finance Hand"></a>
     <div class="side-context"><span class="side-context-icon">${icon('landmark', 19)}</span><div><strong>Jacarezinho</strong><small>Gestão municipal</small></div></div>
     <nav aria-label="Menu principal"><p>PAINEL</p>${principal.map((item) => navItem(item, key)).join('')}
       <p>ACOMPANHAMENTO</p>${operacao.map((item) => navItem(item, key)).join('')}
@@ -140,7 +140,7 @@ function header(key) {
   $('#topbar').innerHTML = `
     <div class="top-context">
       <a href="#inicio" class="municipal-header" aria-label="Finance Hand, Visão geral">
-        <img src="marca/finance-hand-letreiro-branca.svg" alt="Finance Hand">
+        <img src="../marca/finance-hand-letreiro-branca.svg" alt="Finance Hand">
       </a>
       ${headerContext(key) ? contextChip() : ''}
       <span class="top-location">${icon('landmark', 16)}<strong>Jacarezinho</strong></span>
