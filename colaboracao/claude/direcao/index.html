@@ -399,9 +399,12 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
 /* Cartões à direita da faixa (Financeiro, Secretaria, Emenda): começam na altura do número principal e terminam junto com
    o botão Perguntar; rótulo no alto e valor embaixo, como Entrou e Saiu na Visão geral. */
 #view:not(:has(> #hero > .head)) > #hero > .pair { grid-row: 3 / -1; align-self: stretch; margin: 18px 0 0; gap: 12px; }
+/* O título (nome da emenda ou da secretaria) ocupa a faixa inteira; os cartões ficam só ao lado do número e do botão,
+   sem vão em cima deles e sem cartão esticado. */
+#view:not(:has(> #hero > .head)) > #hero:has(> .pair) > .me { grid-column: 1 / -1; }
 #view:not(:has(> #hero > .head)) > #hero > .pair .mini { display: flex; flex-direction: column; padding: 20px 22px; border-radius: 24px; }
 #view:not(:has(> #hero > .head)) > #hero > .pair .mini .top { font-size: 15px; }
-#view:not(:has(> #hero > .head)) > #hero > .pair .mini strong { margin-top: auto; padding-top: 20px; font-size: clamp(22px, 2.2vw, 30px); }
+#view:not(:has(> #hero > .head)) > #hero > .pair .mini strong { margin-top: auto; padding-top: 12px; font-size: clamp(22px, 2.2vw, 30px); }
 #view:not(:has(> #hero > .head)) > #hero > .pair .mini small { font-size: 14px; }
 
 /* Emendas: o total e a barra à esquerda; à direita, Empenhado, Liquidado e Pago em três cartões e, embaixo deles,
