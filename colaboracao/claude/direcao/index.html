@@ -540,11 +540,24 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
 #view:has(> #hero [data-act=lidas]) > .sec .what strong { font-size: 17px; }
 #view:has(> #hero [data-act=lidas]) > .sec .amt small { font-size: 15px; }
 
-/* Assistente: conversa centrada numa coluna confortável de ler, com o campo de escrita logo abaixo, no mesmo eixo. */
-#view#view:has(> .ai-hero) { columns: auto; max-width: 860px; }
+/* Assistente: o bloco grafite é o palco da bolinha e ocupa a altura que a conversa ainda não usa, então a tela nunca tem buraco; as sugestões ficam numa fileira larga logo acima do campo de escrita, e a bolinha diminui suavemente quando a conversa começa. */
+#view#view#view#view:has(> .ai-hero) { display: flex; flex-direction: column; align-items: stretch; gap: 18px; columns: auto; max-width: 1160px; min-height: 100vh; box-sizing: border-box; padding-bottom: 116px; }
+#view#view#view#view:has(> .ai-hero) > .ai-hero { display: flex; flex-direction: column; align-self: stretch; width: auto; margin: 0; flex: 1 0 auto; }
+#view:has(> .ai-hero) > .ai-hero .ai-top { margin: auto 0; padding: 12px 8px 20px; }
 #view:has(> .ai-hero) > .ai-hero .orb.big { width: 96px; height: 96px; }
-#view:has(> .ai-hero) > .chat { padding: 10px 4px 0; }
-#view:has(> .ai-hero) ~ #dock .ai-input { width: min(780px, calc(100vw - 80px)); }
+#view:has(> .ai-hero):has(> #chat:empty) > .ai-hero .orb.big { width: 132px; height: 132px; margin-bottom: 26px; }
+#view:has(> .ai-hero):has(> #chat:empty) > .ai-hero .ai-top h2 { font-size: 30px; }
+#view:has(> .ai-hero) > .ai-hero .orb.big, #view:has(> .ai-hero) > .ai-hero .ai-top h2 { transition: width .5s, height .5s, margin .5s, font-size .5s; }
+#view#view#view#view:has(> .ai-hero) > .sec { margin: 0; }
+#view#view#view#view:has(> .ai-hero) > #ai-sugs { display: block; }
+#view#view#view#view:has(> .ai-hero) > .chat { display: flex; justify-content: flex-end; padding: 10px 30px 0; }
+#view:has(> .ai-hero) > .chat .msg { max-width: min(640px, 70%); }
+#view#view#view#view:has(> .ai-hero) > #chat:empty { display: none; }
+#view:has(> .ai-hero) > .chat { flex: 0 0 auto; }
+#view:has(> .ai-hero) #ai-sugs .sec-h { margin-bottom: 12px; }
+#view:has(> .ai-hero) #ai-sugs .sugs { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+#view:has(> .ai-hero) #ai-sugs .sugs button { min-height: 72px; padding: 14px 20px; border-radius: 20px; font-size: 16px; font-weight: 550; }
+#view:has(> .ai-hero) ~ #dock .ai-input { width: min(1160px, calc(100vw - 80px)); max-width: calc(min(1160px, 100vw) - 80px); }
 /* Folhas (Unidade, Mais): no computador abrem como janela no centro da tela, não presas embaixo. */
 .sheet { inset: 0; margin: auto; height: fit-content; max-width: 520px; max-height: 80vh; border-radius: 28px; padding: 18px 28px 28px; }
 .sheet .grab { display: none; }
