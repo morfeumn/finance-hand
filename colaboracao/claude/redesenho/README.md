@@ -16,7 +16,7 @@ Mudanças menores:
 
 ## Comparação
 
-As capturas do app original e do Codex vêm de `colaboracao/codex/comparativo-mobile/capturas/`.
+As capturas do app original e do Codex vieram de `colaboracao/codex/comparativo-mobile/capturas/`, que hoje está no histórico do Git (commit `ea05148`).
 
 - [Visão geral](inicio.png)
 - [Emendas](emendas.png)

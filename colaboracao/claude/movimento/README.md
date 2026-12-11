@@ -1,6 +1,6 @@
 # Movimento e responsividade · Claude
 
-Divisão combinada com a Sabrina em 10/12/2026: o Codex cuida do design da interface; o Claude, de movimento, transições e responsividade. Tudo aqui fica na área do Claude e **não altera** os arquivos do protótipo.
+Camada de movimento, transições, gestos e responsividade do protótipo, mantida pela sessão do Claude Code. Ela **não altera** os arquivos do protótipo da raiz: entra pelo `index.html`.
 
 ## Como ver
 
@@ -10,9 +10,9 @@ Abra [prototipo.html](prototipo.html). É uma cópia do `index.html` que carrega
 
 **No celular:** rode `node colaboracao/claude/movimento/ferramentas/servir-wifi.js` e abra no celular, na mesma rede Wi-Fi, o endereço que ele mostrar (porta 8420). Ele serve só os arquivos do protótipo; gravação, referências e `.git` ficam bloqueados. Verificado num celular real em 10/12/2026.
 
-## Como integrar no protótipo (tarefa do Codex)
+## Como está integrada no protótipo
 
-No `index.html`, depois dos CSS e do `interface.js`:
+O `index.html` já carrega a camada, depois dos CSS e do `interface.js`:
 
 ```html
 <link rel="stylesheet" href="colaboracao/claude/movimento/movimento.css">
@@ -20,14 +20,14 @@ No `index.html`, depois dos CSS e do `interface.js`:
 <script src="colaboracao/claude/movimento/movimento.js" defer></script>
 ```
 
-Se preferir, copie os arquivos para a raiz. Nada mais precisa mudar.
+Nada mais precisa mudar no protótipo.
 
 ## Arquivos
 
 | Arquivo | O que faz |
 | --- | --- |
 | `movimento.css` | Tokens de duração e curva; transição entre telas; folha de baixo no celular; resposta ao toque; barras crescendo ao abrir; movimento reduzido. |
-| `movimento.js` | Envolve `render()` numa View Transition e marca a direção (`avancar`, `voltar`, `aba`). Atualizações no mesmo lugar (ocultar valores, trocar período) não animam a tela. |
+| `movimento.js` | Envolve `render()` e anima a entrada do conteúdo novo pela direção (`avancar`, `voltar`, `aba`), sem View Transition. Atualizações no mesmo lugar (ocultar valores, trocar período) não animam a tela. Também faz os números rolando, o gesto de voltar pela borda e o arraste para fechar a folha. |
 | `responsivo.css` | Correções da auditoria (abaixo). |
 | `ferramentas/` | `auditar-responsividade.js` (8 larguras × 8 telas) e `testar-movimento.js`. Saídas ficam fora do Git. |
 

@@ -3,7 +3,7 @@
 Vídeo de 40 s (1920×1080, 30 fps) para apresentar o visual novo do app. Feito com a skill video-shotcraft no modo de criação autônoma.
 
 - **Fonte das telas:** branch `claude/project-thread-8uu413`, protótipo `colaboracao/claude/direcao/index.html`, capturado em 390×844 @3x, temas claro e escuro. Dados fictícios do protótipo.
-- **Tela antiga:** `colaboracao/codex/comparativo-mobile/capturas/inicio-antes.webp`.
+- **Tela antiga:** `public/telas/antigo-inicio.webp` (copiada de `colaboracao/codex/comparativo-mobile/capturas/inicio-antes.webp`, hoje no histórico do Git).
 - **Marca:** `finance-hand-letreiro-branca.svg`, desenhado traço a traço no vídeo.
 - **Trilha:** `bgm-tech-house.mp3` (Mixkit, licença livre da skill). Sem efeitos sonoros: o buscador de sons da skill precisa de Python, que não está instalado.
 

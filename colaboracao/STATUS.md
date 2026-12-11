@@ -9,28 +9,27 @@
 
 | Responsável | Tarefa | Onde trabalha |
 | --- | --- | --- |
-| Claude (sessão do projeto) | Design da interface do protótipo móvel: layout, hierarquia, cores e textos das telas. Revisão independente da gravação quando pedida. | `colaboracao/claude/`, `redesenho.css` e os arquivos de interface |
-| Claude (sessão no Claude Code) | Movimento, transições, gestos e responsividade do protótipo móvel. | `colaboracao/claude/movimento/` |
-| Agente de documentação | Verificar princípios de UI/UX e exemplos em produtos reais, registrando o que é aplicável e os limites. | `colaboracao/documentacao/` |
-| Codex | Consolidar o diagnóstico do sistema, justificar decisões e definir as verificações de ponta a ponta. Não edita mais a interface (decisão da Sabrina em 10/12/2026). | `colaboracao/codex/` |
+| Claude (sessão do projeto) | Design da interface: layout, hierarquia, cores e textos das telas. Revisão independente das gravações quando pedida. | Arquivos de interface da raiz e `colaboracao/claude/` |
+| Claude (sessão no Claude Code) | Movimento, transições, gestos e responsividade. Materiais de apresentação, como o vídeo. | `colaboracao/claude/movimento/` e `colaboracao/claude/video/` |
 | Sabrina | Validar as decisões de produto e orientar o avanço. | Conversa |
 
-Cada agente escreve na própria área. Use links para citar o trabalho do outro. O Codex registra neste status as decisões e o ponto de retomada.
+Cada sessão escreve na própria área e registra neste status as decisões e o ponto de retomada.
+
+**Em andamento fora do main:** a Visão geral em tela larga (a partir de 1024 px) está na branch `claude/project-thread-gzqv0y` e ainda não foi aprovada. A versão aprovada (`claude/project-thread-8uu413`) entrou no main em 11/12/2026.
 
 ## Materiais ativos
 
-- [Movimento e responsividade do Claude](claude/movimento/README.md)
+- [Movimento e responsividade](claude/movimento/README.md)
 - [Redesenho da Visão geral e de Emendas](claude/redesenho/README.md) · [painel de comparação](claude/painel/index.html)
-- [Comparativo móvel antes e depois](codex/comparativo-mobile/index.html) · 17 módulos e 3 telas de detalhe.
-- [Decisões da Visão geral em quatro categorias](codex/decisoes-visao-geral-mobile.md)
-- [Guia da proposta de logo do Claude](claude/logos/guia.html)
-- [Inventário inicial de enxugamento no celular](codex/enxugamento-visao-geral-mobile.md)
-- [Brief para o Claude explorar novas logos](codex/brief-logos-claude.md)
-- [Análise transversal e critérios de validação](codex/analise-transversal.md)
+- [Direção visual nova](claude/direcao/index.html) · protótipo de referência usado no vídeo
+- [Vídeo de apresentação](claude/video/README.md) · versões com déficit e com saldo positivo em `claude/video/entrega/`
+- [Guia da proposta de logo](claude/logos/guia.html)
+- [Crítica do comparativo móvel](claude/critica-comparativo-mobile.md)
+- [Revisão do saldo de Recursos livres](claude/etapa-01-revisao.md)
 - [Referências externas e exemplos de produto](documentacao/referencias-ui-ux.md)
-- [Gravação original](referencias/finance-hand-visao-geral.mp4)
-- [Revisão do Claude sobre o saldo](claude/etapa-01-revisao.md)
-- [Comparação do cartão de saldo](codex/etapa-01-comparacao-cartao.png)
+- Gravações do app original em [referencias/](referencias/), a principal em [finance-hand-visao-geral.mp4](referencias/finance-hand-visao-geral.mp4)
+
+Os materiais do Codex (comparativo antes e depois, decisões da Visão geral, análise transversal, enxugamento, brief de logos) estão no histórico do Git, no commit `ea05148`.
 
 ## Decisões registradas
 

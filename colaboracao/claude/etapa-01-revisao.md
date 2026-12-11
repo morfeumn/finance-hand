@@ -1,6 +1,6 @@
 # Etapa 01 · Revisão independente do Claude
 
-**Entrega:** preencher o parecer neste arquivo. Leia [o diagnóstico do Codex](../codex/etapa-01-visao-geral.md) e confira [a gravação](../referencias/finance-hand-visao-geral.mp4). Os [recortes de 00:03 e 00:07](../referencias/etapa-01-evidencia.png) são o ponto de partida.
+**Entrega:** preencher o parecer neste arquivo. Leia o diagnóstico do Codex (`colaboracao/codex/etapa-01-visao-geral.md`, hoje no histórico do Git, commit `ea05148`) e confira [a gravação](../referencias/finance-hand-visao-geral.mp4). Os [recortes de 00:03 e 00:07](../referencias/etapa-01-evidencia.png) são o ponto de partida.
 
 1. Liste os timestamps em que a unidade do painel e a data de referência aparecem ou podem ser verificadas junto de “Recursos livres”.
 2. Procure uma troca de unidade que permita comparar o saldo antes e depois. Use o nome do indicador ao registrar os valores. O seletor apresenta “Saldo disponível de cada um”, que pode representar outra medida.

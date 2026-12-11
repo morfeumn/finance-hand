@@ -1,6 +1,6 @@
 # Crítica do comparativo móvel do Codex
 
-**Base:** `colaboracao/codex/comparativo-mobile/` no commit 281cb3d. Revi as 20 duplas de capturas lado a lado e a página do comparativo em 1366 px e 390 px. Não naveguei pelo protótipo. As observações valem para as capturas, que estão em 390 × 844 px.
+**Base:** `colaboracao/codex/comparativo-mobile/` no commit 281cb3d (a pasta saiu do repositório em 11/12/2026 e continua no histórico). Revi as 20 duplas de capturas lado a lado e a página do comparativo em 1366 px e 390 px. Não naveguei pelo protótipo. As observações valem para as capturas, que estão em 390 × 844 px.
 
 ## Resumo
 
