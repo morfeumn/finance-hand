@@ -223,6 +223,7 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .unread .what strong { transition: font-weight .2s; }
 body.inner .tabs { opacity: 0; transform: translate(-50%, 90px); pointer-events: none; }
 
+[data-roll] { font-variant-numeric: tabular-nums; }
 .odo-d { display: inline-block; height: 1lh; overflow: hidden; vertical-align: bottom; }
 .odo-c { display: flex; flex-direction: column; transform: translateY(calc(var(--d) * -1lh)); animation: rola 1s cubic-bezier(.16, 1, .3, 1) var(--a, 0ms) both; }
 .odo-c > span { height: 1lh; }
@@ -577,11 +578,11 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
       ${seg('filaFonte', [['livres', 'Recursos livres'], ['vinculados', 'Vinculados']], 'Fonte')}
     </section>
     <section class="sec"><div class="sec-h"><h2>Há quanto tempo esperam</h2></div><ul class="list">
-      ${f.faixas.map(([t, x, tone]) => `<li><span class="what"><strong>${t}</strong></span><span class="amt"><strong class="${tone}">${v(brl(x))}</strong></span></li>`).join('')}
+      ${f.faixas.map(([t, x, tone], i) => `<li data-k="f${i}"><span class="what"><strong>${t}</strong></span><span class="amt"><strong class="${tone}" data-roll>${v(brl(x))}</strong></span></li>`).join('')}
     </ul></section>
     <section class="sec"><div class="sec-h"><h2>Por data de entrega</h2></div><p class="hint top">Quanto mais antiga, mais urgente. Toque para ver os fornecedores.</p><ul class="list grupos">
       ${f.grupos.map(([data, dias, x, itens], i) => { const id = S.filaFonte + i, on = S.abertos[id] ?? dias > 30;
-        return `<li class="grupo"><button class="g-h" data-act="abre:${id}" aria-expanded="${on}"><span class="what"><strong>${data}</strong><small>${dias} dias na fila · ${itens.length} ${itens.length > 1 ? 'empenhos' : 'empenho'}</small></span><span class="amt"><strong class="${dias > 30 ? 'bad' : ''}">${v(brl(x))}</strong></span>${I('chevdown', 'chev')}</button>
+        return `<li class="grupo" data-k="g${i}"><button class="g-h" data-act="abre:${id}" aria-expanded="${on}"><span class="what"><strong>${data}</strong><small>${dias} dias na fila · ${itens.length} ${itens.length > 1 ? 'empenhos' : 'empenho'}</small></span><span class="amt"><strong class="${dias > 30 ? 'bad' : ''}" data-roll>${v(brl(x))}</strong></span>${I('chevdown', 'chev')}</button>
           <ul class="sub"${on ? '' : ' hidden'}>${itens.map(([n, sec, y]) => `<li><span class="what"><strong>${n}</strong><small>${sec}</small></span><span class="amt"><strong>${v(brl(y))}</strong></span></li>`).join('')}</ul></li>`; }).join('')}
     </ul></section>`; };
 
@@ -711,11 +712,14 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
   // (em vez de pular), o conteúdo velho sai em fade e o novo entra em cascata. Nada é redesenhado de uma vez.
   let trocando = 0;
   function trocaParte() {
-    const vez = ++trocando, hero = view.querySelector('.hero'), velhos = [view.querySelector('.hero .count'), ...view.querySelectorAll(':scope > .sec')].filter(Boolean);
+    const vez = ++trocando, hero = view.querySelector('.hero'), chave = !!view.querySelector('[data-k]');
+    // Telas com linhas marcadas (Fila): as linhas não somem; escorregam da posição antiga para a nova, como na ordenação.
+    const velhos = chave ? [view.querySelector('.hero .count')] : [view.querySelector('.hero .count'), ...view.querySelectorAll(':scope > .sec')].filter(Boolean);
     const aplica = () => {
       if (vez !== trocando) return;
       const tmp = document.createElement('div'); tmp.innerHTML = views[S.view]();
-      const h0 = hero.offsetHeight;
+      const h0 = hero.offsetHeight, antes = {};
+      view.querySelectorAll('[data-k]').forEach((el) => { antes[el.dataset.k] = el.getBoundingClientRect().top; });
       view.querySelector('.hero .count').replaceWith(tmp.querySelector('.hero .count'));
       view.querySelectorAll(':scope > .sec').forEach((el) => el.remove());
       view.append(...tmp.querySelectorAll(':scope > .sec'));
@@ -724,6 +728,14 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
       if (calm.matches) return;
       const h1 = hero.offsetHeight;
       if (h0 !== h1) hero.animate([{ height: h0 + 'px', overflow: 'hidden' }, { height: h1 + 'px', overflow: 'hidden' }], { duration: 420, easing: EASE });
+      if (chave) {
+        novos[0].animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 440, delay: 40, easing: EASE, fill: 'backwards' });
+        return view.querySelectorAll('[data-k]').forEach((el, i) => {
+          const t0 = antes[el.dataset.k], dy = t0 == null ? 0 : t0 - el.getBoundingClientRect().top;
+          el.animate(t0 == null ? [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }] : [{ transform: `translateY(${dy}px)` }, { transform: 'none' }],
+            { duration: 520, delay: i * 18, easing: EASE, fill: 'backwards' });
+        });
+      }
       novos.forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 440, delay: 40 + i * 60, easing: EASE, fill: 'backwards' }));
     };
     if (calm.matches) return aplica();
