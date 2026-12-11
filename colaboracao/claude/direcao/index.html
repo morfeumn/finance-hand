@@ -43,8 +43,9 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .round .dot { position: absolute; top: 10px; right: 11px; width: 8px; height: 8px; border-radius: 50%; background: var(--loss); }
 .balance { text-align: center; margin: 26px 0 22px; }
 .balance small { color: var(--on2); font-size: 14px; }
-.peek-row { display: flex; align-items: center; justify-content: center; gap: 10px; }
-.peek { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--dark2); border: 1px solid var(--dark3); color: var(--on); }
+.peek-row { display: flex; justify-content: center; }
+.peek-wrap { position: relative; display: inline-block; line-height: 40px; }
+.peek { position: absolute; left: 100%; top: 50%; margin: -20px 0 0 10px; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--dark2); border: 1px solid var(--dark3); color: var(--on); }
 .peek svg { width: 20px; height: 20px; }
 .peek:active { transform: scale(.94); }
 .balance .num { font-size: clamp(30px, 9vw, 40px); font-weight: 650; letter-spacing: -.03em; margin: 4px 0 8px; white-space: nowrap; }
@@ -129,6 +130,15 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .dept.big { width: 56px; height: 56px; margin: 4px auto 8px; background: none; box-shadow: none; border: 0; color: var(--on); }
 .dept.big svg { width: 40px; height: 40px; }
 .search { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border-radius: 16px; background: var(--card); box-shadow: 0 0 0 1px var(--line); color: var(--ink2); margin-bottom: 6px; }
+.search.dark { background: var(--dark2); box-shadow: 0 0 0 1px var(--dark3); color: var(--on2); margin: 18px 0 4px; height: 52px; }
+.search.dark input { color: var(--on); }
+.search.dark input::placeholder { color: var(--on2); }
+.sugs { display: flex; flex-wrap: wrap; gap: 8px; }
+.sugs button { height: 44px; padding: 0 18px; border-radius: 22px; background: var(--card); box-shadow: 0 0 0 1px var(--line); font-size: 15px; color: var(--ink); }
+.sugs button:active { transform: scale(.97); }
+.empty { display: grid; justify-items: center; gap: 6px; text-align: center; padding: 48px 24px; color: var(--ink2); }
+.empty svg { width: 32px; height: 32px; margin-bottom: 6px; }
+.empty strong { color: var(--ink); font-size: 17px; }
 .search input { flex: 1; border: 0; outline: 0; background: none; font: inherit; font-size: 16px; color: var(--ink); }
 .hint { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; color: var(--ink2); font-size: 13px; margin: 10px 0 0; }
 .key { display: inline-block; width: 10px; height: 4px; border-radius: 2px; background: currentColor; margin-left: 6px; }
@@ -206,7 +216,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
   const iniciais = nome.split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
   const saudacao = () => { const h = new Date().getHours(); return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'; };
 
-  const S = { sec: 'adm', from: 'secretarias', ordem: 'pct', busca: '', view: 'inicio', hidden: false, tema: 'claro', filtro: 'todas', alertas: { deficit: true, fila: true, receita: false } };
+  const S = { q: '', buscaFrom: 'inicio', sec: 'adm', from: 'secretarias', ordem: 'pct', busca: '', view: 'inicio', hidden: false, tema: 'claro', filtro: 'todas', alertas: { deficit: true, fila: true, receita: false } };
   const notes = [
     { dia: 'Hoje', hora: '08:12', ic: 'wallet', t: 'Déficit dos recursos livres aumentou', d: 'Subiu R$ 152.858 desde a leitura de 09/12.', tone: 'bad', novo: true },
     { dia: 'Hoje', hora: '07:40', ic: 'clock', t: 'Pagamentos parados há mais de 30 dias', d: '21 empenhos liquidados somam R$ 214.000.', tone: 'bad', novo: true },
@@ -240,11 +250,11 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
       <div class="head">
         <button class="who" data-go="perfil" aria-label="Abrir minha conta"><span class="avatar" aria-hidden="true">${iniciais}</span>
         <span class="hello"><strong>${saudacao()}, ${user.nome}</strong><small>Jacarezinho · até 09 dez</small></span></button>
-        <button class="round" aria-label="Buscar">${I('search')}</button>
+        <button class="round" data-go="busca" aria-label="Buscar">${I('search')}</button>
         <button class="round" data-go="notificacoes" aria-label="Notificações, ${notes.filter((n) => n.novo).length} novas">${I('bell')}${notes.some((n) => n.novo) ? '<span class="dot"></span>' : ''}</button>
       </div>
       <div class="balance">
-        <div class="peek-row"><small>Recursos livres</small><button class="peek" data-act="ocultar" aria-pressed="${S.hidden}" aria-label="${S.hidden ? 'Mostrar valores' : 'Ocultar valores'}">${I(S.hidden ? 'eyeoff' : 'eye')}</button></div>
+        <div class="peek-row"><span class="peek-wrap"><small>Recursos livres</small><button class="peek" data-act="ocultar" aria-pressed="${S.hidden}" aria-label="${S.hidden ? 'Mostrar valores' : 'Ocultar valores'}">${I(S.hidden ? 'eyeoff' : 'eye')}</button></span></div>
         <div class="num" data-roll>${S.hidden ? '••••••' : '−R$ 5.650.000<span>,00</span>'}</div>
         <span class="chip"><i></i>${S.hidden ? 'Déficit' : 'Déficit · subiu R$ 850 mil no mês'}</span>
       </div>
@@ -358,7 +368,35 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
     `;
   };
 
-  const views = { inicio, notificacoes, perfil, secretarias, secretaria };
+
+  // Busca geral: secretarias, telas e avisos num campo só. Vazia, mostra sugestões e atalhos.
+  const norm = (t) => t.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+  const TELAS = [
+    { t: 'Secretarias', d: 'Orçamento e saldo de cada secretaria', ic: 'building', go: 'secretarias', k: 'secretarias orcamento empenho saldo' },
+    { t: 'Notificações', d: 'Avisos e pendências', ic: 'bell', go: 'notificacoes', k: 'notificacoes avisos alertas pendencias' },
+    { t: 'Minha conta', d: 'Tema, alertas e ocultar valores', ic: 'user', go: 'perfil', k: 'conta perfil tema escuro claro ocultar valores alertas sair' },
+  ];
+  const SUGS = ['Saúde', 'ICMS', 'Pagamentos parados', 'Educação'];
+  const linha = (ic, t, d, dest) => `<li class="tap" data-go="${dest}"><span class="badge">${I(ic)}</span><span class="what"><strong>${t}</strong><small>${d}</small></span>${I('chev', 'chev')}</li>`;
+  const resultados = (q) => {
+    if (!q) return `
+      <section class="sec"><div class="sec-h"><h2>Buscas comuns</h2></div><div class="sugs">${SUGS.map((x) => `<button data-act="q:${x}">${x}</button>`).join('')}</div></section>
+      <section class="sec"><div class="sec-h"><h2>Atalhos</h2></div><ul class="list">${TELAS.map((x) => linha(x.ic, x.t, x.d, x.go)).join('')}</ul></section>`;
+    const secs = SECS.filter((d) => norm(d.nome).includes(q));
+    const telas = TELAS.filter((x) => norm(x.t + ' ' + x.k).includes(q));
+    const avisos = notes.filter((n) => norm(n.t + ' ' + n.d).includes(q));
+    if (!secs.length && !telas.length && !avisos.length) return `<div class="empty">${I('search')}<strong>Nada encontrado</strong><small>Tente o nome de uma secretaria, um imposto ou um aviso.</small></div>`;
+    return (secs.length ? `<section class="sec"><div class="sec-h"><h2>Secretarias</h2></div><ul class="list">${secs.map(secRow).join('')}</ul></section>` : '')
+      + (avisos.length ? `<section class="sec"><div class="sec-h"><h2>Avisos</h2></div><ul class="list">${avisos.map((n) => linha(n.ic, n.t, v(n.d), 'notificacoes')).join('')}</ul></section>` : '')
+      + (telas.length ? `<section class="sec"><div class="sec-h"><h2>Telas</h2></div><ul class="list">${telas.map((x) => linha(x.ic, x.t, x.d, x.go)).join('')}</ul></section>` : '');
+  };
+  const busca = () => `
+    <section class="hero" id="hero">
+      <div class="bar"><button class="round" data-go="${S.buscaFrom}" aria-label="Voltar">${I('back')}</button><h1>Buscar</h1><span class="spacer"></span></div>
+      <label class="search dark">${I('search')}<input id="q" type="search" placeholder="Secretaria, imposto, aviso…" value="${S.q.replace(/"/g, '&quot;')}" autocomplete="off" enterkeyhint="search"></label>
+    </section>
+    <div id="res">${resultados(norm(S.q))}</div>`;
+  const views = { inicio, notificacoes, perfil, secretarias, secretaria, busca };
   const tabs = [['inicio', 'Início', 'home'], ['secretarias', 'Secretarias', 'building'], ['financeiro', 'Financeiro', 'chart'], ['emendas', 'Emendas', 'flag'], ['perfil', 'Conta', 'user']];
   const view = document.getElementById('view'), nav = document.getElementById('tabs');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -381,14 +419,15 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
   }
   // Troca de tela em dois tempos: a atual some de leve (140 ms) e a nova entra devagar (460 ms), sem salto.
   let busy = false;
-  const INNER = ['notificacoes', 'secretaria'];
+  const INNER = ['notificacoes', 'secretaria', 'busca'];
   function go(dest) {
     const [to, param] = dest.split(':');
     if (!views[to] || (to === S.view && !param) || busy) return;
     if (to === 'secretaria') { S.sec = param; S.from = S.view; }
+    if (to === 'busca' && S.view !== 'secretaria') S.buscaFrom = S.view;
     const deeper = INNER.includes(to), back = INNER.includes(S.view) && !deeper;
     const shift = deeper ? 'translateX(14px)' : back ? 'translateX(-14px)' : 'translateY(8px)';
-    const swap = () => { S.view = to; scrollTo(0, 0); draw(shift); busy = false; roll(); };
+    const swap = () => { S.view = to; scrollTo(0, 0); draw(shift); busy = false; roll(); if (to === 'busca' && !S.q) view.querySelector('#q')?.focus({ preventScroll: true }); };
     if (calm.matches) return swap();
     busy = true;
     view.animate([{ opacity: 1 }, { opacity: 0, transform: deeper ? 'translateX(-6px)' : back ? 'translateX(6px)' : 'none' }],
@@ -417,6 +456,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
     if (a === 'ocultar') S.hidden = !S.hidden;
     if (a === 'alerta') S.alertas[p] = !S.alertas[p];
     if (a === 'filtro') S.filtro = p;
+    if (a === 'q') { S.q = p; const q = view.querySelector('#q'); if (q) q.value = p; return mostrarRes(); }
     if (a === 'ordem') { if (S.ordem !== p) { S.ordem = p; reordenar(); } return; }
     if (a === 'lidas') {
       if (!notes.some((n) => n.novo)) return toast('Nada novo para marcar');
@@ -437,7 +477,14 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
   }, true);
   addEventListener('click', (e) => { const el = e.target.closest('[data-go],[data-act]'); if (!el || Date.now() - handled < 800) return; act(el); }, true);
 
+  function mostrarRes() {
+    const res = view.querySelector('#res'); if (!res) return;
+    res.innerHTML = resultados(norm(S.q));
+    if (!calm.matches) res.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.22,1,.36,1)' });
+  }
+  let qTimer;
   view.addEventListener('input', (e) => {
+    if (e.target.id === 'q') { S.q = e.target.value; clearTimeout(qTimer); qTimer = setTimeout(mostrarRes, 120); return; }
     if (e.target.id !== 'busca') return;
     S.busca = e.target.value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
     const tmp = document.createElement('div'); tmp.innerHTML = secretarias();
