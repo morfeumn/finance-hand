@@ -23,6 +23,7 @@
   --dept: #2c2c2e; --dept-shadow: 0 0 0 .5px rgba(255, 255, 255, .08); --tabs: #1c1c1e; --pill: #fff; --pill-ink: #000; --switch-off: #3a3a3c; }
 * { box-sizing: border-box; min-width: 0; }
 html, body { margin: 0; }
+html { overflow-x: clip; }
 body { background: var(--page); color: var(--ink); font: 16px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter FH", system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip; transition: background .3s; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
@@ -153,6 +154,7 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .digitando span { width: 8px; height: 8px; border-radius: 50%; background: var(--ink2); animation: pula 1s ease-in-out infinite; }
 .digitando span:nth-child(2) { animation-delay: .15s; } .digitando span:nth-child(3) { animation-delay: .3s; }
 @keyframes pula { 0%, 60%, 100% { transform: none; opacity: .4; } 30% { transform: translateY(-5px); opacity: 1; } }
+#dock { position: fixed; left: 0; right: 0; bottom: 0; height: 0; z-index: 6; }
 .ai-input { position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 6; width: min(444px, calc(100% - 28px)); display: flex; gap: 8px; padding: 6px 6px 6px 18px; background: var(--tabs); border-radius: 999px; box-shadow: 0 6px 24px rgba(0, 0, 0, .14), 0 0 0 1px rgba(127, 127, 127, .12); }
 .ai-input input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 16px; color: var(--ink); }
 .mic { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--page); flex: none; }
@@ -285,6 +287,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
 <body class="opening">
 <div class="splash" id="splash" aria-hidden="true"><img src="marca/finance-hand-letreiro-branca.svg" alt=""></div>
 <main class="app" id="view"></main>
+<div id="dock"></div>
 <nav class="tabs" id="tabs" aria-label="Seções"></nav>
 
 <script>
@@ -721,7 +724,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
   }
   const views = { assistente, financeiro, arrecadacao, fila, execucao, fontes, indices, projecao, entender, inicio, notificacoes, perfil, secretarias, secretaria, busca };
   const tabs = [['inicio', 'Início', 'home'], ['secretarias', 'Secretarias', 'building'], ['assistente', 'Assistente', ''], ['financeiro', 'Financeiro', 'chart'], ['emendas', 'Emendas', 'flag']];
-  const view = document.getElementById('view'), nav = document.getElementById('tabs');
+  const view = document.getElementById('view'), nav = document.getElementById('tabs'), dock = document.getElementById('dock');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
   const roll = () => !calm.matches && !S.hidden && view.querySelectorAll('[data-roll]').forEach((el) => {
@@ -751,6 +754,9 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
   }
   function draw(anim = '') {
     view.innerHTML = views[S.view]();
+    const docado = view.querySelector('.ai-input'), tinha = !!dock.firstChild;
+    dock.replaceChildren(...(docado ? [docado] : []));
+    if (docado && !tinha && !calm.matches) docado.animate([{ opacity: 0, transform: 'translate(-50%, 24px)' }, { opacity: 1, transform: 'translate(-50%, 0)' }], { duration: 460, delay: 120, easing: EASE, fill: 'backwards' });
     pilula(true);
     document.body.classList.toggle('inner', INNER.includes(S.view));
     barra();
@@ -781,6 +787,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
     if (calm.matches) return swap();
     busy = true;
     barra(to);
+    if (dock.firstChild && to !== S.view) dock.firstChild.animate([{ opacity: 1 }, { opacity: 0, transform: 'translate(-50%, 16px)' }], { duration: 160, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
     view.animate([{ opacity: 1 }, { opacity: 0, transform: lado ? `translateX(${lado * -12}px)` : 'translateY(-4px)' }],
       { duration: 160, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' }).onfinish = swap;
   }
@@ -930,7 +937,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
     if (!calm.matches) res.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.22,1,.36,1)' });
   }
   let qTimer;
-  view.addEventListener('submit', (e) => { if (e.target.id !== 'ai-form') return; e.preventDefault(); const q = view.querySelector('#ai-q'); perguntar(q.value); q.value = ''; q.blur(); });
+  dock.addEventListener('submit', (e) => { if (e.target.id !== 'ai-form') return; e.preventDefault(); const q = dock.querySelector('#ai-q'); perguntar(q.value); q.value = ''; q.blur(); });
   view.addEventListener('input', (e) => {
     if (e.target.id === 'busca-fonte') { S.buscaFonte = e.target.value; const ul = view.querySelector('#lista-fontes'); ul.innerHTML = listaFontes(); return; }
     if (e.target.id === 'q') { S.q = e.target.value; clearTimeout(qTimer); qTimer = setTimeout(mostrarRes, 120); return; }
