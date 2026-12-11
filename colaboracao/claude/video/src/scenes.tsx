@@ -120,7 +120,7 @@ export const SceneGlitch: React.FC<{ f: number }> = ({ f }) => {
 };
 
 // ───────── 3 · Marca: mira em L trava, o letreiro se desenha (reticle-lock-on) ─────────
-export const BRAND_DUR = 130;
+export const BRAND_DUR = 137;
 export const SceneBrand: React.FC<{ f: number; tagline?: string; label?: boolean; fadeAt?: number }> = ({ f, tagline = '', label: showLabel = true, fadeAt }) => {
   const W = 1100, H = W * (35 / 263.6), CX = 960, CY = 500;
   const FLY0 = 2, FLY1 = 12, SH0 = 8, UNDER = 28, LOCK = 34;
@@ -285,7 +285,7 @@ export const SceneAssistant: React.FC<{ f: number }> = ({ f }) => {
 };
 
 // ───────── 7 · Claro → escuro: linha diagonal varre a tela (theme-switch-moves A) ─────────
-export const THEME_DUR = 150;
+export const THEME_DUR = 155;
 const T15 = Math.tan((15 * Math.PI) / 180);
 const World: React.FC<{ dark: boolean }> = ({ dark }) => (
   <div style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: 1080, background: dark ? '#000' : C.page }}>
@@ -298,7 +298,7 @@ const World: React.FC<{ dark: boolean }> = ({ dark }) => (
   </div>
 );
 export const SceneTheme: React.FC<{ f: number }> = ({ f }) => {
-  const S0 = 18, S1 = 82;
+  const S0 = 22, S1 = 86;
   const camT = ramp(f, 4, 34, EASE.smooth);
   const z = mix(1.5, 1, camT) + 0.02 * ramp(f, 40, THEME_DUR - 40, EASE.swift);
   const cx = mix(1250, 960, camT), cy = mix(400, 540, camT);

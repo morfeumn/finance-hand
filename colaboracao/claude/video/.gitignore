@@ -1,2 +1,4 @@
 node_modules/
 out/
+# trilhas ficam fora do repositório
+public/audio/*.mp3

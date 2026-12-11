@@ -2,7 +2,10 @@
 // Cartões: aurora-bloom-bg-flip, icon-performance-moves (attention-bounce), graze-face-tour,
 // card-stack, collab-cursor-moves (cast-ensemble). A animação da logo (SceneBrand) continua igual.
 import React from 'react';
-import { AbsoluteFill, Img, spring, staticFile } from 'remotion';
+import { AbsoluteFill, Img, OffthreadVideo, spring, staticFile } from 'remotion';
+import metaFin from '../public/clipes/financeiro.json';
+import metaUni from '../public/clipes/unidade.json';
+import metaAi from '../public/clipes/assistente.json';
 import { EASE, Grain, bezier, mix, ramp, softShadow } from './lib/Polish';
 import { C, FONT, PHONE_RATIO, Phone } from './parts';
 
@@ -87,10 +90,11 @@ const AppIcon: React.FC<{ size: number }> = ({ size }) => (
 );
 
 // ───────── 3 · Tela inicial: o ícone pula pedindo atenção, abre como app do iOS (attention-bounce) ─────────
-export const ICON_DUR = 146;
+export const ICON_DUR = 154;
 const ICON = 220, CXI = 960, GROUND = 820;
-const JUMPS = [{ start: 12, dur: 14, peak: 0.35 }, { start: 28, dur: 18, peak: 0.6 }, { start: 48, dur: 22, peak: 0.85 }, { start: 72, dur: 26, peak: 1.2 }];
-const LAND_FINAL = 98;
+// pousos nas batidas (140 BPM = 12,86 quadros): 26, 51, 77, 103
+const JUMPS = [{ start: 12, dur: 14, peak: 0.35 }, { start: 33, dur: 18, peak: 0.6 }, { start: 55, dur: 22, peak: 0.85 }, { start: 77, dur: 26, peak: 1.2 }];
+const LAND_FINAL = 103;
 const body = (f: number) => {
   let y = 0, v = 0, sq = 0;
   JUMPS.forEach((j, ji) => {
@@ -121,12 +125,12 @@ export const SceneIcon: React.FC<{ f: number }> = ({ f }) => {
   const { y, v, sq } = body(f);
   const stretch = Math.abs(v) * 0.1 * (y > 0 ? 1 : 0);
   const sx = 1 + sq - stretch * 0.5, sy = 1 - sq + stretch, lift = y / (1.2 * ICON);
-  const zoom = 1 + 0.015 * ramp(f, 0, 72, EASE.smooth) + 0.065 * ramp(f, 72, 18, EASE.smooth);
+  const zoom = 1 + 0.015 * ramp(f, 0, 72, EASE.smooth) + 0.065 * ramp(f, 77, 18, EASE.smooth);
   const defocus = ramp(f, 30, 66, EASE.swift);
-  const badge = f >= 100 ? springAt(f, 100, { damping: 11, stiffness: 260 }) : 0;
-  const banner = f >= 104 ? springAt(f, 104, { damping: 20, stiffness: 160 }) : 0;
+  const badge = f >= 103 ? springAt(f, 103, { damping: 11, stiffness: 260 }) : 0;
+  const banner = f >= 116 ? springAt(f, 116, { damping: 20, stiffness: 160 }) : 0;
   // toque + abertura do app (escala do ícone até cobrir a tela, mola sem quique)
-  const TAP = 128;
+  const TAP = 129;
   const press = f >= TAP - 4 && f < TAP + 2 ? 0.92 : 1;
   const open = f >= TAP ? springAt(f, TAP, { damping: 26, stiffness: 140 }) : 0;
   const cover = mix(1, 7.2, open);
@@ -173,12 +177,12 @@ export const SceneIcon: React.FC<{ f: number }> = ({ f }) => {
 };
 
 // ───────── 4 · Câmera rasante sobre a Visão geral; blocos pairam e pousam (graze-face-tour) ─────────
-export const GRAZE_DUR = 165;
+export const GRAZE_DUR = 154;
 const SC = 2.4; // px de vídeo por px CSS da captura
 const PIECES = [
-  { x: 8, y: 8, w: 374, h: 546, fill: '#efeff1', land: 0.3 },
-  { x: 8, y: 554, w: 374, h: 218, fill: '#efeff1', land: 0.55 },
-  { x: 8, y: 772, w: 374, h: 324, fill: '#efeff1', land: 0.78 },
+  { x: 8, y: 8, w: 374, h: 546, fill: '#efeff1', land: 0.25 },
+  { x: 8, y: 554, w: 374, h: 218, fill: '#efeff1', land: 0.5 },
+  { x: 8, y: 772, w: 374, h: 324, fill: '#efeff1', land: 0.75 },
 ];
 const easeFall = bezier(0.5, 0.05, 0.6, 1);
 const liftOf = (t: number, land: number, H = 150) => (1 - easeFall(clamp01((t - (land - 0.3)) / 0.3))) * H;
@@ -223,21 +227,21 @@ export const SceneGraze: React.FC<{ f: number }> = ({ f }) => {
 };
 
 // ───────── 5 · Telas do Financeiro em pilha, depois em leque (card-stack) ─────────
-export const STACK_DUR = 156;
+export const STACK_DUR = 154;
 const STACK = ['claro-arrecadacao', 'claro-fila', 'claro-execucao', 'claro-financeiro', 'claro-indices', 'claro-projecao', 'escuro-financeiro'];
 const N = 7, CW = 300, CH = CW * PHONE_RATIO, CX = 960, CY = 660, FEAT = 3;
 const START = Array.from({ length: N }, (_, i) => EASE.out(i / (N - 1)) * 36 - 4);
 const inAt = (f: number, i: number) => (f < START[i] ? 0 : springAt(f, START[i], { damping: 13, stiffness: 150 }));
 export const SceneStack: React.FC<{ f: number }> = ({ f }) => {
   const dip = START.reduce((d, s) => d + Math.sin(clamp01((f - s - 6) / 9) * Math.PI) * 5, 0);
-  const squeeze = 1 - 0.02 * Math.sin(clamp01((f - 62) / 10) * Math.PI);
-  const fan = f < 68 ? 0 : springAt(f, 68, { damping: 20, stiffness: 95 });
+  const squeeze = 1 - 0.02 * Math.sin(clamp01((f - 58) / 10) * Math.PI);
+  const fan = f < 64 ? 0 : springAt(f, 64, { damping: 20, stiffness: 95 });
   const cam = mix(mix(1, 1.04, ramp(f, 0, 64, EASE.smooth)), 0.84, ramp(f, 64, 42, EASE.smooth)) * mix(1, 1.017, ramp(f, 122, 34, EASE.smooth));
-  const lift = ramp(f, 102, 18, EASE.overshoot);
+  const lift = ramp(f, 103, 18, EASE.overshoot);
   return (
     <AbsoluteFill style={{ background: C.page, overflow: 'hidden' }}>
       <AbsoluteFill style={{ background: 'radial-gradient(ellipse 60% 50% at 50% 10%, #ffffff 0%, rgba(255,255,255,0) 70%)' }} />
-      <Say f={f} at={100} x={90} y={80} size={72} color={C.ink} align="center" text="O Financeiro inteiro numa aba só." />
+      <Say f={f} at={103} x={90} y={80} size={72} color={C.ink} align="center" text="O Financeiro inteiro numa aba só." />
       <AbsoluteFill style={{ transform: `scale(${cam})`, transformOrigin: `${CX}px ${CY + 160}px` }}>
         <div style={{ position: 'absolute', left: CX - mix(240, 860, fan) / 2, top: CY + CH / 2 - 30 + dip, width: mix(240, 860, fan), height: 70, borderRadius: '50%', background: 'radial-gradient(ellipse at center, rgba(20,20,40,0.22) 0%, rgba(20,20,40,0) 70%)' }} />
         {STACK.map((src, i) => {
@@ -264,12 +268,12 @@ export const SceneStack: React.FC<{ f: number }> = ({ f }) => {
 };
 
 // ───────── 6 · Etiquetas das secretarias passeiam sobre a tela (collab-cursor-moves, cast-ensemble) ─────────
-export const CURSOR_DUR = 156;
+export const CURSOR_DUR = 154;
 const CAST = [
-  { name: 'Gabinete', color: '#6a4cff', delay: 2, from: [-560, -320], home: [-300, -270], phase: 0.3, gather: [-270, -190] },
-  { name: 'Finanças', color: '#2fb867', delay: 7, from: [560, -320], home: [300, -220], phase: 1.7, gather: [270, -140] },
-  { name: 'Saúde', color: '#ff5a4e', delay: 11, from: [-560, 380], home: [-300, 220], phase: 3.1, gather: [-270, 140] },
-  { name: 'Educação', color: '#ff9f0a', delay: 16, from: [560, 380], home: [300, 260], phase: 4.4, gather: [270, 180] },
+  { name: 'Gabinete', color: '#6a4cff', delay: 0, from: [-560, -320], home: [-300, -270], phase: 0.3, gather: [-270, -190] },
+  { name: 'Finanças', color: '#2fb867', delay: 13, from: [560, -320], home: [300, -220], phase: 1.7, gather: [270, -140] },
+  { name: 'Saúde', color: '#ff5a4e', delay: 26, from: [-560, 380], home: [-300, 220], phase: 3.1, gather: [-270, 140] },
+  { name: 'Educação', color: '#ff9f0a', delay: 39, from: [560, 380], home: [300, 260], phase: 4.4, gather: [270, 180] },
 ];
 const Pointer: React.FC<{ color: string }> = ({ color }) => (
   <svg width={44} height={50} viewBox="0 0 22 25" style={{ position: 'absolute', left: -4, top: -4, filter: 'drop-shadow(0 3px 5px rgba(0,0,0,0.25))' }}>
@@ -279,7 +283,7 @@ const Pointer: React.FC<{ color: string }> = ({ color }) => (
 export const SceneCursors: React.FC<{ f: number }> = ({ f }) => {
   const PX = 1340, PY = 540, W = 420, Hs = W * PHONE_RATIO;
   const enter = springAt(f, 0, { damping: 22, stiffness: 120 });
-  const gather = ramp(f, 98, 28, EASE.smooth);
+  const gather = ramp(f, 103, 28, EASE.smooth);
   const cam = 1 + 0.04 * ramp(f, 0, CURSOR_DUR, EASE.smooth);
   return (
     <AbsoluteFill style={{ background: C.page, overflow: 'hidden' }}>
@@ -310,20 +314,20 @@ export const SceneCursors: React.FC<{ f: number }> = ({ f }) => {
 };
 
 // ───────── 7 · Assistente: as mensagens entram de cima para baixo como no iMessage ─────────
-export const AI2_DUR = 165;
+export const AI2_DUR = 154;
 export const SceneAssistant2: React.FC<{ f: number }> = ({ f }) => {
   const W = 430, Hs = W * PHONE_RATIO, PX = 1240;
   const enter = springAt(f, 0, { damping: 22, stiffness: 120 });
-  const q = f >= 34 ? springAt(f, 34, { damping: 18, stiffness: 180 }) : 0;
-  const a = f >= 62 ? springAt(f, 62, { damping: 18, stiffness: 140 }) : 0;
-  const rest = f >= 96 ? springAt(f, 96, { damping: 24, stiffness: 120 }) : 0;
+  const q = f >= 35 ? springAt(f, 35, { damping: 18, stiffness: 180 }) : 0;
+  const a = f >= 60 ? springAt(f, 60, { damping: 18, stiffness: 140 }) : 0;
+  const rest = f >= 86 ? springAt(f, 86, { damping: 24, stiffness: 120 }) : 0;
   const bottom = 0.355 + 0.06 * q + 0.24 * a + 0.345 * rest; // fração da tela revelada
   return (
     <AbsoluteFill style={{ background: '#0a0a0e', overflow: 'hidden' }}>
       <AbsoluteFill style={{ background: `radial-gradient(ellipse 40% 55% at 64% 50%, rgba(106,76,255,${0.35 * enter}) 0%, rgba(56,163,255,0.08) 45%, rgba(0,0,0,0) 75%)` }} />
       <div style={{ position: 'absolute', inset: 0, transform: `translateY(${(1 - enter) * 160}px)`, opacity: enter }}>
         <Phone src="telas/claro-assistente.png" w={W} style={{ left: PX - W / 2 - W * 0.035, top: 540 - Hs / 2 - W * 0.035 }}>
-          {f >= 34 && (
+          {f >= 35 && (
             <div style={{ position: 'absolute', inset: 0, clipPath: `inset(0 0 ${(1 - Math.min(1, bottom)) * 100}% 0)` }}>
               <Img src={staticFile('telas/claro-assistente-resposta.png')} style={{ width: W, height: Hs, display: 'block' }} />
             </div>
@@ -334,3 +338,41 @@ export const SceneAssistant2: React.FC<{ f: number }> = ({ f }) => {
     </AbsoluteFill>
   );
 };
+
+// ───────── Closes: gravações reais do protótipo, câmera perto, indicador de toque do iOS ─────────
+export const CLOSE_DUR = 154;
+type Meta = { taps: { t: number; x: number; y: number }[] };
+const Close: React.FC<{ f: number; clip: string; meta: Meta; from: number; text: string; sub?: string; dark?: boolean }> = ({ f, clip, meta, from, text, sub, dark }) => {
+  const W = 500, Hs = W * PHONE_RATIO, B = W * 0.035, PX = 1270, PY = 560;
+  const t = from + f / 30;
+  const enter = springAt(f, 0, { damping: 24, stiffness: 140 });
+  // câmera vai suavemente até o último toque
+  const past = meta.taps.filter((p) => p.t <= t + 0.25);
+  const tgt = past.length ? past[past.length - 1] : { x: 0.5, y: 0.35 };
+  const prev = past.length > 1 ? past[past.length - 2] : { x: 0.5, y: 0.35 };
+  const k = past.length ? ramp(t, past[past.length - 1].t - 0.25, 0.6, EASE.smooth) : 1;
+  const fx = mix(prev.x, tgt.x, k), fy = mix(prev.y, tgt.y, k);
+  const z = 1.12 + 0.04 * ramp(f, 0, CLOSE_DUR, EASE.smooth);
+  const ox = (0.5 - fx) * W * 0.35, oy = (0.42 - fy) * Hs * 0.45;
+  return (
+    <AbsoluteFill style={{ background: dark ? '#0a0a0e' : C.page, overflow: 'hidden' }}>
+      {dark && <AbsoluteFill style={{ background: 'radial-gradient(ellipse 40% 55% at 66% 50%, rgba(106,76,255,0.3) 0%, rgba(0,0,0,0) 75%)' }} />}
+      <div style={{ position: 'absolute', left: PX - W / 2 - B, top: PY - Hs / 2 - B, transform: `translate(${ox}px, ${oy + (1 - enter) * 200}px) scale(${z})`, transformOrigin: '50% 40%', opacity: enter }}>
+        <Phone src="telas/claro-inicio.png" w={W} style={{ left: 0, top: 0 }}>
+          <OffthreadVideo src={staticFile(`clipes/${clip}.mp4`)} startFrom={Math.round(from * 30)} muted style={{ position: 'absolute', inset: 0, width: W, height: Hs }} />
+          {meta.taps.map((p, i) => {
+            const d = (t - p.t) * 30;
+            if (d < -4 || d > 18) return null;
+            const a = d < 0 ? ramp(d, -4, 4, EASE.out) : 1 - ramp(d, 4, 14, EASE.out);
+            const s = d < 0 ? mix(1.4, 1, ramp(d, -4, 4, EASE.out)) : mix(1, 0.85, ramp(d, 0, 4, EASE.out)) + 0.4 * ramp(d, 4, 14, EASE.out);
+            return <div key={i} style={{ position: 'absolute', left: p.x * W - 34, top: p.y * Hs - 34, width: 68, height: 68, borderRadius: 34, background: 'rgba(120,120,128,0.42)', border: '2px solid rgba(255,255,255,0.7)', opacity: a, transform: `scale(${s})` }} />;
+          })}
+        </Phone>
+      </div>
+      <Say f={f} at={10} x={120} y={400} size={64} width={620} color={dark ? '#fff' : C.ink} subColor={dark ? undefined : C.ink2} text={text} sub={sub} />
+    </AbsoluteFill>
+  );
+};
+export const CloseFin: React.FC<{ f: number }> = ({ f }) => <Close f={f} clip="financeiro" meta={metaFin as Meta} from={4.9} text="Arrecadação por dia, mês ou ano." sub="Um toque troca o gráfico." />;
+export const CloseUni: React.FC<{ f: number }> = ({ f }) => <Close f={f} clip="unidade" meta={metaUni as Meta} from={4.5} text="Troque a unidade." sub="Os números acompanham." />;
+export const CloseAi: React.FC<{ f: number }> = ({ f }) => <Close f={f} clip="assistente" meta={metaAi as Meta} from={4.9} dark text="Pergunte em português." sub="A resposta já traz os valores." />;
