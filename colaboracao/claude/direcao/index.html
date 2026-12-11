@@ -139,11 +139,15 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .sub li { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
 .sub li + li { border-top: 1px solid var(--line); }
 .etapas li { align-items: flex-start; }
-.passo { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--ink); color: var(--page); font-size: 14px; font-weight: 600; margin-top: 2px; }
+.passo { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--ink); color: #fff; font-size: 14px; font-weight: 600; margin-top: 2px; }
 .etapas .prog { display: block; width: 100%; margin-top: 8px; }
-.etapas .prog i { background: var(--ink); }
-.tag { display: inline-block; padding: 1px 8px; border-radius: 8px; font-size: 12px; font-weight: 600; background: var(--line); color: var(--ink); margin-right: 4px; }
+.etapas .prog i { background: var(--c); transform-origin: left; animation: enche .9s cubic-bezier(.22,1,.36,1) both; }
+.etapas .passo { background: var(--c); color: #fff; }
+.etapas .e0 { --c: #8e8e93; } .etapas .e1 { --c: #0a84ff; } .etapas .e2 { --c: #5e5ce6; } .etapas .e3 { --c: var(--gain); }
+.etapas .e1 .amt small { color: #0a84ff; } .etapas .e2 .amt small { color: #5e5ce6; } .etapas .e3 .amt small { color: var(--gain-ink); }
+.tag { display: inline-block; padding: 2px 9px; border-radius: 8px; font-size: 12px; font-weight: 600; background: rgba(47, 184, 103, .16); color: var(--gain-ink); margin-right: 8px; }
 .tag.livre { background: var(--ink); color: var(--page); }
+#lista-fontes .what small { display: flex; align-items: center; flex-wrap: wrap; row-gap: 4px; margin-top: 4px; }
 .explica.small { font-size: 15px; color: var(--ink2); margin-top: 6px; }
 .indices li { align-items: flex-start; padding: 14px 0; }
 .meter { position: relative; display: block; height: 10px; margin: 12px 0 8px; border-radius: 5px; background: var(--line); }
@@ -587,7 +591,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
       <div class="count"><small>Já pago do orçamento do ano</small><strong data-roll>${pc(MUN.pago / MUN.orc * 100)}</strong><div class="track"><i style="width:${MUN.pago / MUN.orc * 100}%"></i></div><small>${v(mi(MUN.pago))} de ${v(mi(MUN.orc))}</small></div>
     </section>
     <section class="sec"><div class="sec-h"><h2>Caminho do dinheiro</h2></div><p class="hint top">Todo gasto passa por estas etapas, nesta ordem.</p><ul class="list etapas">
-      ${et.map(([t, x, d], i) => `<li><span class="passo">${i + 1}</span><span class="what"><strong>${t}</strong><small>${d}</small><span class="prog"><i style="width:${x / MUN.orc * 100}%"></i></span></span><span class="amt"><strong>${v(mi(x))}</strong><small>${pc(x / MUN.orc * 100)}</small></span></li>`).join('')}
+      ${et.map(([t, x, d], i) => `<li class="e${i}"><span class="passo">${i + 1}</span><span class="what"><strong>${t}</strong><small>${d}</small><span class="prog"><i style="width:${x / MUN.orc * 100}%"></i></span></span><span class="amt"><strong>${v(mi(x))}</strong><small>${pc(x / MUN.orc * 100)}</small></span></li>`).join('')}
     </ul></section>
     <section class="sec"><div class="sec-h"><h2>Ainda falta</h2></div><ul class="list">
       <li><span class="what"><strong>Saldo para empenhar</strong><small>orçamento ainda livre</small></span><span class="amt"><strong>${v(mi(MUN.orc - MUN.emp))}</strong></span></li>
