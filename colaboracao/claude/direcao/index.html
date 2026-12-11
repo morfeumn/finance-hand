@@ -274,13 +274,14 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
 .tabs button:active svg { transform: scale(.92); }
 .tab-pill { position: absolute; top: 5px; left: 0; height: 56px; width: 0; border-radius: 27px; background: var(--pill); z-index: -1; transition: transform .46s cubic-bezier(.22,1,.36,1), width .46s cubic-bezier(.22,1,.36,1), opacity .3s ease; }
 .tabs .ai { position: relative; padding: 0; display: block; }
-.tabs .ai .hump { position: absolute; left: 50%; top: -29px; width: 124px; height: 25px; margin-left: -62px; overflow: visible; pointer-events: none; filter: drop-shadow(0 -3px 5px rgba(0, 0, 0, .06)); }
+.tabs .ai .hump { position: absolute; left: 50%; top: -32px; width: 124px; height: 28px; margin-left: -62px; overflow: visible; pointer-events: none; filter: drop-shadow(0 -3px 5px rgba(0, 0, 0, .06)); }
 .tabs .ai .hump path:first-child { fill: var(--tabs); }
 .tabs .ai .hump path:last-child { fill: none; stroke: rgba(127, 127, 127, .16); stroke-width: 1; }
-.tabs .ai .orb { display: block; position: absolute; left: 50%; top: -23px; width: 62px; height: 62px; margin-left: -31px; box-shadow: 0 4px 14px rgba(70, 50, 210, .4); animation: respira-p 3.2s ease-in-out infinite; }
+.tabs .ai .orb { display: block; position: absolute; left: 50%; top: -25px; width: 58px; height: 58px; margin-left: -29px; box-shadow: 0 4px 14px rgba(70, 50, 210, .4); animation: respira-p 3.2s ease-in-out infinite; }
 @keyframes respira-p { 50% { transform: scale(1.04); } }
+.tabs .ai .ai-l { position: absolute; left: 0; right: 0; top: 35px; text-align: center; }
 .tabs .ai:active .orb { transform: scale(.94); }
-@media (max-width: 360px) { .tabs { width: calc(100% - 16px); padding: 5px 3px; grid-template-columns: 1fr 1fr 60px 1fr 1fr; } .tabs button { font-size: 10px; } .tabs .ai .orb { width: 56px; height: 56px; margin-left: -28px; top: -19px; } .tabs .ai .hump { transform: scale(.92); transform-origin: 50% 100%; } }
+@media (max-width: 360px) { .tabs { width: calc(100% - 16px); padding: 5px 3px; grid-template-columns: 1fr 1fr 60px 1fr 1fr; } .tabs button { font-size: 10px; } .tabs .ai .orb { width: 54px; height: 54px; margin-left: -27px; top: -22px; } .tabs .ai .hump { transform: scale(.92); transform-origin: 50% 100%; } }
 @media (prefers-reduced-motion: reduce) { .chip, .chip i { animation: none; } .odo-c { animation: none; } }
 </style>
 </head>
@@ -740,7 +741,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
   const tabDe = (vw) => vw === 'assistente' ? null : ['arrecadacao', 'fila', 'execucao', 'fontes', 'indices', 'projecao'].includes(vw) ? 'financeiro' : vw === 'entender' ? 'inicio' : vw === 'secretaria' ? tabDe(S.from) : vw === 'busca' ? tabDe(S.buscaFrom) : tabs.some(([k]) => k === vw) ? vw : null;
   function barra(alvo = S.view) {
     if (!nav.querySelector('.tab-pill')) {
-      nav.innerHTML = '<i class="tab-pill" aria-hidden="true"></i>' + tabs.map(([k, l, ic]) => k === 'assistente' ? `<button class="ai" data-go="${k}" aria-label="${l}"><svg class="hump" viewBox="-62 -24 124 25" aria-hidden="true"><path d="M-62 0 C-50 0 -37 0 -31.6 -6.3 A37 37 0 0 1 31.6 -6.3 C37 0 50 0 62 0 V1 H-62 Z"/><path d="M-62 0 C-50 0 -37 0 -31.6 -6.3 A37 37 0 0 1 31.6 -6.3 C37 0 50 0 62 0"/></svg><span class="orb" aria-hidden="true"></span></button>` : `<button data-go="${k}" aria-label="${l}">${I(ic)}<span>${l}</span></button>`).join('');
+      nav.innerHTML = '<i class="tab-pill" aria-hidden="true"></i>' + tabs.map(([k, l, ic]) => k === 'assistente' ? `<button class="ai" data-go="${k}" aria-label="${l}"><svg class="hump" viewBox="-62 -27 124 28" aria-hidden="true"><path d="M-62 0 C-50 0 -37 0 -31.5 -6.3 A35 35 0 0 1 31.5 -6.3 C37 0 50 0 62 0 V1 H-62 Z"/><path d="M-62 0 C-50 0 -37 0 -31.5 -6.3 A35 35 0 0 1 31.5 -6.3 C37 0 50 0 62 0"/></svg><span class="orb" aria-hidden="true"></span><span class="ai-l" aria-hidden="true">${l}</span></button>` : `<button data-go="${k}" aria-label="${l}">${I(ic)}<span>${l}</span></button>`).join('');
     }
     const btns = [...nav.querySelectorAll('button')], antes = btns.map((b) => b.getBoundingClientRect().left);
     const t = tabDe(alvo), atual = btns.find((b) => b.dataset.go === t) || btns.find((b) => b.hasAttribute('aria-current'));
