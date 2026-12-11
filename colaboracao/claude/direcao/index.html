@@ -126,12 +126,12 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .tabs button[aria-current] { padding: 0 15px; }
 .tabs .ai { padding: 0 4px; }
 .tabs .ai .orb { display: block; }
-.orb { position: relative; display: block; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; isolation: isolate; box-shadow: 0 0 14px rgba(122, 92, 255, .5), 0 0 4px rgba(47, 214, 255, .5); animation: respira 3.2s ease-in-out infinite; }
-.orb::before { content: ''; position: absolute; inset: -25%; background: conic-gradient(#ff4fd8, #7a5cff, #2fd6ff, #4dffb8, #ffd24d, #ff4fd8); filter: blur(4px); animation: gira 5s linear infinite; }
-.orb::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 50% 42%, rgba(255, 255, 255, .9) 0 14%, rgba(255, 255, 255, .25) 38%, transparent 66%); }
+.orb { position: relative; display: block; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; isolation: isolate; box-shadow: 0 0 14px rgba(106, 76, 255, .55), 0 0 4px rgba(79, 125, 255, .5); animation: respira 3.2s ease-in-out infinite; }
+.orb::before { content: ''; position: absolute; inset: -25%; background: conic-gradient(#2a1fb8, #6a4cff, #a77bff, #4f7dff, #2fa8ff, #3d2fd6, #8a5cff, #2a1fb8); filter: blur(4px); animation: gira 5s linear infinite; }
+.orb::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 50% 42%, rgba(230, 225, 255, .75) 0 12%, rgba(190, 180, 255, .22) 38%, transparent 66%); }
 @keyframes gira { to { transform: rotate(1turn); } }
 @keyframes respira { 50% { transform: scale(1.06); box-shadow: 0 0 22px rgba(122, 92, 255, .7), 0 0 8px rgba(47, 214, 255, .6); } }
-.orb.big { width: 120px; height: 120px; margin: 6px auto 18px; box-shadow: 0 0 50px rgba(122, 92, 255, .55), 0 0 18px rgba(47, 214, 255, .5); }
+.orb.big { width: 120px; height: 120px; margin: 6px auto 18px; box-shadow: 0 0 50px rgba(106, 76, 255, .6), 0 0 18px rgba(79, 125, 255, .5); }
 .orb.big::before { filter: blur(10px); }
 .orb.pensando::before { animation-duration: 1.2s; }
 .orb.pensando { animation-duration: 1s; }
