@@ -122,6 +122,43 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .tabs button { display: flex; align-items: center; gap: 6px; height: 48px; padding: 0 14px; border-radius: 999px; color: var(--ink2); font-size: 13px; font-weight: 500; }
 .tabs button svg { width: 21px; height: 21px; }
 .tabs { isolation: isolate; }
+.count strong.in { color: #7ee2a8; } .count strong.out { color: #ff8a80; }
+.hero .filters.seg { margin-top: 18px; }
+.bars { display: flex; align-items: flex-end; gap: 5px; height: 150px; padding-top: 8px; }
+.bars span { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; }
+.bars i { width: 100%; height: var(--h); min-height: 3px; border-radius: 6px 6px 3px 3px; background: var(--ink); transform-origin: bottom; animation: cresce .7s cubic-bezier(.22,1,.36,1) var(--a) both; }
+.bars i.now { background: var(--line); }
+.bars small { font-size: 11px; color: var(--ink2); }
+@keyframes cresce { from { transform: scaleY(0); } }
+.hint.top { margin: -4px 0 6px; }
+.grupos > li.grupo { display: block; padding: 0; }
+.g-h { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; text-align: left; }
+.g-h .chev { transition: transform .35s cubic-bezier(.22,1,.36,1); }
+.g-h[aria-expanded=true] .chev { transform: rotate(180deg); }
+.sub { list-style: none; margin: 0 0 10px; padding: 4px 14px; border-radius: 16px; background: var(--card); overflow: hidden; }
+.sub li { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+.sub li + li { border-top: 1px solid var(--line); }
+.etapas li { align-items: flex-start; }
+.passo { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--ink); color: var(--page); font-size: 14px; font-weight: 600; margin-top: 2px; }
+.etapas .prog { display: block; width: 100%; margin-top: 8px; }
+.etapas .prog i { background: var(--ink); }
+.tag { display: inline-block; padding: 1px 8px; border-radius: 8px; font-size: 12px; font-weight: 600; background: var(--line); color: var(--ink); margin-right: 4px; }
+.tag.livre { background: var(--ink); color: var(--page); }
+.explica.small { font-size: 15px; color: var(--ink2); margin-top: 6px; }
+.indices li { align-items: flex-start; padding: 14px 0; }
+.meter { position: relative; display: block; height: 10px; margin: 12px 0 8px; border-radius: 5px; background: var(--line); }
+.meter i { position: absolute; inset: 0 auto 0 0; border-radius: 5px; transform-origin: left; animation: enche .9s cubic-bezier(.22,1,.36,1) both; }
+.meter.good i { background: var(--gain); } .meter.warn i { background: var(--warn); } .meter.bad i { background: var(--loss); }
+.meter b { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1px; border-radius: 2px; background: var(--ink); }
+.meter b.lim { background: var(--loss-ink); }
+@keyframes enche { from { transform: scaleX(0); } }
+.estado { font-weight: 600; }
+.what small.estado.good { color: var(--gain-ink); } .what small.estado.warn { color: var(--warn); } .what small.estado.bad { color: var(--loss-ink); }
+.count strong { white-space: nowrap; font-size: clamp(30px, 10.5vw, 44px); }
+.key.mark { width: 3px; height: 14px; border-radius: 2px; background: var(--ink); }
+.list li.destaque { background: var(--card); border-radius: 16px; padding: 12px 14px; margin: 4px -14px; border-top: 0; }
+.list li.destaque + li { border-top: 0; }
+@media (prefers-reduced-motion: reduce) { .bars i, .meter i { animation: none; } }
 .chip.ok { border-color: rgba(47, 184, 103, .55); color: #a8ecc4; animation: none; }
 .explica { margin: 0 0 10px; font-size: 16px; line-height: 1.5; color: var(--ink); }
 .list li.total { border-top: 2px solid var(--ink); }
@@ -203,6 +240,12 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
 <script>
 {
   const P = {
+    pie: '<path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z"/><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/>',
+    scale: '<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>',
+    trend: '<path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/>',
+    layers: '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>',
+    receipt: '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 0 0 4H8"/><path d="M12 17.5v-11"/>',
+    chevdown: '<path d="m6 9 6 6 6-6"/>',
     bell: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
     search: '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
     up: '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>', down: '<path d="M17 7 7 17"/><path d="M17 17H7V7"/>',
@@ -241,7 +284,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
   const iniciais = nome.split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
   const saudacao = () => { const h = new Date().getHours(); return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'; };
 
-  const S = { unid: 'pref', q: '', buscaFrom: 'inicio', sec: 'adm', from: 'secretarias', ordem: 'pct', busca: '', view: 'inicio', hidden: false, tema: 'claro', filtro: 'todas', alertas: { deficit: true, fila: true, receita: false } };
+  const S = { arrPer: 'ano', filaFonte: 'livres', abertos: {}, buscaFonte: '', unid: 'pref', q: '', buscaFrom: 'inicio', sec: 'adm', from: 'secretarias', ordem: 'pct', busca: '', view: 'inicio', hidden: false, tema: 'claro', filtro: 'todas', alertas: { deficit: true, fila: true, receita: false } };
   const notes = [
     { dia: 'Hoje', hora: '08:12', ic: 'wallet', t: 'Déficit dos recursos livres aumentou', d: 'Subiu R$ 152.858 desde a leitura de 09/12.', tone: 'bad', novo: true },
     { dia: 'Hoje', hora: '07:40', ic: 'clock', t: 'Pagamentos parados há mais de 30 dias', d: '21 empenhos liquidados somam R$ 214.000.', tone: 'bad', novo: true },
@@ -454,7 +497,127 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
       <li><span class="badge">${I('up')}</span><span class="what"><strong>Saiu</strong><small>pagamentos feitos</small></span><span class="amt"><strong class="bad">${v('−' + brl(u.out))}</strong></span></li>
       <li class="total"><span class="what"><strong>Resultado do mês</strong><small>${neg ? (u.mes < 0 ? 'o déficit aumentou' : 'o déficit diminuiu') : (u.mes < 0 ? 'a sobra diminuiu' : 'a sobra aumentou')}</small></span><span class="amt"><strong class="${u.mes < 0 ? 'bad' : 'good'}">${v((u.mes < 0 ? '−' : '+') + brl(Math.abs(u.mes)))}</strong></span></li>
     </ul></section>`; };
-  const views = { entender, inicio, notificacoes, perfil, secretarias, secretaria, busca };
+
+  // ---------------- Financeiro ----------------
+  // Números do município (fictícios). A pagar = liquidado e ainda não pago, separado por idade na fila.
+  const MUN = { orc: 355200000, emp: 263800000, liq: 250120000, pago: 244900000, arrec: 288100000, prev: 364700000 };
+  const FILA = {
+    livres: { faixas: [['Há mais de 30 dias', 214000, 'bad'], ['Entre 21 e 30 dias', 818000, ''], ['Até 20 dias', 2434000, '']],
+      grupos: [['29/10', 42, 132000, [['Edm Consultoria e Gestão', 'Administração', 132000]]], ['05/11', 35, 82000, [['Construtora Arquitetura e Construção', 'Desenvolvimento Urbano', 51000], ['Nick Network Ltda', 'Administração', 31000]]],
+        ['11/11', 29, 818000, [['Instituto Nacional do Seguro Social', 'Educação', 512000], ['F.G.T.S.', 'Saúde', 306000]]], ['24/11', 16, 2434000, [['Companhia de Energia', 'Desenvolvimento Urbano', 1460000], ['Promefarma Representações', 'Saúde', 974000]]]] },
+    vinculados: { faixas: [['Há mais de 30 dias', 92000, 'bad'], ['Entre 21 e 30 dias', 540000, ''], ['Até 20 dias', 1122000, '']],
+      grupos: [['03/11', 37, 92000, [['Pavimentadora Norte Pioneiro', 'Desenvolvimento Urbano', 92000]]], ['12/11', 28, 540000, [['Distribuidora de Medicamentos', 'Saúde', 340000], ['Merenda Escolar Paraná', 'Educação', 200000]]],
+        ['27/11', 13, 1122000, [['Transporte Escolar Rota Sul', 'Educação', 702000], ['Laboratório Análises Clínicas', 'Saúde', 420000]]]] },
+  };
+  const RECEITAS = [['Cota-parte do FPM', .168, 83], ['Cota-parte do ICMS', .124, 77], ['Transferências do Fundeb', .121, 92], ['ISS', .09, 104], ['IPTU', .062, 98], ['Transferências do SUS', .058, 88]];
+  const MESES = [['jan', .089], ['fev', .092], ['mar', .122], ['abr', .066], ['mai', .095], ['jun', .083], ['jul', .087], ['ago', .089], ['set', .081], ['out', .084], ['nov', .085], ['dez', .007]];
+  const FONTES = [['Recursos livres da prefeitura', 'Livre', 7030000, 85], ['Convênio estadual: pavimentação de vias', 'Vinculado', 3840000, 0], ['Convênio estadual: drenagem e galerias', 'Vinculado', 2450000, 0],
+    ['Convênio federal: construção de creche', 'Vinculado', 2270000, 5], ['Fundo Municipal de Inovação', 'Vinculado', 1990000, 0], ['Fundeb: salário dos profissionais da educação', 'Vinculado', 1490000, 89],
+    ['Educação: parte dos impostos (mínimo 25%)', 'Vinculado', 320000, 94], ['Emenda parlamentar: compra de máquinas', 'Vinculado', 71000, 79]];
+  const INDICES = [
+    { t: 'Educação', d: 'A lei pede no mínimo 25% dos impostos', v: 33.5, ref: 25, tipo: 'min' },
+    { t: 'Saúde', d: 'A lei pede no mínimo 15% dos impostos', v: 23.3, ref: 15, tipo: 'min' },
+    { t: 'Despesa com pessoal', d: 'Alerta em 48,6% e limite em 54% da receita', v: 47.2, ref: 48.6, lim: 54, tipo: 'max' },
+  ];
+  const pc = (x) => x.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%';
+  const seg = (k, ops, label) => `<div class="filters seg" role="group" aria-label="${label}"><i class="seg-pill" aria-hidden="true"></i>${ops.map(([val, t]) => `<button data-act="seg:${k}:${val}" aria-pressed="${S[k] === val}">${t}</button>`).join('')}</div>`;
+  const topo = (titulo, volta = 'financeiro') => `<div class="bar"><button class="round" data-go="${volta}" aria-label="Voltar">${I('back')}</button><h1>${titulo}</h1><button class="round" data-go="notificacoes" aria-label="Notificações">${I('bell')}</button></div>`;
+  const aPagar = (f) => FILA[f].faixas.reduce((a, x) => a + x[1], 0);
+  const indiceOk = (x) => x.tipo === 'min' ? x.v >= x.ref : x.v < x.ref;
+
+  const financeiro = () => { const pa = MUN.arrec / MUN.prev * 100, perto = INDICES.filter((x) => !indiceOk(x) || (x.tipo === 'max' && x.ref - x.v < 2)).length;
+    return `
+    <section class="hero" id="hero">
+      ${topo('Financeiro', 'inicio')}
+      <div class="count"><small>Arrecadado no ano</small><strong data-roll>${v(mi(MUN.arrec))}</strong>
+        <div class="track"><i style="width:${pa}%"></i></div><small>${pc(pa)} dos ${v(mi(MUN.prev))} previstos</small></div>
+      <div class="pair">
+        <div class="mini"><div class="top"><span class="ic" style="color:var(--loss)">${I('clock')}</span>A pagar</div><strong data-roll>${v(mi(aPagar('livres') + aPagar('vinculados')))}</strong><small>já entregue, falta pagar</small></div>
+        <div class="mini"><div class="top"><span class="ic">${I('pie')}</span>Empenhado</div><strong data-roll>${pc(MUN.emp / MUN.orc * 100)}</strong><small>do orçamento do ano</small></div>
+      </div>
+    </section>
+    <section class="sec"><div class="sec-h"><h2>Acompanhar</h2></div><ul class="list">
+      ${[['arrecadacao', 'coinsin', 'Arrecadação', 'Quanto entrou e de onde', v(mi(MUN.arrec)), 'good'],
+        ['fila', 'clock', 'Fila de pagamento', 'Contas entregues esperando pagamento', v(brl(FILA.livres.faixas[0][1] + FILA.vinculados.faixas[0][1])), 'bad', 'atrasado'],
+        ['execucao', 'pie', 'Execução do orçamento', 'Em que etapa está cada real', pc(MUN.emp / MUN.orc * 100), '', 'empenhado'],
+        ['fontes', 'layers', 'Fontes de recurso', 'Saldo de cada fonte de dinheiro', FONTES.length + ' fontes', ''],
+        ['indices', 'scale', 'Índices legais', 'Mínimos e limites da lei', perto ? perto + ' perto do limite' : 'Todos em dia', perto ? 'warn' : 'good'],
+        ['projecao', 'trend', 'Projeção de fim de ano', 'Como o saldo deve fechar em 31/12', v(brl(Math.round(UNID[0].saldo * .31))), 'bad', 'cenário base']]
+        .map(([g, ic, t, d, val, tone, sub]) => `<li class="tap" data-go="${g}"><span class="badge">${I(ic)}</span><span class="what"><strong>${t}</strong><small>${d}</small></span><span class="amt"><strong class="${tone}">${val}</strong>${sub ? `<small>${sub}</small>` : ''}</span>${I('chev', 'chev')}</li>`).join('')}
+    </ul></section>`; };
+
+  const arrecadacao = () => { const per = S.arrPer, base = { ano: MUN.arrec, mes: 2103130, dia: 299630 }[per], pa = MUN.arrec / MUN.prev * 100, maior = Math.max(...MESES.map((m) => m[1]));
+    return `
+    <section class="hero" id="hero">${topo('Arrecadação')}
+      <div class="count"><small>${{ ano: 'Arrecadado em 2026', mes: 'Arrecadado em dezembro', dia: 'Arrecadado em 09/12' }[per]}</small><strong data-roll class="in">${v(per === 'ano' ? mi(base) : brl(base))}</strong>
+        ${per === 'ano' ? `<div class="track"><i style="width:${pa}%"></i></div><small>${pc(pa)} dos ${v(mi(MUN.prev))} previstos</small>` : `<small>${per === 'mes' ? 'até 09/12' : 'última leitura do banco'}</small>`}</div>
+      ${seg('arrPer', [['dia', 'Dia'], ['mes', 'Mês'], ['ano', 'Ano']], 'Período')}
+    </section>
+    ${per === 'ano' ? `<section class="sec"><div class="sec-h"><h2>Por mês</h2></div><div class="bars" role="img" aria-label="Arrecadação por mês em 2026">${MESES.map(([m, x], i) => `<span><i style="--h:${x / maior * 100}%;--a:${i * 35}ms"${i === 11 ? ' class="now"' : ''}></i><small>${m}</small></span>`).join('')}</div><p class="hint">Dezembro ainda está no começo.</p></section>` : ''}
+    <section class="sec"><div class="sec-h"><h2>De onde veio</h2></div><ul class="list">
+      ${RECEITAS.map(([t, sh, prev]) => `<li><span class="what"><strong>${t}</strong>${per === 'ano' ? `<small>${prev}% do previsto</small>` : ''}</span><span class="amt"><strong class="good">${v(brl(Math.round(base * sh)))}</strong></span></li>`).join('')}
+    </ul></section>`; };
+
+  const fila = () => { const f = FILA[S.filaFonte], tot = aPagar(S.filaFonte);
+    return `
+    <section class="hero" id="hero">${topo('Fila de pagamento')}
+      <div class="count"><small>Entregue e ainda não pago</small><strong data-roll>${v(brl(tot))}</strong><small>${S.filaFonte === 'livres' ? 'recursos livres' : 'recursos vinculados'}</small></div>
+      ${seg('filaFonte', [['livres', 'Recursos livres'], ['vinculados', 'Vinculados']], 'Fonte')}
+    </section>
+    <section class="sec"><div class="sec-h"><h2>Há quanto tempo esperam</h2></div><ul class="list">
+      ${f.faixas.map(([t, x, tone]) => `<li><span class="what"><strong>${t}</strong></span><span class="amt"><strong class="${tone}">${v(brl(x))}</strong></span></li>`).join('')}
+    </ul></section>
+    <section class="sec"><div class="sec-h"><h2>Por data de entrega</h2></div><p class="hint top">Quanto mais antiga, mais urgente. Toque para ver os fornecedores.</p><ul class="list grupos">
+      ${f.grupos.map(([data, dias, x, itens], i) => { const id = S.filaFonte + i, on = S.abertos[id] ?? dias > 30;
+        return `<li class="grupo"><button class="g-h" data-act="abre:${id}" aria-expanded="${on}"><span class="what"><strong>${data}</strong><small>${dias} dias na fila · ${itens.length} ${itens.length > 1 ? 'empenhos' : 'empenho'}</small></span><span class="amt"><strong class="${dias > 30 ? 'bad' : ''}">${v(brl(x))}</strong></span>${I('chevdown', 'chev')}</button>
+          <ul class="sub"${on ? '' : ' hidden'}>${itens.map(([n, sec, y]) => `<li><span class="what"><strong>${n}</strong><small>${sec}</small></span><span class="amt"><strong>${v(brl(y))}</strong></span></li>`).join('')}</ul></li>`; }).join('')}
+    </ul></section>`; };
+
+  const execucao = () => { const et = [['Orçamento do ano', MUN.orc, 'quanto pode ser gasto'], ['Empenhado', MUN.emp, 'reservado para gastar'], ['Liquidado', MUN.liq, 'serviço ou compra entregue'], ['Pago', MUN.pago, 'saiu da conta']];
+    return `
+    <section class="hero" id="hero">${topo('Execução do orçamento')}
+      <div class="count"><small>Já pago do orçamento do ano</small><strong data-roll>${pc(MUN.pago / MUN.orc * 100)}</strong><div class="track"><i style="width:${MUN.pago / MUN.orc * 100}%"></i></div><small>${v(mi(MUN.pago))} de ${v(mi(MUN.orc))}</small></div>
+    </section>
+    <section class="sec"><div class="sec-h"><h2>Caminho do dinheiro</h2></div><p class="hint top">Todo gasto passa por estas etapas, nesta ordem.</p><ul class="list etapas">
+      ${et.map(([t, x, d], i) => `<li><span class="passo">${i + 1}</span><span class="what"><strong>${t}</strong><small>${d}</small><span class="prog"><i style="width:${x / MUN.orc * 100}%"></i></span></span><span class="amt"><strong>${v(mi(x))}</strong><small>${pc(x / MUN.orc * 100)}</small></span></li>`).join('')}
+    </ul></section>
+    <section class="sec"><div class="sec-h"><h2>Ainda falta</h2></div><ul class="list">
+      <li><span class="what"><strong>Saldo para empenhar</strong><small>orçamento ainda livre</small></span><span class="amt"><strong>${v(mi(MUN.orc - MUN.emp))}</strong></span></li>
+      <li><span class="what"><strong>Empenhado a entregar</strong><small>reservado, mas não entregue</small></span><span class="amt"><strong>${v(mi(MUN.emp - MUN.liq))}</strong></span></li>
+      <li class="tap" data-go="fila"><span class="what"><strong>Entregue a pagar</strong><small>ver a fila de pagamento</small></span><span class="amt"><strong class="bad">${v(mi(MUN.liq - MUN.pago))}</strong></span>${I('chev', 'chev')}</li>
+    </ul></section>`; };
+
+  const listaFontes = () => { const q = norm(S.buscaFonte), r = FONTES.filter(([t, k]) => norm(t + ' ' + k).includes(q));
+    return r.map(([t, k, x, p]) => `<li><span class="what"><strong>${t}</strong><small><span class="tag ${k === 'Livre' ? 'livre' : ''}">${k}</span> ${p}% empenhado</small></span><span class="amt"><strong>${v(brl(x))}</strong><span class="prog ${tone(p)}"><i style="width:${p}%"></i></span></span></li>`).join('') || '<li><span class="what"><small>Nenhuma fonte com esse nome.</small></span></li>'; };
+  const fontes = () => `
+    <section class="hero" id="hero">${topo('Fontes de recurso')}
+      <div class="count"><small>Saldo somado das fontes</small><strong data-roll>${v(mi(FONTES.reduce((a, f) => a + f[2], 0)))}</strong><small>1 livre e ${FONTES.length - 1} vinculadas</small></div>
+    </section>
+    <section class="sec"><p class="explica small">Fonte vinculada é dinheiro que só pode ser usado no fim para o qual veio, como um convênio. Fonte livre pode pagar qualquer despesa.</p>
+      <label class="search">${I('search')}<input id="busca-fonte" type="search" placeholder="Buscar fonte" value="${S.buscaFonte.replace(/"/g, '&quot;')}" autocomplete="off"></label>
+      <ul class="list" id="lista-fontes">${listaFontes()}</ul></section>`;
+
+  const indices = () => `
+    <section class="hero" id="hero">${topo('Índices legais')}
+      <div class="count"><small>Situação em 09/12</small><strong data-roll>${INDICES.filter(indiceOk).length} de ${INDICES.length}</strong><small>dentro do que a lei pede</small></div>
+    </section>
+    <section class="sec"><ul class="list indices">
+      ${INDICES.map((x) => { const ok = indiceOk(x), perto = x.tipo === 'max' && ok && x.ref - x.v < 2, tom = !ok ? 'bad' : perto ? 'warn' : 'good', escala = x.tipo === 'min' ? 40 : 60;
+        return `<li><span class="what"><strong>${x.t}</strong><small>${x.d}</small>
+          <span class="meter ${tom}"><i style="width:${x.v / escala * 100}%"></i><b style="left:${x.ref / escala * 100}%" title="${x.tipo === 'min' ? 'mínimo' : 'alerta'}"></b>${x.lim ? `<b class="lim" style="left:${x.lim / escala * 100}%"></b>` : ''}</span>
+          <small class="estado ${tom}">${!ok ? (x.tipo === 'min' ? 'Abaixo do mínimo' : 'Acima do alerta') : perto ? `Perto do alerta: faltam ${pc(x.ref - x.v)}` : x.tipo === 'min' ? `Cumpre, ${pc(x.v - x.ref)} acima do mínimo` : 'Dentro do limite'}</small></span>
+          <span class="amt"><strong class="${tom}">${pc(x.v)}</strong></span></li>`; }).join('')}
+    </ul><p class="hint"><span class="key mark"></span>mínimo ou alerta da lei</p></section>`;
+
+  const projecao = () => { const hoje = UNID[0].saldo, cen = [['Cenário favorável', 'as receitas se recuperam mais que o esperado', .14], ['Cenário base', 'a arrecadação segue o ritmo atual', .31], ['Cenário difícil', 'as receitas ficam abaixo do esperado', .57]];
+    return `
+    <section class="hero" id="hero">${topo('Projeção de fim de ano')}
+      <div class="count"><small>Saldo de recursos livres hoje</small><strong data-roll class="${hoje < 0 ? 'out' : ''}">${v(brl(hoje))}</strong><small>estimativa para 31/12 no cenário base: ${v(brl(Math.round(hoje * .31)))}</small></div>
+    </section>
+    <section class="sec"><div class="sec-h"><h2>Como deve fechar o ano</h2></div><ul class="list">
+      ${cen.map(([t, d, f], i) => `<li${i === 1 ? ' class="destaque"' : ''}><span class="badge">${I(i === 0 ? 'up' : i === 1 ? 'trend' : 'down')}</span><span class="what"><strong>${t}</strong><small>${d}</small></span><span class="amt"><strong class="bad">${v(brl(Math.round(hoje * f)))}</strong></span></li>`).join('')}
+    </ul><p class="explica small">São estimativas para ajudar a planejar. Todos os cenários ainda terminam em déficit, mas menor que o de hoje, porque dezembro concentra repasses.</p></section>`; };
+  const views = { financeiro, arrecadacao, fila, execucao, fontes, indices, projecao, entender, inicio, notificacoes, perfil, secretarias, secretaria, busca };
   const tabs = [['inicio', 'Início', 'home'], ['secretarias', 'Secretarias', 'building'], ['financeiro', 'Financeiro', 'chart'], ['emendas', 'Emendas', 'flag'], ['perfil', 'Conta', 'user']];
   const view = document.getElementById('view'), nav = document.getElementById('tabs');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -469,7 +632,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
   // Regra de movimento: toda troca anima. Telas deslizam na direção do toque, o conteúdo entra em cascata,
   // a pílula da barra de baixo escorrega até a aba nova e mudanças dentro da tela fazem um fade curto.
   const EASE = 'cubic-bezier(.22,1,.36,1)';
-  const tabDe = (vw) => vw === 'entender' ? 'inicio' : vw === 'secretaria' ? tabDe(S.from) : vw === 'busca' ? tabDe(S.buscaFrom) : tabs.some(([k]) => k === vw) ? vw : null;
+  const tabDe = (vw) => ['arrecadacao', 'fila', 'execucao', 'fontes', 'indices', 'projecao'].includes(vw) ? 'financeiro' : vw === 'entender' ? 'inicio' : vw === 'secretaria' ? tabDe(S.from) : vw === 'busca' ? tabDe(S.buscaFrom) : tabs.some(([k]) => k === vw) ? vw : null;
   function barra(alvo = S.view) {
     if (!nav.querySelector('.tab-pill')) {
       nav.innerHTML = '<i class="tab-pill" aria-hidden="true"></i>' + tabs.map(([k, l, ic]) => `<button data-go="${k}" aria-label="${l}">${I(ic)}<span>${l}</span></button>`).join('');
@@ -502,7 +665,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
   }
   // Troca de tela em dois tempos: a atual some de leve (140 ms) e a nova entra devagar (460 ms), sem salto.
   let busy = false;
-  const INNER = ['notificacoes', 'secretaria', 'busca', 'entender'];
+  const INNER = ['notificacoes', 'secretaria', 'busca', 'entender', 'arrecadacao', 'fila', 'execucao', 'fontes', 'indices', 'projecao'];
   function go(dest) {
     const [to, param] = dest.split(':');
     if (!views[to] || (to === S.view && !param) || busy) return;
@@ -522,15 +685,23 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
 
   // Troca de dados na mesma tela (unidade): o que muda sai de leve, a tela se atualiza e volta em cascata, com os números rolando.
   const MUDA = '.hello small, .balance, .pair, .sec';
-  function trocaSuave(depois) {
-    const velhos = [...view.querySelectorAll(MUDA)];
+  function trocaSuave(depois, sel = MUDA) {
+    const velhos = [...view.querySelectorAll(sel)];
     const entra = () => {
       draw(); roll(); depois && depois();
       if (calm.matches) return;
-      [...view.querySelectorAll(MUDA)].forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 480, delay: i * 50, easing: EASE, fill: 'backwards' }));
+      [...view.querySelectorAll(sel)].forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 480, delay: i * 50, easing: EASE, fill: 'backwards' }));
     };
     if (calm.matches || !velhos.length) return entra();
     velhos.forEach((el, i) => { const a = el.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(-6px)' }], { duration: 180, delay: i * 20, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' }); if (i === velhos.length - 1) a.onfinish = entra; });
+  }
+  // Grupo da fila: abre e fecha com a altura animada, e a seta gira.
+  function abre(btn) {
+    const id = btn.dataset.act.slice(5), sub = btn.nextElementSibling, on = btn.getAttribute('aria-expanded') !== 'true';
+    S.abertos[id] = on; btn.setAttribute('aria-expanded', on);
+    if (calm.matches) { sub.hidden = !on; return; }
+    if (on) { sub.hidden = false; const h = sub.scrollHeight; sub.animate([{ height: 0, opacity: 0 }, { height: h + 'px', opacity: 1 }], { duration: 380, easing: EASE }); }
+    else { const h = sub.scrollHeight; sub.animate([{ height: h + 'px', opacity: 1 }, { height: 0, opacity: 0 }], { duration: 300, easing: 'cubic-bezier(.4,0,.2,1)' }).onfinish = () => { if (btn.getAttribute('aria-expanded') === 'false') sub.hidden = true; }; }
   }
   // Folha que sobe de baixo (Unidade e Mais). Fecha no fundo escurecido, no "Fechar" ou ao escolher algo.
   function folha(titulo, corpo) {
@@ -576,6 +747,12 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
   function act(el) {
     if (el.dataset.go) { const d = el.dataset.go; return el.closest('.sheet') ? fecharFolha(false, () => go(d)) : go(d); }
     if (el.dataset.act === 'fechar') return fecharFolha();
+    if (el.dataset.act.startsWith('seg:')) {
+      const [, k, val] = el.dataset.act.split(':'); if (S[k] === val) return;
+      S[k] = val; el.parentNode.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b === el)); pilula();
+      return setTimeout(() => trocaSuave(null, '.count, .sec'), 160);
+    }
+    if (el.dataset.act.startsWith('abre:')) return abre(el);
     if (el.dataset.act === 'unidade') return folhaUnidade();
     if (el.dataset.act === 'mais') return folhaMais();
     if (el.dataset.act.startsWith('unid:')) {
@@ -617,6 +794,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
   }
   let qTimer;
   view.addEventListener('input', (e) => {
+    if (e.target.id === 'busca-fonte') { S.buscaFonte = e.target.value; const ul = view.querySelector('#lista-fontes'); ul.innerHTML = listaFontes(); return; }
     if (e.target.id === 'q') { S.q = e.target.value; clearTimeout(qTimer); qTimer = setTimeout(mostrarRes, 120); return; }
     if (e.target.id !== 'busca') return;
     S.busca = e.target.value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
@@ -625,10 +803,11 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
   });
   // Ordenação: a pílula desliza até o botão escolhido e cada secretaria escorrega da posição antiga para a nova (FLIP).
   function pilula(now) {
-    const seg = view.querySelector('.filters.seg'); if (!seg) return;
-    const pill = seg.querySelector('.seg-pill'), on = seg.querySelector('[aria-pressed=true]');
-    pill.classList.toggle('now', !!now || calm.matches);
-    pill.style.width = on.offsetWidth + 'px'; pill.style.transform = `translateX(${on.offsetLeft}px)`;
+    view.querySelectorAll('.filters.seg').forEach((seg) => {
+      const pill = seg.querySelector('.seg-pill'), on = seg.querySelector('[aria-pressed=true]'); if (!pill || !on) return;
+      pill.classList.toggle('now', !!now || calm.matches);
+      pill.style.width = on.offsetWidth + 'px'; pill.style.transform = `translateX(${on.offsetLeft}px)`;
+    });
   }
   function reordenar() {
     view.querySelectorAll('.filters.seg button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.act === 'ordem:' + S.ordem));
