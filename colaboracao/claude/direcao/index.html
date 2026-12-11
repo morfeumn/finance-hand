@@ -303,6 +303,17 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
 #mini .spacer { width: 44px; flex: none; }
 .tamanhos b { display: grid; place-items: center; height: 30px; font-weight: 600; line-height: 1; }
 #view, #mini, .sheet, #dock { zoom: var(--z, 1); }
+.ask { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 16px auto 0; height: 46px; padding: 0 18px 0 8px; border-radius: 23px; background: var(--dark2); border: 1px solid var(--dark3); color: var(--on); font-size: 15px; font-weight: 600; }
+.ask .orb { width: 30px; height: 30px; box-shadow: 0 0 10px rgba(106, 76, 255, .5); animation: none; }
+.ask:active { transform: scale(.97); }
+.spark { display: block; width: 100%; height: 26px; margin-top: 10px; overflow: visible; }
+.spark path { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1; animation: traca 1.1s .25s cubic-bezier(.22,1,.36,1) both; }
+@keyframes traca { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes aparece { from { opacity: 0; } }
+.upd { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 14px 0 0; color: var(--on2); font-size: 13px; }
+.upd i { width: 7px; height: 7px; border-radius: 50%; background: var(--gain); box-shadow: 0 0 6px var(--gain); }
+.ctx { width: max-content; max-width: 100%; margin: 10px auto 0; padding: 5px 12px; border-radius: 14px; background: var(--dark2); border: 1px solid var(--dark3); color: var(--on2); font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { .spark path { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .chip, .chip i { animation: none; } .odo-c { animation: none; } }
 </style>
 </head>
@@ -362,7 +373,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
   const iniciais = nome.split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
   const saudacao = () => { const h = new Date().getHours(); return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'; };
 
-  const S = { texto: 'padrao', emTipo: 'todas', buscaEm: '', em: 'e1', chat: [], aiFrom: 'inicio', arrPer: 'ano', filaFonte: 'livres', abertos: {}, buscaFonte: '', unid: 'pref', q: '', buscaFrom: 'inicio', sec: 'adm', from: 'secretarias', ordem: 'pct', busca: '', view: 'inicio', hidden: false, tema: 'claro', filtro: 'todas', alertas: { deficit: true, fila: true, receita: false } };
+  const S = { pendente: null, texto: 'padrao', emTipo: 'todas', buscaEm: '', em: 'e1', chat: [], aiFrom: 'inicio', arrPer: 'ano', filaFonte: 'livres', abertos: {}, buscaFonte: '', unid: 'pref', q: '', buscaFrom: 'inicio', sec: 'adm', from: 'secretarias', ordem: 'pct', busca: '', view: 'inicio', hidden: false, tema: 'claro', filtro: 'todas', alertas: { deficit: true, fila: true, receita: false } };
   const notes = [
     { dia: 'Hoje', hora: '08:12', ic: 'wallet', t: 'Déficit dos recursos livres aumentou', d: 'Subiu R$ 152.858 desde a leitura de 09/12.', tone: 'bad', novo: true },
     { dia: 'Hoje', hora: '07:40', ic: 'clock', t: 'Pagamentos parados há mais de 30 dias', d: '21 empenhos liquidados somam R$ 214.000.', tone: 'bad', novo: true },
@@ -401,6 +412,10 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
     : [['Pessoal', .52, .96], ['Custeio', .33, .93], ['Obras e equipamentos', .15, .88]]).map(([t, share, used]) => {
       const orc = d.orc * share, emp = orc * Math.min(used * (d.emp / d.orc) / .9, 1); return { t, saldo: orc - emp, p: emp / orc * 100 }; });
 
+  // Linha de tendência de jan a nov nos cartões Entrou e Saiu.
+  const spark = (vals, cor, rot) => { const mx = Math.max(...vals), mn = Math.min(...vals), pts = vals.map((x, i) => [i / (vals.length - 1) * 100, 24 - (x - mn) / (mx - mn) * 20]);
+    return `<svg class="spark" viewBox="-2 0 104 28" preserveAspectRatio="none" role="img" aria-label="${rot}"><path pathLength="1" d="M${pts.map((q) => q.map((n) => n.toFixed(1)).join(' ')).join(' L')}" style="stroke:${cor}"/></svg>`; };
+  const SAIU_MES = [.081, .088, .095, .079, .09, .086, .092, .088, .09, .087, .093];
   const inicio = () => `
     <section class="hero" id="hero" aria-label="Saldo">
       <div class="head">
@@ -420,9 +435,10 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
         <button class="act" data-act="mais"><span class="round">${I('more')}</span>Mais</button>
       </div>
       <div class="pair">
-        <div class="mini"><div class="top"><span class="ic" style="color:var(--gain)">${I('down')}</span>Entrou</div><strong data-roll>${v(un().ent)}</strong><small>arrecadado no ano</small></div>
-        <div class="mini"><div class="top"><span class="ic" style="color:var(--loss)">${I('up')}</span>Saiu</div><strong data-roll>${v(un().sai)}</strong><small>pago no ano</small></div>
+        <div class="mini"><div class="top"><span class="ic" style="color:var(--gain)">${I('down')}</span>Entrou</div><strong data-roll>${v(un().ent)}</strong><small>arrecadado no ano</small>${spark(MESES.slice(0, 11).map((m) => m[1]), 'var(--gain)', 'Arrecadação de janeiro a novembro, subindo no fim do ano')}</div>
+        <div class="mini"><div class="top"><span class="ic" style="color:var(--loss)">${I('up')}</span>Saiu</div><strong data-roll>${v(un().sai)}</strong><small>pago no ano</small>${spark(SAIU_MES, 'var(--loss)', 'Pagamentos de janeiro a novembro, estáveis')}</div>
       </div>
+      <p class="upd"><i></i>Atualizado hoje às 8h · dados até 09 dez</p>
     </section>
     <section class="sec">
       <div class="sec-h"><h2>Pendências</h2><button data-go="notificacoes">Ver todas</button></div>
@@ -487,7 +503,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
     const p = tot.emp / tot.orc * 100;
     return `
     <section class="hero" id="hero">
-      <div class="bar"><button class="round" data-go="inicio" aria-label="Voltar">${I('back')}</button><h1>Secretarias</h1><button class="round" data-go="notificacoes" aria-label="Notificações">${I('bell')}</button></div>
+      <div class="bar"><button class="round" data-go="inicio" aria-label="Voltar">${I('back')}</button><h1>Secretarias</h1><button class="round" data-go="notificacoes" aria-label="Notificações">${I('bell')}</button></div><p class="ctx">Toda a prefeitura · até 09 dez</p>
       <div class="count"><small>Orçamento empenhado no município</small><strong data-roll>${pctTxt(p)}</strong>
         <div class="track"><i style="width:${p}%"></i></div><small>${v(mi(tot.emp))} de ${v(mi(tot.orc))}</small></div>
       <div class="filters seg" role="group" aria-label="Ordenar"><i class="seg-pill" aria-hidden="true"></i>
@@ -514,7 +530,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
       <div class="pair">
         <div class="mini"><div class="top">Orçamento</div><strong data-roll>${v(mi(d.orc))}</strong><small>autorizado no ano</small></div>
         <div class="mini"><div class="top">Saldo disponível</div><strong data-roll>${v(mi(d.orc - d.emp))}</strong><small>ainda pode empenhar</small></div>
-      </div>
+      </div>${perguntaBtn()}
     </section>
     ${d.fila ? `<section class="sec"><div class="sec-h"><h2>Pendência</h2></div><ul class="list"><li><span class="badge">${I('clock')}</span><span class="what"><strong>Pagamentos parados</strong><small>${d.n} ${d.n > 1 ? 'empenhos' : 'empenho'} há mais de 30 dias</small></span><span class="amt"><strong class="bad">${v(brl(d.fila))}</strong><small>Atrasado</small></span></li></ul></section>` : ''}
     <section class="sec"><div class="sec-h"><h2>Por tipo de despesa</h2></div><ul class="list">${tipos(d).map((x) => { const tt = tone(x.p);
@@ -608,7 +624,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
   const financeiro = () => { const pa = MUN.arrec / MUN.prev * 100, perto = INDICES.filter((x) => !indiceOk(x) || (x.tipo === 'max' && x.ref - x.v < 2)).length;
     return `
     <section class="hero" id="hero">
-      ${topo('Financeiro', 'inicio')}
+      ${topo('Financeiro', 'inicio')}<p class="ctx">Toda a prefeitura · até 09 dez</p>
       <div class="count"><small>Arrecadado no ano</small><strong data-roll>${v(mi(MUN.arrec))}</strong>
         <div class="track"><i style="width:${pa}%"></i></div><small>${pc(pa)} dos ${v(mi(MUN.prev))} previstos</small></div>
       <div class="pair">
@@ -650,7 +666,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
     return `
     <section class="hero" id="hero">${topo('Fila de pagamento')}
       <div class="count"><small>Entregue e ainda não pago</small><strong data-roll>${v(brl(tot))}</strong><small>${S.filaFonte === 'livres' ? 'recursos livres' : 'recursos vinculados'}</small></div>
-      ${seg('filaFonte', [['livres', 'Recursos livres'], ['vinculados', 'Vinculados']], 'Fonte')}
+      ${seg('filaFonte', [['livres', 'Recursos livres'], ['vinculados', 'Vinculados']], 'Fonte')}${perguntaBtn()}
     </section>
     <section class="sec"><div class="sec-h"><h2>Há quanto tempo esperam</h2></div><ul class="list">
       ${f.faixas.map(([t, x, tone], i) => `<li data-k="f${i}"><span class="what"><strong>${t}</strong></span><span class="amt"><strong class="${tone}" data-roll>${v(brl(x))}</strong></span></li>`).join('')}
@@ -735,11 +751,11 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
   const emendas = () => { const l = doFiltro(), t = l.reduce((a, e) => ({ orc: a.orc + e.orc, emp: a.emp + e.emp, liq: a.liq + e.liq, pago: a.pago + e.pago }), { orc: 0, emp: 0, liq: 0, pago: 0 }), p = t.orc ? t.emp / t.orc * 100 : 0;
     return `
     <section class="hero" id="hero">
-      <div class="bar"><button class="round" data-go="inicio" aria-label="Voltar">${I('back')}</button><h1>Emendas</h1><button class="round" data-go="notificacoes" aria-label="Notificações">${I('bell')}</button></div>
+      <div class="bar"><button class="round" data-go="inicio" aria-label="Voltar">${I('back')}</button><h1>Emendas</h1><button class="round" data-go="notificacoes" aria-label="Notificações">${I('bell')}</button></div><p class="ctx">Toda a prefeitura · até 09 dez</p>
       <div class="count"><small>${S.emTipo === 'anteriores' ? 'Emendas de anos anteriores' : 'Total de emendas em 2026'}</small><strong data-roll>${v(brl(t.orc))}</strong>
         <div class="track"><i style="width:${p}%"></i></div><small>${pc(p)} empenhado · ${l.length} ${l.length === 1 ? 'emenda' : 'emendas'}</small>
         <div class="trio"><div><small>Empenhado</small><strong data-roll>${v(mil(t.emp))}</strong></div><div><small>Liquidado</small><strong data-roll>${v(mil(t.liq))}</strong></div><div><small>Pago</small><strong data-roll>${v(mil(t.pago))}</strong></div></div></div>
-      ${seg('emTipo', [['todas', 'Todas'], ['individual', 'Individual'], ['bancada', 'Bancada'], ['anteriores', 'Anteriores']], 'Tipo de emenda')}
+      ${seg('emTipo', [['todas', 'Todas'], ['individual', 'Individual'], ['bancada', 'Bancada'], ['anteriores', 'Anteriores']], 'Tipo de emenda')}${perguntaBtn()}
     </section>
     <section class="sec">
       <label class="search">${I('search')}<input id="busca-emenda" type="search" placeholder="Buscar emenda" value="${S.buscaEm}" autocomplete="off"></label>
@@ -755,7 +771,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
       <div class="pair">
         <div class="mini"><div class="top">Orçamento</div><strong data-roll>${v(brl(e.orc))}</strong><small>destinado à emenda</small></div>
         <div class="mini"><div class="top">Saldo disponível</div><strong data-roll>${v(brl(e.orc - e.emp))}</strong><small>ainda pode empenhar</small></div>
-      </div>
+      </div>${perguntaBtn()}
     </section>
     <section class="sec"><div class="sec-h"><h2>Caminho do dinheiro</h2></div><ul class="list etapas">
       ${et.map(([t, x, d], i) => `<li class="e${i}"><span class="passo">${i + 1}</span><span class="what"><strong>${t}</strong><small>${d}</small><span class="prog"><i style="width:${x / e.orc * 100}%"></i></span></span><span class="amt"><strong>${v(brl(x))}</strong><small>${pc(x / e.orc * 100)}</small></span></li>`).join('')}
@@ -766,6 +782,19 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
       <li><span class="what"><strong>Fonte do recurso</strong><small>de onde vem o dinheiro</small></span><span class="amt"><strong>${e.tipo === 'Bancada' ? 'Transferência do Estado' : 'Transferência da União'}</strong></span></li>
       <li><span class="what"><strong>Código da ação</strong><small>no orçamento municipal</small></span><span class="amt"><strong>${e.acao}</strong></span></li>
     </ul></section>`; };
+
+  // "Perguntar sobre isto": cada tela de detalhe leva ao assistente já com a pergunta dela.
+  const N = (t) => `<span class="neg">${t}</span>`, Pz = (t) => `<span class="pos">${t}</span>`;
+  const perguntaDaTela = () => {
+    if (S.view === 'fila') return PERGUNTAS[1];
+    if (S.view === 'emendas') { const l = EMENDAS.filter((e) => e.ano === 2026), pagas = l.filter((e) => situacao(e)[0] === 'Pago').length, paradas = l.filter((e) => e.emp === 0), exec = l.length - pagas - paradas.length;
+      return ['Como estão as emendas deste ano?', `Das ${l.length} emendas de 2026, ${pagas} já foram pagas, ${exec} estão em execução e ${paradas.length} ainda não começou: ${paradas[0].nome.toLowerCase()}, de ${N(brl(paradas[0].orc))}. O maior valor entregue e não pago é o da pavimentação de estradas rurais: ${N(brl(1020000 - 395520))}.`, 'emenda:' + paradas[0].id, 'Ver a emenda parada']; }
+    if (S.view === 'emenda') { const e = EMENDAS.find((x) => x.id === S.em);
+      return ['O que falta nesta emenda?', `Ainda faltam empenhar ${e.orc - e.emp > 0 ? N(brl(e.orc - e.emp)) : 'R$ 0'}. Já foram entregues ${Pz(brl(e.liq))}${e.liq - e.pago > 0 ? `, e ${N(brl(e.liq - e.pago))} disso ainda não foram pagos` : ', e tudo o que foi entregue já foi pago'}.`]; }
+    if (S.view === 'secretaria') { const d = SECS.find((x) => x.id === S.sec) || SECS[0];
+      return [`Como está ${d.nome === 'Saúde' || d.nome === 'Educação' || d.nome === 'Administração' ? 'a' : 'a secretaria de'} ${d.nome}?`, `${d.nome} já empenhou ${pctTxt(pctOf(d))} do orçamento e ainda tem ${Pz(mi(d.orc - d.emp))} de saldo.${d.fila ? ` Há ${N(brl(d.fila))} esperando pagamento há mais de 30 dias.` : ' Não há pagamentos atrasados.'}`, d.fila ? 'fila' : '', d.fila ? 'Ver a fila de pagamento' : '']; }
+    return null; };
+  const perguntaBtn = () => `<button class="ask" data-act="perguntar-tela"><span class="orb" aria-hidden="true"></span>Perguntar sobre isto</button>`;
   const balao = (m) => m.eu ? `<div class="msg eu">${m.t.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c])}</div>` : `<div class="msg ia"><p>${m.t}</p>${m.go ? `<button class="ia-link" data-go="${m.go}">${m.l}${I('chev')}</button>` : ''}</div>`;
   const assistente = () => `
     <section class="hero ai-hero" id="hero">
@@ -776,7 +805,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
     <section class="sec" id="ai-sugs"><div class="sec-h"><h2>${S.chat.length ? 'Outras perguntas' : 'Experimente perguntar'}</h2></div><div class="sugs">${PERGUNTAS.filter(([q]) => !S.chat.some((m) => m.t === q)).map(([q], i) => `<button data-act="pergunta:${PERGUNTAS.findIndex((x) => x[0] === q)}">${q}</button>`).join('')}</div></section>
     <form class="ai-input" id="ai-form" autocomplete="off"><input id="ai-q" placeholder="Pergunte alguma coisa" enterkeyhint="send"><button type="button" class="mic" data-act="falar" aria-label="Falar">${I('mic')}</button></form>`;
   let pensando = false;
-  function perguntar(txt, idx) {
+  function perguntar(txt, idx, resp) {
     if (pensando || !txt.trim()) return;
     pensando = true;
     const chat = view.querySelector('#chat'), orb = view.querySelector('.orb.big');
@@ -793,7 +822,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
       orb?.classList.remove('pensando');
       const tira = dots.isConnected && !calm.matches ? dots.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.6)' }], { duration: 160, easing: 'ease-in' }).finished : Promise.resolve();
       tira.then(() => { dots.remove();
-      const r = idx != null ? PERGUNTAS[idx] : null;
+      const r = resp || (idx != null ? PERGUNTAS[idx] : null);
       add(r ? { t: r[1], go: r[2], l: r[3] } : { t: 'Este é um protótipo, então ainda não sei responder perguntas livres. Toque numa das sugestões para ver como a resposta aparece.' });
       const tmp = document.createElement('div'); tmp.innerHTML = assistente(); sugs.replaceWith(tmp.querySelector('#ai-sugs'));
       view.querySelector('#ai-sugs').animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 400, delay: 200, easing: EASE, fill: 'backwards' });
@@ -838,6 +867,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
   function draw(anim = '') {
     view.innerHTML = views[S.view]();
     miniBar();
+    if (S.view === 'assistente' && S.pendente) { const pq = S.pendente; S.pendente = null; setTimeout(() => S.view === 'assistente' && perguntar(pq[0], null, pq), 520); }
     const docado = view.querySelector('.ai-input'), tinha = !!dock.firstChild;
     dock.replaceChildren(...(docado ? [docado] : []));
     if (docado && !tinha && !calm.matches) docado.animate([{ opacity: 0, transform: 'translate(-50%, 24px)' }, { opacity: 1, transform: 'translate(-50%, 0)' }], { duration: 460, delay: 120, easing: EASE, fill: 'backwards' });
@@ -983,6 +1013,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
     if (el.dataset.go) { const d = el.dataset.go; return el.closest('.sheet') ? fecharFolha(false, () => go(d)) : go(d); }
     if (el.dataset.act === 'fechar') return fecharFolha();
     if (el.dataset.act.startsWith('pergunta:')) { const i = +el.dataset.act.slice(9); return perguntar(PERGUNTAS[i][0], i); }
+    if (el.dataset.act === 'perguntar-tela') { const r = perguntaDaTela(); if (!r) return; S.pendente = r; S.aiFrom = S.view; return go('assistente'); }
     if (el.dataset.act === 'falar') return toast('A conversa por voz vem numa próxima versão');
     if (el.dataset.act.startsWith('seg:')) {
       const [, k, val] = el.dataset.act.split(':'); if (S[k] === val) return;
