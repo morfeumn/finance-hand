@@ -458,10 +458,11 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
 #view:not(:has(> #hero > .head)):has(> .sec + .sec):not(:has(> .sec + .sec + .sec)) > .sec > .bars { height: auto; min-height: 230px; }
 
 /* Uma lista só (Secretarias, Financeiro, Fontes, Emendas, Índices, Projeção): ela mesma vira cartões em duas colunas,
-   como as Secretarias da Visão geral; com três itens, três colunas. */
+   como as Secretarias da Visão geral; listas fixas de três itens (Índices, Projeção) usam três colunas.
+   Listas que mudam com filtro ou busca ficam sempre em duas, para o desenho não trocar no meio da transição. */
 #view#view:not(:has(> #hero > .head)):not(:has(> .sec ~ .sec)) { columns: auto; }
 #view#view:not(:has(> #hero > .head)):not(:has(> .sec ~ .sec)) > .sec .list:not(.sub) { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: none; box-shadow: none; padding: 0; border-radius: 0; }
-#view#view:not(:has(> #hero > .head)):not(:has(> .sec ~ .sec)) > .sec .list:not(.sub):has(> li:nth-child(3):last-child) { grid-template-columns: repeat(3, 1fr); }
+#view#view:not(:has(> #hero > .head)):not(:has(> .sec ~ .sec)) > .sec .list:not(.sub):not([id]):has(> li:nth-child(3):last-child) { grid-template-columns: repeat(3, 1fr); }
 #view#view:not(:has(> #hero > .head)):not(:has(> .sec ~ .sec)) > .sec .list:not(.sub) > li { min-height: 84px; margin: 0; padding: 14px 20px; border: 0; border-radius: 22px; background: var(--card); box-shadow: 0 0 0 1px var(--line); gap: 16px; }
 #view#view:not(:has(> #hero > .head)):not(:has(> .sec ~ .sec)) > .sec .list:not(.sub) > li.destaque { box-shadow: 0 0 0 2px var(--ink); }
 #view#view:not(:has(> #hero > .head)):not(:has(> .sec ~ .sec)) > .sec .badge, #view#view:not(:has(> #hero > .head)):not(:has(> .sec ~ .sec)) > .sec .dept { width: 48px; height: 48px; }
@@ -471,8 +472,8 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
 #view#view:not(:has(> #hero > .head)):not(:has(> .sec ~ .sec)) > .sec > .explica { margin: 4px 0 16px; }
 #view#view:not(:has(> #hero > .head)):not(:has(> .sec ~ .sec)) .indices li { display: block; }
 /* Em três colunas o valor desce para baixo do texto, para nada ficar espremido. */
-#view#view:not(:has(> #hero > .head)):not(:has(> .sec ~ .sec)) > .sec .list:has(> li:nth-child(3):last-child) > li:has(> .amt) { flex-wrap: wrap; align-content: flex-start; }
-#view#view:not(:has(> #hero > .head)):not(:has(> .sec ~ .sec)) > .sec .list:has(> li:nth-child(3):last-child) > li > .amt { flex-basis: 100%; text-align: left; padding-left: 64px; }
+#view#view:not(:has(> #hero > .head)):not(:has(> .sec ~ .sec)) > .sec .list:not([id]):has(> li:nth-child(3):last-child) > li:has(> .amt) { flex-wrap: wrap; align-content: flex-start; }
+#view#view:not(:has(> #hero > .head)):not(:has(> .sec ~ .sec)) > .sec .list:not([id]):has(> li:nth-child(3):last-child) > li > .amt { flex-basis: 100%; text-align: left; padding-left: 64px; }
 #view:not(:has(> #hero > .head)) .bars { height: 230px; }
 
 /* Busca: os resultados ficam em duas colunas. */
@@ -1340,6 +1341,26 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
       if (dx) li.animate([{ transform: `translateX(${dx}px)` }, { transform: 'none' }], { duration: 520, delay: i * 18, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards', composite: 'add' });
     });
     mede();
+  }).observe(document.getElementById('view'), { childList: true, subtree: true });
+
+  // Emendas no computador: o bloco do total é desmontado em peças na faixa (para os cartões ficarem à direita),
+  // e aí a animação de troca do celular não alcança essas peças. Ao trocar Todas/Individual/Bancada/Anteriores,
+  // as peças saem em fade e as novas entram em cascata, junto com os cartões da lista.
+  const EASE = 'cubic-bezier(.22,1,.36,1)';
+  const pecas = (c) => [...c.children].flatMap((x) => x.classList.contains('trio') ? [...x.children] : [x]);
+  document.addEventListener('pointerdown', (e) => {
+    const bt = e.target.closest?.('#hero:has(.trio) [data-act^="seg:"]');
+    if (!bt || !pc.matches || calma.matches || bt.getAttribute('aria-pressed') === 'true') return;
+    const c = document.querySelector('#hero .count');
+    [...pecas(c), ...document.querySelectorAll('#lista-em > li')].forEach((el) => el.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(-4px)' }], { duration: 170, easing: 'ease-in', fill: 'forwards' }));
+  }, true);
+  new MutationObserver((ms) => {
+    if (!pc.matches || calma.matches) return;
+    for (const m of ms) for (const n of m.addedNodes) {
+      if (n.nodeType !== 1) continue;
+      if (n.matches('#hero:has(.trio) > .count')) pecas(n).forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 460, delay: 40 + i * 40, easing: EASE, fill: 'backwards' }));
+      if (n.matches('.sec') && n.querySelector('#lista-em')) n.querySelectorAll('#lista-em > li').forEach((li, i) => li.animate([{ opacity: 0, transform: 'translateY(12px) scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 480, delay: 120 + i * 45, easing: EASE, fill: 'backwards' }));
+    }
   }).observe(document.getElementById('view'), { childList: true, subtree: true });
 }
 </script>
