@@ -31,6 +31,9 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .hero { background: var(--dark); color: var(--on); border-radius: 30px; padding: 14px 14px 16px; }
 .head { display: flex; align-items: center; gap: 10px; padding: 2px 2px 0; }
 .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--dark3); color: var(--on); display: grid; place-items: center; font-weight: 600; font-size: 14px; flex: none; }
+.who { flex: 1; display: flex; align-items: center; gap: 10px; min-height: 44px; text-align: left; color: var(--on); }
+.who:active .avatar { transform: scale(.94); }
+.avatar { transition: transform .1s; }
 .hello { flex: 1; line-height: 1.2; }
 .hello strong { display: block; font-weight: 600; font-size: 16px; }
 .hello small { color: var(--on2); font-size: 13px; }
@@ -185,8 +188,8 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
   const inicio = () => `
     <section class="hero" id="hero" aria-label="Saldo">
       <div class="head">
-        <span class="avatar" aria-hidden="true">${iniciais}</span>
-        <div class="hello"><strong>${saudacao()}, ${user.nome}</strong><small>Jacarezinho · até 09 dez</small></div>
+        <button class="who" data-go="perfil" aria-label="Abrir minha conta"><span class="avatar" aria-hidden="true">${iniciais}</span>
+        <span class="hello"><strong>${saudacao()}, ${user.nome}</strong><small>Jacarezinho · até 09 dez</small></span></button>
         <button class="round" data-go="notificacoes" aria-label="Notificações, ${notes.filter((n) => n.novo).length} novas">${I('bell')}${notes.some((n) => n.novo) ? '<span class="dot"></span>' : ''}</button>
       </div>
       <div class="balance">
