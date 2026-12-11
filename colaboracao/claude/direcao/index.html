@@ -122,6 +122,39 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .tabs button { display: flex; align-items: center; gap: 6px; height: 48px; padding: 0 14px; border-radius: 999px; color: var(--ink2); font-size: 13px; font-weight: 500; }
 .tabs button svg { width: 21px; height: 21px; }
 .tabs { isolation: isolate; }
+.tabs button { padding: 0 11px; }
+.tabs button[aria-current] { padding: 0 15px; }
+.tabs .ai { padding: 0 4px; }
+.tabs .ai .orb { display: block; }
+.orb { position: relative; display: block; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; isolation: isolate; box-shadow: 0 0 14px rgba(122, 92, 255, .5), 0 0 4px rgba(47, 214, 255, .5); animation: respira 3.2s ease-in-out infinite; }
+.orb::before { content: ''; position: absolute; inset: -25%; background: conic-gradient(#ff4fd8, #7a5cff, #2fd6ff, #4dffb8, #ffd24d, #ff4fd8); filter: blur(4px); animation: gira 5s linear infinite; }
+.orb::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 50% 42%, rgba(255, 255, 255, .9) 0 14%, rgba(255, 255, 255, .25) 38%, transparent 66%); }
+@keyframes gira { to { transform: rotate(1turn); } }
+@keyframes respira { 50% { transform: scale(1.06); box-shadow: 0 0 22px rgba(122, 92, 255, .7), 0 0 8px rgba(47, 214, 255, .6); } }
+.orb.big { width: 120px; height: 120px; margin: 6px auto 18px; box-shadow: 0 0 50px rgba(122, 92, 255, .55), 0 0 18px rgba(47, 214, 255, .5); }
+.orb.big::before { filter: blur(10px); }
+.orb.pensando::before { animation-duration: 1.2s; }
+.orb.pensando { animation-duration: 1s; }
+.ai-top { text-align: center; padding: 18px 8px 8px; }
+.ai-top h2 { margin: 0 0 6px; font-size: 22px; font-weight: 650; color: var(--on); }
+.ai-top p { margin: 0; color: var(--on2); font-size: 15px; }
+.chat { display: flex; flex-direction: column; gap: 10px; }
+.chat:empty { display: none; }
+.msg { max-width: 84%; padding: 12px 16px; font-size: 16px; line-height: 1.45; }
+.msg.eu { align-self: flex-end; background: var(--ink); color: var(--page); border-radius: 22px 22px 6px 22px; }
+.msg.ia { align-self: flex-start; background: var(--card); color: var(--ink); border-radius: 22px 22px 22px 6px; box-shadow: 0 0 0 1px var(--line); }
+.msg.ia p { margin: 0; }
+.ia-link { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; margin-top: 8px; padding: 0 14px; border-radius: 20px; background: var(--page); font-size: 15px; font-weight: 600; color: var(--ink); }
+.ia-link svg { width: 16px; height: 16px; }
+.digitando { display: flex; gap: 5px; padding: 16px 18px; }
+.digitando span { width: 8px; height: 8px; border-radius: 50%; background: var(--ink2); animation: pula 1s ease-in-out infinite; }
+.digitando span:nth-child(2) { animation-delay: .15s; } .digitando span:nth-child(3) { animation-delay: .3s; }
+@keyframes pula { 0%, 60%, 100% { transform: none; opacity: .4; } 30% { transform: translateY(-5px); opacity: 1; } }
+.ai-input { position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 6; width: min(444px, calc(100% - 28px)); display: flex; gap: 8px; padding: 6px 6px 6px 18px; background: var(--tabs); border-radius: 999px; box-shadow: 0 6px 24px rgba(0, 0, 0, .14), 0 0 0 1px rgba(127, 127, 127, .12); }
+.ai-input input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 16px; color: var(--ink); }
+.mic { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--page); flex: none; }
+@media (max-width: 360px) { .tabs button { padding: 0 9px; } .tabs button[aria-current] span { display: none; } .tabs button[aria-current] { padding: 0 12px; } }
+@media (prefers-reduced-motion: reduce) { .orb, .orb::before, .digitando span { animation: none; } }
 .count strong.in { color: #7ee2a8; } .count strong.out { color: #ff8a80; }
 .hero .filters.seg { margin-top: 18px; }
 .bars { display: flex; align-items: flex-end; gap: 5px; height: 150px; padding-top: 8px; }
@@ -200,7 +233,7 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .search.dark input { color: var(--on); }
 .search.dark input::placeholder { color: var(--on2); }
 .sugs { display: flex; flex-wrap: wrap; gap: 8px; }
-.sugs button { height: 44px; padding: 0 18px; border-radius: 22px; background: var(--card); box-shadow: 0 0 0 1px var(--line); font-size: 15px; color: var(--ink); }
+.sugs button { min-height: 44px; padding: 8px 18px; text-align: left; line-height: 1.3; border-radius: 22px; background: var(--card); box-shadow: 0 0 0 1px var(--line); font-size: 15px; color: var(--ink); }
 .sugs button:active { transform: scale(.97); }
 .empty { display: grid; justify-items: center; gap: 6px; text-align: center; padding: 48px 24px; color: var(--ink2); }
 .empty svg { width: 32px; height: 32px; margin-bottom: 6px; }
@@ -234,6 +267,7 @@ body.inner .tabs { opacity: 0; transform: translate(-50%, 90px); pointer-events:
 #view > * { transition: opacity .45s ease, transform .55s cubic-bezier(.2, 0, 0, 1); }
 body.opening #view .hero > *, body.opening #view .sec, body.opening #view .foot { opacity: 0; transform: translateY(10px); }
 body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
+@media (max-width: 360px) { .tabs { gap: 0; padding: 4px; } .tabs button { padding: 0 8px; } .tabs button[aria-current] { padding: 0 12px; } .tabs button[aria-current] span { display: none; } .tabs .ai { padding: 0 3px; } }
 @media (prefers-reduced-motion: reduce) { .chip, .chip i { animation: none; } .odo-c { animation: none; } }
 </style>
 </head>
@@ -245,6 +279,8 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
 <script>
 {
   const P = {
+    mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/>',
+    send: '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
     pie: '<path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z"/><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/>',
     scale: '<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>',
     trend: '<path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/>',
@@ -289,7 +325,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
   const iniciais = nome.split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
   const saudacao = () => { const h = new Date().getHours(); return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'; };
 
-  const S = { arrPer: 'ano', filaFonte: 'livres', abertos: {}, buscaFonte: '', unid: 'pref', q: '', buscaFrom: 'inicio', sec: 'adm', from: 'secretarias', ordem: 'pct', busca: '', view: 'inicio', hidden: false, tema: 'claro', filtro: 'todas', alertas: { deficit: true, fila: true, receita: false } };
+  const S = { chat: [], aiFrom: 'inicio', arrPer: 'ano', filaFonte: 'livres', abertos: {}, buscaFonte: '', unid: 'pref', q: '', buscaFrom: 'inicio', sec: 'adm', from: 'secretarias', ordem: 'pct', busca: '', view: 'inicio', hidden: false, tema: 'claro', filtro: 'todas', alertas: { deficit: true, fila: true, receita: false } };
   const notes = [
     { dia: 'Hoje', hora: '08:12', ic: 'wallet', t: 'Déficit dos recursos livres aumentou', d: 'Subiu R$ 152.858 desde a leitura de 09/12.', tone: 'bad', novo: true },
     { dia: 'Hoje', hora: '07:40', ic: 'clock', t: 'Pagamentos parados há mais de 30 dias', d: '21 empenhos liquidados somam R$ 214.000.', tone: 'bad', novo: true },
@@ -630,8 +666,46 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
     <section class="sec"><div class="sec-h"><h2>Como deve fechar o ano</h2></div><ul class="list">
       ${cen.map(([t, d, f], i) => `<li${i === 1 ? ' class="destaque"' : ''}><span class="badge">${I(i === 0 ? 'up' : i === 1 ? 'trend' : 'down')}</span><span class="what"><strong>${t}</strong><small>${d}</small></span><span class="amt"><strong class="bad">${v(brl(Math.round(hoje * f)))}</strong></span></li>`).join('')}
     </ul><p class="explica small">São estimativas para ajudar a planejar. Todos os cenários ainda terminam em déficit, mas menor que o de hoje, porque dezembro concentra repasses.</p></section>`; };
-  const views = { financeiro, arrecadacao, fila, execucao, fontes, indices, projecao, entender, inicio, notificacoes, perfil, secretarias, secretaria, busca };
-  const tabs = [['inicio', 'Início', 'home'], ['secretarias', 'Secretarias', 'building'], ['financeiro', 'Financeiro', 'chart'], ['emendas', 'Emendas', 'flag'], ['perfil', 'Conta', 'user']];
+
+  // Assistente: só o visual. As respostas são prontas, montadas com os números do protótipo, para mostrar como a conversa aparece.
+  const PERGUNTAS = [
+    ['Por que o saldo está negativo?', 'Os recursos livres estão em −R$ 5,65 milhões porque há R$ 18,1 milhões em contas a pagar e só R$ 12,5 milhões em caixa. Neste mês saiu R$ 850 mil a mais do que entrou.', 'entender', 'Entender o saldo'],
+    ['Quais pagamentos estão atrasados?', 'Há R$ 306 mil esperando há mais de 30 dias: R$ 214 mil de recursos livres e R$ 92 mil de vinculados. O mais antigo foi entregue em 29/10.', 'fila', 'Ver a fila de pagamento'],
+    ['Como está a Saúde?', 'A Saúde já empenhou 81% do orçamento e ainda tem R$ 15,9 milhões de saldo. O índice da Saúde está em 23,3%, acima do mínimo de 15%.', 'secretaria:sau', 'Abrir Saúde'],
+    ['Vamos fechar o ano no azul?', 'No cenário base, o ano deve fechar com déficit de R$ 1,75 milhão nos recursos livres. É menor que o déficit de hoje, porque dezembro concentra repasses.', 'projecao', 'Ver a projeção'],
+  ];
+  const balao = (m) => m.eu ? `<div class="msg eu">${m.t}</div>` : `<div class="msg ia"><p>${m.t}</p>${m.go ? `<button class="ia-link" data-go="${m.go}">${m.l}${I('chev')}</button>` : ''}</div>`;
+  const assistente = () => `
+    <section class="hero ai-hero" id="hero">
+      <div class="bar"><button class="round" data-go="${S.aiFrom}" aria-label="Voltar">${I('back')}</button><h1>Assistente</h1><span class="spacer"></span></div>
+      <div class="ai-top"><span class="orb big" aria-hidden="true"></span><h2>Como posso ajudar, ${user.nome}?</h2><p>Pergunte sobre o dinheiro da prefeitura com suas palavras.</p></div>
+    </section>
+    <section class="sec chat" id="chat" aria-live="polite">${S.chat.map(balao).join('')}</section>
+    <section class="sec" id="ai-sugs"><div class="sec-h"><h2>${S.chat.length ? 'Outras perguntas' : 'Experimente perguntar'}</h2></div><div class="sugs">${PERGUNTAS.filter(([q]) => !S.chat.some((m) => m.t === q)).map(([q], i) => `<button data-act="pergunta:${PERGUNTAS.findIndex((x) => x[0] === q)}">${q}</button>`).join('')}</div></section>
+    <form class="ai-input" id="ai-form" autocomplete="off"><input id="ai-q" placeholder="Pergunte alguma coisa" enterkeyhint="send"><button type="button" class="mic" data-act="falar" aria-label="Falar">${I('mic')}</button></form>`;
+  let pensando = false;
+  function perguntar(txt, idx) {
+    if (pensando || !txt.trim()) return;
+    pensando = true;
+    const chat = view.querySelector('#chat'), orb = view.querySelector('.orb.big');
+    const add = (m) => { S.chat.push(m); const d = document.createElement('div'); d.innerHTML = balao(m); const el = d.firstElementChild; chat.append(el);
+      if (!calm.matches) el.animate([{ opacity: 0, transform: `translateY(12px) scale(.98)` }, { opacity: 1, transform: 'none' }], { duration: 420, easing: EASE });
+      el.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'center' }); return el; };
+    add({ eu: 1, t: txt });
+    const sugs = view.querySelector('#ai-sugs'); sugs.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' });
+    orb?.classList.add('pensando');
+    const dots = document.createElement('div'); dots.className = 'msg ia digitando'; dots.innerHTML = '<span></span><span></span><span></span>'; chat.append(dots);
+    setTimeout(() => {
+      dots.remove(); orb?.classList.remove('pensando');
+      const r = idx != null ? PERGUNTAS[idx] : null;
+      add(r ? { t: r[1], go: r[2], l: r[3] } : { t: 'Este é um protótipo, então ainda não sei responder perguntas livres. Toque numa das sugestões para ver como a resposta aparece.' });
+      const tmp = document.createElement('div'); tmp.innerHTML = assistente(); sugs.replaceWith(tmp.querySelector('#ai-sugs'));
+      view.querySelector('#ai-sugs').animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 400, delay: 200, easing: EASE, fill: 'backwards' });
+      pensando = false;
+    }, 1300);
+  }
+  const views = { assistente, financeiro, arrecadacao, fila, execucao, fontes, indices, projecao, entender, inicio, notificacoes, perfil, secretarias, secretaria, busca };
+  const tabs = [['inicio', 'Início', 'home'], ['secretarias', 'Secretarias', 'building'], ['assistente', 'Assistente', ''], ['financeiro', 'Financeiro', 'chart'], ['emendas', 'Emendas', 'flag'], ['perfil', 'Conta', 'user']];
   const view = document.getElementById('view'), nav = document.getElementById('tabs');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -645,10 +719,10 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
   // Regra de movimento: toda troca anima. Telas deslizam na direção do toque, o conteúdo entra em cascata,
   // a pílula da barra de baixo escorrega até a aba nova e mudanças dentro da tela fazem um fade curto.
   const EASE = 'cubic-bezier(.22,1,.36,1)';
-  const tabDe = (vw) => ['arrecadacao', 'fila', 'execucao', 'fontes', 'indices', 'projecao'].includes(vw) ? 'financeiro' : vw === 'entender' ? 'inicio' : vw === 'secretaria' ? tabDe(S.from) : vw === 'busca' ? tabDe(S.buscaFrom) : tabs.some(([k]) => k === vw) ? vw : null;
+  const tabDe = (vw) => vw === 'assistente' ? null : ['arrecadacao', 'fila', 'execucao', 'fontes', 'indices', 'projecao'].includes(vw) ? 'financeiro' : vw === 'entender' ? 'inicio' : vw === 'secretaria' ? tabDe(S.from) : vw === 'busca' ? tabDe(S.buscaFrom) : tabs.some(([k]) => k === vw) ? vw : null;
   function barra(alvo = S.view) {
     if (!nav.querySelector('.tab-pill')) {
-      nav.innerHTML = '<i class="tab-pill" aria-hidden="true"></i>' + tabs.map(([k, l, ic]) => `<button data-go="${k}" aria-label="${l}">${I(ic)}<span>${l}</span></button>`).join('');
+      nav.innerHTML = '<i class="tab-pill" aria-hidden="true"></i>' + tabs.map(([k, l, ic]) => k === 'assistente' ? `<button class="ai" data-go="${k}" aria-label="${l}"><span class="orb" aria-hidden="true"></span></button>` : `<button data-go="${k}" aria-label="${l}">${I(ic)}<span>${l}</span></button>`).join('');
     }
     const btns = [...nav.querySelectorAll('button')], antes = btns.map((b) => b.getBoundingClientRect().left);
     const t = tabDe(alvo), atual = btns.find((b) => b.dataset.go === t) || btns.find((b) => b.hasAttribute('aria-current'));
@@ -678,12 +752,13 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
   }
   // Troca de tela em dois tempos: a atual some de leve (140 ms) e a nova entra devagar (460 ms), sem salto.
   let busy = false;
-  const INNER = ['notificacoes', 'secretaria', 'busca', 'entender', 'arrecadacao', 'fila', 'execucao', 'fontes', 'indices', 'projecao'];
+  const INNER = ['assistente', 'notificacoes', 'secretaria', 'busca', 'entender', 'arrecadacao', 'fila', 'execucao', 'fontes', 'indices', 'projecao'];
   function go(dest) {
     const [to, param] = dest.split(':');
     if (!views[to] || (to === S.view && !param) || busy) return;
     if (to === 'secretaria') { S.sec = param; S.from = S.view; }
     if (to === 'busca' && S.view !== 'secretaria') S.buscaFrom = S.view;
+    if (to === 'assistente' && !INNER.includes(S.view)) S.aiFrom = S.view;
     const deeper = INNER.includes(to), back = INNER.includes(S.view) && !deeper;
     const ordem = (k) => tabs.findIndex(([t]) => t === k), dir = Math.sign(ordem(to) - ordem(S.view));
     const lado = deeper ? 1 : back ? -1 : dir || 0;
@@ -793,6 +868,8 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
   function act(el) {
     if (el.dataset.go) { const d = el.dataset.go; return el.closest('.sheet') ? fecharFolha(false, () => go(d)) : go(d); }
     if (el.dataset.act === 'fechar') return fecharFolha();
+    if (el.dataset.act.startsWith('pergunta:')) { const i = +el.dataset.act.slice(9); return perguntar(PERGUNTAS[i][0], i); }
+    if (el.dataset.act === 'falar') return toast('A conversa por voz vem numa próxima versão');
     if (el.dataset.act.startsWith('seg:')) {
       const [, k, val] = el.dataset.act.split(':'); if (S[k] === val) return;
       S[k] = val; el.parentNode.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b === el)); pilula();
@@ -839,6 +916,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
     if (!calm.matches) res.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.22,1,.36,1)' });
   }
   let qTimer;
+  view.addEventListener('submit', (e) => { if (e.target.id !== 'ai-form') return; e.preventDefault(); const q = view.querySelector('#ai-q'); perguntar(q.value); q.value = ''; q.blur(); });
   view.addEventListener('input', (e) => {
     if (e.target.id === 'busca-fonte') { S.buscaFonte = e.target.value; const ul = view.querySelector('#lista-fontes'); ul.innerHTML = listaFontes(); return; }
     if (e.target.id === 'q') { S.q = e.target.value; clearTimeout(qTimer); qTimer = setTimeout(mostrarRes, 120); return; }
