@@ -877,10 +877,7 @@ function exportCsv(key) {
   announce('Planilha CSV preparada');
 }
 
-document.addEventListener('click', (event) => {
-  const button = event.target.closest('[data-action]');
-  if (event.target.closest('#modal a[href^="#"]')) $('#modal').close();
-  if (!button) return;
+function runAction(button) {
   const [action, parameter] = button.dataset.action.split('/');
   const actions = {
     more: () => modal('Todos os módulos', `<div class="module-grid">${[...operacao, 'alertas', ...secondary].map(moduleCard).join('')}</div>
@@ -905,7 +902,7 @@ document.addEventListener('click', (event) => {
     print: () => window.print(),
   };
   actions[action]?.();
-});
+}
 
 function helpButton() {
   return button('Glossário financeiro', 'help', 'circle-help');
@@ -957,15 +954,44 @@ phoneLayout.addEventListener('change', () => {
 
 const mobileListViews = new Map();
 
-// Links internos: o app trata o clique, em vez de depender de o navegador trocar o endereço.
-document.addEventListener('click', (event) => {
-  const link = event.target.closest('a[href^="#"]');
-  if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey) return;
-  const hash = link.getAttribute('href');
-  if (hash === '#conteudo' || hash === '#') return;
+// Toques e cliques. O app trata ele mesmo links internos, botões de ação, fechar janelas e abrir detalhes.
+// Motivo: em alguns visualizadores (o protótipo publicado aberto no app do Claude, por exemplo) o endereço não muda
+// e o clique pode não chegar à página; o toque (pointerup) chega. Um toque já tratado cancela o clique que vem depois.
+const TAPPABLE = 'a[href^="#"], [data-action], form[method="dialog"] button, summary';
+let tap = null;
+let tapHandledAt = 0;
+function activate(target) {
+  const element = target.closest(TAPPABLE);
+  if (!element) return;
+  if (element.matches('summary')) { const details = element.parentElement; details.open = !details.open; return; }
+  if (element.matches('form[method="dialog"] button')) { element.closest('dialog')?.close(); return; }
+  if (element.matches('[data-action]')) runAction(element);
+  if (element.matches('a[href^="#"]')) {
+    const hash = element.getAttribute('href');
+    if (hash === '#conteudo' || hash === '#') { $('#conteudo')?.focus(); return; }
+    if ($('#modal')?.open) $('#modal').close();
+    go(hash);
+  }
+}
+window.addEventListener('pointerdown', (event) => {
+  tap = event.button > 0 || event.target.closest('select, input, textarea') ? null
+    : { x: event.clientX, y: event.clientY, element: event.target.closest(TAPPABLE) };
+}, true);
+window.addEventListener('pointercancel', () => { tap = null; }, true);
+window.addEventListener('pointerup', (event) => {
+  const start = tap;
+  tap = null;
+  if (!start?.element || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10) return;
+  if (event.target.closest(TAPPABLE) !== start.element) return;
+  tapHandledAt = Date.now();
+  activate(event.target);
+}, true);
+window.addEventListener('click', (event) => {
+  const element = event.target.closest(TAPPABLE);
+  if (!element || event.metaKey || event.ctrlKey || event.shiftKey) return;
   event.preventDefault();
-  if ($('#modal')?.open) $('#modal').close();
-  go(hash);
+  if (Date.now() - tapHandledAt < 800) return;
+  activate(event.target);
 }, true);
 
 window.addEventListener('hashchange', (event) => {
