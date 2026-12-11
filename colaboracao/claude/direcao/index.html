@@ -122,6 +122,27 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .tabs button { display: flex; align-items: center; gap: 6px; height: 48px; padding: 0 14px; border-radius: 999px; color: var(--ink2); font-size: 13px; font-weight: 500; }
 .tabs button svg { width: 21px; height: 21px; }
 .tabs { isolation: isolate; }
+.chip.ok { border-color: rgba(47, 184, 103, .55); color: #a8ecc4; animation: none; }
+.explica { margin: 0 0 10px; font-size: 16px; line-height: 1.5; color: var(--ink); }
+.list li.total { border-top: 2px solid var(--ink); }
+.list li.total .what strong { font-weight: 650; }
+.amt strong.good { color: var(--gain-ink); }
+.sheet-bg { position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, .42); }
+.sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; max-width: 460px; margin: 0 auto; max-height: 86vh; overflow: auto; background: var(--page); border-radius: 28px 28px 0 0; padding: 8px 20px max(24px, env(safe-area-inset-bottom)); box-shadow: 0 -10px 40px rgba(0, 0, 0, .2); }
+.grab { display: block; width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 8px; }
+.sheet-h { display: flex; align-items: center; justify-content: space-between; }
+.sheet-h h2 { margin: 0; font-size: 20px; }
+.sheet-h button { min-height: 44px; padding: 0 4px; color: var(--ink2); font-size: 16px; }
+.sheet-p { margin: 2px 0 8px; color: var(--ink2); font-size: 15px; }
+.pick li { padding: 12px 0; }
+.pick b { font-weight: 600; }
+.pick b.bad { color: var(--loss-ink); } .pick b.good { color: var(--gain-ink); }
+.radio { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--line); flex: none; transition: border .25s, box-shadow .25s; }
+.pick li[aria-checked=true] .radio { border: 7px solid var(--ink); }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 8px; padding: 12px 0 8px; }
+.grid button { display: grid; align-content: start; justify-items: center; gap: 8px; font-size: 14px; color: var(--ink); text-align: center; line-height: 1.25; }
+.grid .round { width: 56px; height: 56px; background: var(--card); border: 0; box-shadow: 0 0 0 1px var(--line), 0 2px 8px rgba(0, 0, 0, .06); color: var(--ink); }
+.grid button:active .round { transform: scale(.94); }
 .tab-pill { position: absolute; top: 5px; bottom: 5px; left: 5px; width: 0; border-radius: 999px; background: var(--pill); z-index: -1; transition: transform .46s cubic-bezier(.22,1,.36,1), width .46s cubic-bezier(.22,1,.36,1); }
 .tabs button { transition: color .3s ease; }
 .tabs button span { display: none; }
@@ -220,7 +241,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
   const iniciais = nome.split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
   const saudacao = () => { const h = new Date().getHours(); return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'; };
 
-  const S = { q: '', buscaFrom: 'inicio', sec: 'adm', from: 'secretarias', ordem: 'pct', busca: '', view: 'inicio', hidden: false, tema: 'claro', filtro: 'todas', alertas: { deficit: true, fila: true, receita: false } };
+  const S = { unid: 'pref', q: '', buscaFrom: 'inicio', sec: 'adm', from: 'secretarias', ordem: 'pct', busca: '', view: 'inicio', hidden: false, tema: 'claro', filtro: 'todas', alertas: { deficit: true, fila: true, receita: false } };
   const notes = [
     { dia: 'Hoje', hora: '08:12', ic: 'wallet', t: 'Déficit dos recursos livres aumentou', d: 'Subiu R$ 152.858 desde a leitura de 09/12.', tone: 'bad', novo: true },
     { dia: 'Hoje', hora: '07:40', ic: 'clock', t: 'Pagamentos parados há mais de 30 dias', d: '21 empenhos liquidados somam R$ 214.000.', tone: 'bad', novo: true },
@@ -238,6 +259,16 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
     { id: 'urb', nome: 'Desenvolvimento Urbano', orc: 100000000, emp: 68950000, liq: 63000000, pago: 61700000, fila: 0, n: 0 },
     { id: 'soc', nome: 'Assistência Social', orc: 50900000, emp: 24762000, liq: 24400000, pago: 22900000, fila: 5000, n: 2 },
   ];
+  // Unidades gestoras (dados fictícios). caixa = dinheiro livre nas contas; compromissos = o que já tem de ser pago com ele.
+  const UNID = [
+    { id: 'pref', nome: 'Prefeitura de Jacarezinho', curto: 'Jacarezinho', ic: 'bank', caixa: 12480000, saldo: -5650000, mes: -850000, ent: 'R$ 288,1 mi', sai: 'R$ 244,9 mi', in: 3200000, out: 4050000 },
+    { id: 'saude', nome: 'Fundo Municipal de Saúde', curto: 'Fundo de Saúde', ic: 'sau', caixa: 4310000, saldo: 1240000, mes: -120000, ent: 'R$ 61,4 mi', sai: 'R$ 58,2 mi', in: 5100000, out: 5220000 },
+    { id: 'edu', nome: 'Fundo da Educação (Fundeb)', curto: 'Fundeb', ic: 'edu', caixa: 6020000, saldo: 3410000, mes: 260000, ent: 'R$ 74,9 mi', sai: 'R$ 70,3 mi', in: 6400000, out: 6140000 },
+    { id: 'prev', nome: 'Instituto de Previdência', curto: 'Previdência', ic: 'wallet', caixa: 19650000, saldo: 18920000, mes: 410000, ent: 'R$ 32,6 mi', sai: 'R$ 27,1 mi', in: 2700000, out: 2290000 },
+  ];
+  const un = () => UNID.find((u) => u.id === S.unid);
+  const mil = (x) => (Math.abs(x) >= 1e6 ? (Math.abs(x) / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + ' mi' : Math.round(Math.abs(x) / 1e3) + ' mil');
+  const variacao = (u) => (u.saldo < 0 ? (u.mes < 0 ? 'subiu' : 'caiu') : (u.mes < 0 ? 'caiu' : 'subiu')) + ' R$ ' + mil(u.mes) + ' no mês';
   const brl = (x) => (x < 0 ? '−' : '') + 'R$ ' + Math.abs(Math.round(x)).toLocaleString('pt-BR');
   const mi = (x) => 'R$ ' + (x / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mi';
   const pctOf = (d) => d.emp / d.orc * 100;
@@ -253,23 +284,23 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
     <section class="hero" id="hero" aria-label="Saldo">
       <div class="head">
         <button class="who" data-go="perfil" aria-label="Abrir minha conta"><span class="avatar" aria-hidden="true">${iniciais}</span>
-        <span class="hello"><strong>${saudacao()}, ${user.nome}</strong><small>Jacarezinho · até 09 dez</small></span></button>
+        <span class="hello"><strong>${saudacao()}, ${user.nome}</strong><small>${un().curto} · até 09 dez</small></span></button>
         <button class="round" data-go="busca" aria-label="Buscar">${I('search')}</button>
         <button class="round" data-go="notificacoes" aria-label="Notificações, ${notes.filter((n) => n.novo).length} novas">${I('bell')}${notes.some((n) => n.novo) ? '<span class="dot"></span>' : ''}</button>
       </div>
       <div class="balance">
         <div class="peek-row"><span class="peek-wrap"><small>Recursos livres</small><button class="peek" data-act="ocultar" aria-pressed="${S.hidden}" aria-label="${S.hidden ? 'Mostrar valores' : 'Ocultar valores'}">${I(S.hidden ? 'eyeoff' : 'eye')}</button></span></div>
-        <div class="num" data-roll>${S.hidden ? '••••••' : '−R$ 5.650.000<span>,00</span>'}</div>
-        <span class="chip"><i></i>${S.hidden ? 'Déficit' : 'Déficit · subiu R$ 850 mil no mês'}</span>
+        <div class="num" data-roll>${S.hidden ? '••••••' : brl(un().saldo) + '<span>,00</span>'}</div>
+        ${un().saldo < 0 ? `<span class="chip"><i></i>${S.hidden ? 'Déficit' : 'Déficit · ' + variacao(un())}</span>` : `<span class="chip ok">${S.hidden ? 'Positivo' : 'Positivo · ' + variacao(un())}</span>`}
       </div>
       <div class="actions">
-        <button class="act main"><span class="round">${I('up')}</span>Entender</button>
-        <button class="act"><span class="round">${I('bank')}</span>Unidade</button>
-        <button class="act"><span class="round">${I('more')}</span>Mais</button>
+        <button class="act main" data-go="entender"><span class="round">${I('info')}</span>Entender</button>
+        <button class="act" data-act="unidade"><span class="round">${I('bank')}</span>Unidade</button>
+        <button class="act" data-act="mais"><span class="round">${I('more')}</span>Mais</button>
       </div>
       <div class="pair">
-        <div class="mini"><div class="top"><span class="ic" style="color:var(--gain)">${I('down')}</span>Entrou</div><strong data-roll>${v('R$ 288,1 mi')}</strong><small>arrecadado no ano</small></div>
-        <div class="mini"><div class="top"><span class="ic" style="color:var(--loss)">${I('up')}</span>Saiu</div><strong data-roll>${v('R$ 244,9 mi')}</strong><small>pago no ano</small></div>
+        <div class="mini"><div class="top"><span class="ic" style="color:var(--gain)">${I('down')}</span>Entrou</div><strong data-roll>${v(un().ent)}</strong><small>arrecadado no ano</small></div>
+        <div class="mini"><div class="top"><span class="ic" style="color:var(--loss)">${I('up')}</span>Saiu</div><strong data-roll>${v(un().sai)}</strong><small>pago no ano</small></div>
       </div>
     </section>
     <section class="sec">
@@ -400,7 +431,30 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
       <label class="search dark">${I('search')}<input id="q" type="search" placeholder="Secretaria, imposto, aviso…" value="${S.q.replace(/"/g, '&quot;')}" autocomplete="off" enterkeyhint="search"></label>
     </section>
     <div id="res">${resultados(norm(S.q))}</div>`;
-  const views = { inicio, notificacoes, perfil, secretarias, secretaria, busca };
+
+  // Entender: explica o número do saldo em linguagem simples, com a conta que leva até ele.
+  const entender = () => { const u = un(), neg = u.saldo < 0, comp = u.caixa - u.saldo;
+    return `
+    <section class="hero" id="hero">
+      <div class="bar"><button class="round" data-go="inicio" aria-label="Voltar">${I('back')}</button><h1>Entender o saldo</h1><span class="spacer"></span></div>
+      <div class="balance"><small>Recursos livres · ${u.curto}</small><div class="num" data-roll>${S.hidden ? '••••••' : brl(u.saldo) + '<span>,00</span>'}</div>
+        ${neg ? `<span class="chip"><i></i>Déficit</span>` : `<span class="chip ok">Positivo</span>`}</div>
+    </section>
+    <section class="sec"><div class="sec-h"><h2>O que é</h2></div>
+      <p class="explica">Recursos livres é o dinheiro da prefeitura que a lei não obriga a gastar numa área específica. É com ele que se paga o dia a dia: contas, fornecedores e o que as outras verbas não cobrem.</p>
+      <p class="explica">${neg ? 'Quando o número fica negativo, quer dizer que já existem mais contas para pagar do que dinheiro livre em caixa para pagá-las.' : 'Quando o número é positivo, há dinheiro livre sobrando depois de separar o que já tem de ser pago.'}</p>
+    </section>
+    <section class="sec"><div class="sec-h"><h2>De onde vem o número</h2></div><ul class="list">
+      <li><span class="badge">${I('wallet')}</span><span class="what"><strong>Dinheiro em caixa</strong><small>nas contas, sem destino fixo</small></span><span class="amt"><strong class="good">${v('+' + brl(u.caixa))}</strong></span></li>
+      <li><span class="badge">${I('clock')}</span><span class="what"><strong>Contas a pagar</strong><small>compromissos já assumidos</small></span><span class="amt"><strong class="bad">${v('−' + brl(comp))}</strong></span></li>
+      <li class="total"><span class="what"><strong>Recursos livres</strong><small>caixa menos contas a pagar</small></span><span class="amt"><strong class="${neg ? 'bad' : 'good'}">${v(brl(u.saldo))}</strong></span></li>
+    </ul></section>
+    <section class="sec"><div class="sec-h"><h2>O que mudou no mês</h2></div><ul class="list">
+      <li><span class="badge">${I('down')}</span><span class="what"><strong>Entrou</strong><small>impostos e repasses</small></span><span class="amt"><strong class="good">${v('+' + brl(u.in))}</strong></span></li>
+      <li><span class="badge">${I('up')}</span><span class="what"><strong>Saiu</strong><small>pagamentos feitos</small></span><span class="amt"><strong class="bad">${v('−' + brl(u.out))}</strong></span></li>
+      <li class="total"><span class="what"><strong>Resultado do mês</strong><small>${neg ? (u.mes < 0 ? 'o déficit aumentou' : 'o déficit diminuiu') : (u.mes < 0 ? 'a sobra diminuiu' : 'a sobra aumentou')}</small></span><span class="amt"><strong class="${u.mes < 0 ? 'bad' : 'good'}">${v((u.mes < 0 ? '−' : '+') + brl(Math.abs(u.mes)))}</strong></span></li>
+    </ul></section>`; };
+  const views = { entender, inicio, notificacoes, perfil, secretarias, secretaria, busca };
   const tabs = [['inicio', 'Início', 'home'], ['secretarias', 'Secretarias', 'building'], ['financeiro', 'Financeiro', 'chart'], ['emendas', 'Emendas', 'flag'], ['perfil', 'Conta', 'user']];
   const view = document.getElementById('view'), nav = document.getElementById('tabs');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -416,7 +470,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
   // Regra de movimento: toda troca anima. Telas deslizam na direção do toque, o conteúdo entra em cascata,
   // a pílula da barra de baixo escorrega até a aba nova e mudanças dentro da tela fazem um fade curto.
   const EASE = 'cubic-bezier(.22,1,.36,1)';
-  const tabDe = (vw) => vw === 'secretaria' ? tabDe(S.from) : vw === 'busca' ? tabDe(S.buscaFrom) : tabs.some(([k]) => k === vw) ? vw : null;
+  const tabDe = (vw) => vw === 'entender' ? 'inicio' : vw === 'secretaria' ? tabDe(S.from) : vw === 'busca' ? tabDe(S.buscaFrom) : tabs.some(([k]) => k === vw) ? vw : null;
   function barra(alvo = S.view) {
     if (!nav.querySelector('.tab-pill')) {
       nav.innerHTML = '<i class="tab-pill" aria-hidden="true"></i>' + tabs.map(([k, l, ic]) => `<button data-go="${k}" aria-label="${l}">${I(ic)}<span>${l}</span></button>`).join('');
@@ -449,7 +503,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
   }
   // Troca de tela em dois tempos: a atual some de leve (140 ms) e a nova entra devagar (460 ms), sem salto.
   let busy = false;
-  const INNER = ['notificacoes', 'secretaria', 'busca'];
+  const INNER = ['notificacoes', 'secretaria', 'busca', 'entender'];
   function go(dest) {
     const [to, param] = dest.split(':');
     if (!views[to] || (to === S.view && !param) || busy) return;
@@ -466,6 +520,32 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
     view.animate([{ opacity: 1 }, { opacity: 0, transform: lado ? `translateX(${lado * -12}px)` : 'translateY(-4px)' }],
       { duration: 160, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' }).onfinish = swap;
   }
+
+  // Folha que sobe de baixo (Unidade e Mais). Fecha no fundo escurecido, no "Fechar" ou ao escolher algo.
+  function folha(titulo, corpo) {
+    fecharFolha(true);
+    const bg = document.createElement('div'), sh = document.createElement('div');
+    bg.className = 'sheet-bg'; bg.dataset.act = 'fechar';
+    sh.className = 'sheet'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-label', titulo);
+    sh.innerHTML = `<span class="grab" aria-hidden="true"></span><div class="sheet-h"><h2>${titulo}</h2><button data-act="fechar">Fechar</button></div>${corpo}`;
+    document.body.append(bg, sh);
+    if (calm.matches) return;
+    bg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease-out' });
+    sh.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 460, easing: EASE });
+    [...sh.querySelectorAll('li, .grid button')].forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 400, delay: 120 + i * 35, easing: EASE, fill: 'backwards' }));
+  }
+  function fecharFolha(now, depois) {
+    const bg = document.querySelector('.sheet-bg'), sh = document.querySelector('.sheet');
+    if (!sh) return depois && depois();
+    if (now || calm.matches) { bg.remove(); sh.remove(); return depois && depois(); }
+    bg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'ease-in', fill: 'forwards' });
+    sh.animate([{ transform: 'none' }, { transform: 'translateY(100%)' }], { duration: 280, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' }).onfinish = () => { bg.remove(); sh.remove(); depois && depois(); };
+  }
+  const folhaUnidade = () => folha('Unidade', `<p class="sheet-p">Escolha de qual unidade você quer ver os números.</p><ul class="list pick">${UNID.map((u) => `<li class="tap" data-act="unid:${u.id}" role="radio" aria-checked="${u.id === S.unid}"><span class="badge">${I(u.ic)}</span><span class="what"><strong>${u.nome}</strong><small>Recursos livres ${S.hidden ? '••••••' : `<b class="${u.saldo < 0 ? 'bad' : 'good'}">${brl(u.saldo)}</b>`}</small></span><span class="radio"></span></li>`).join('')}</ul>`);
+  const folhaMais = () => folha('Mais', `<div class="grid">
+      ${[['entender', 'info', 'Entender o saldo'], ['secretarias', 'building', 'Secretarias'], ['notificacoes', 'bell', 'Notificações'], ['busca', 'search', 'Buscar'], ['perfil', 'user', 'Minha conta']].map(([g, ic, t]) => `<button data-go="${g}"><span class="round">${I(ic)}</span>${t}</button>`).join('')}
+      <button data-act="ocultar"><span class="round">${I(S.hidden ? 'eye' : 'eyeoff')}</span>${S.hidden ? 'Mostrar valores' : 'Ocultar valores'}</button>
+    </div>`);
   // Aviso curto na base da tela, para confirmar uma ação.
   function toast(msg) {
     document.querySelector('.toast')?.remove();
@@ -483,7 +563,16 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
   // Toque: trata no pointerup (no app do Claude o clique às vezes não chega) e ignora o clique que vem depois.
   let down = null, handled = 0;
   function act(el) {
-    if (el.dataset.go) return go(el.dataset.go);
+    if (el.dataset.go) { const d = el.dataset.go; return el.closest('.sheet') ? fecharFolha(false, () => go(d)) : go(d); }
+    if (el.dataset.act === 'fechar') return fecharFolha();
+    if (el.dataset.act === 'unidade') return folhaUnidade();
+    if (el.dataset.act === 'mais') return folhaMais();
+    if (el.dataset.act.startsWith('unid:')) {
+      const id = el.dataset.act.slice(5), mudou = id !== S.unid; S.unid = id;
+      el.closest('.pick').querySelectorAll('li').forEach((li) => li.setAttribute('aria-checked', li === el));
+      return setTimeout(() => fecharFolha(false, () => { if (mudou) { draw(); roll(); toast('Mostrando ' + un().nome); } }), 180);
+    }
+    if (el.dataset.act === 'ocultar' && el.closest('.sheet')) return fecharFolha(false, () => { S.hidden = !S.hidden; draw(); });
     const [a, p] = el.dataset.act.split(':');
     if (a === 'tema') { S.tema = p; applyTema(); }
     if (a === 'ocultar') S.hidden = !S.hidden;
