@@ -49,7 +49,7 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .peek svg { width: 20px; height: 20px; }
 .peek:active { transform: scale(.94); }
 .balance .num { font-size: clamp(30px, 9vw, 40px); font-weight: 650; letter-spacing: -.03em; margin: 4px 0 8px; white-space: nowrap; }
-.balance .num span { color: #6b6b72; }
+.balance .num .cents { color: #6b6b72; }
 .chip { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 14px; border-radius: 16px; background: transparent; border: 1px solid rgba(255, 90, 78, .55); font-size: 13px; font-weight: 500; color: #ffc2bd; animation: neon 2.8s ease-in-out infinite; }
 .chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--loss); box-shadow: 0 0 6px 1px rgba(255, 90, 78, .8); animation: pulse 2.8s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: .35; box-shadow: 0 0 2px 0 rgba(255, 90, 78, .4); } }
@@ -290,7 +290,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
       </div>
       <div class="balance">
         <div class="peek-row"><span class="peek-wrap"><small>Recursos livres</small><button class="peek" data-act="ocultar" aria-pressed="${S.hidden}" aria-label="${S.hidden ? 'Mostrar valores' : 'Ocultar valores'}">${I(S.hidden ? 'eyeoff' : 'eye')}</button></span></div>
-        <div class="num" data-roll>${S.hidden ? '••••••' : brl(un().saldo) + '<span>,00</span>'}</div>
+        <div class="num" data-roll>${S.hidden ? '••••••' : brl(un().saldo) + '<span class="cents">,00</span>'}</div>
         ${un().saldo < 0 ? `<span class="chip"><i></i>${S.hidden ? 'Déficit' : 'Déficit · ' + variacao(un())}</span>` : `<span class="chip ok">${S.hidden ? 'Positivo' : 'Positivo · ' + variacao(un())}</span>`}
       </div>
       <div class="actions">
@@ -437,7 +437,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
     return `
     <section class="hero" id="hero">
       <div class="bar"><button class="round" data-go="inicio" aria-label="Voltar">${I('back')}</button><h1>Entender o saldo</h1><span class="spacer"></span></div>
-      <div class="balance"><small>Recursos livres · ${u.curto}</small><div class="num" data-roll>${S.hidden ? '••••••' : brl(u.saldo) + '<span>,00</span>'}</div>
+      <div class="balance"><small>Recursos livres · ${u.curto}</small><div class="num" data-roll>${S.hidden ? '••••••' : brl(u.saldo) + '<span class="cents">,00</span>'}</div>
         ${neg ? `<span class="chip"><i></i>Déficit</span>` : `<span class="chip ok">Positivo</span>`}</div>
     </section>
     <section class="sec"><div class="sec-h"><h2>O que é</h2></div>
@@ -460,11 +460,10 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
   const roll = () => !calm.matches && !S.hidden && view.querySelectorAll('[data-roll]').forEach((el) => {
-    const txt = el.textContent, html = el.innerHTML; let k = 0; const n = (txt.match(/\d/g) || []).length;
-    const wrap = (t) => t.replace(/\d/g, (c) => `<span class="odo-d"><span class="odo-c" style="--d:${c};--a:${(n - 1 - k++) * 40}ms">${[...'0123456789'].map((x) => `<span>${x}</span>`).join('')}</span></span>`);
+    const txt = el.textContent; let k = 0; const n = (txt.match(/\d/g) || []).length;
+    const wrap = (t) => t.replace(/\d/g, (c) => `<span class="odo-d" aria-hidden="true"><span class="odo-c" style="--d:${c};--a:${(n - 1 - k++) * 40}ms">${[...'0123456789'].map((x) => `<span>${x}</span>`).join('')}</span></span>`);
     el.setAttribute('aria-label', txt);
     el.innerHTML = [...el.childNodes].map((no) => no.nodeType === 3 ? wrap(no.textContent) : no.outerHTML.replace(/>([^<]*)</, (m, t) => '>' + wrap(t) + '<')).join('');
-    setTimeout(() => { if (el.isConnected) { el.innerHTML = html; el.removeAttribute('aria-label'); } }, 1700);
   });
 
   // Regra de movimento: toda troca anima. Telas deslizam na direção do toque, o conteúdo entra em cascata,
@@ -521,6 +520,18 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
       { duration: 160, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' }).onfinish = swap;
   }
 
+  // Troca de dados na mesma tela (unidade): o que muda sai de leve, a tela se atualiza e volta em cascata, com os números rolando.
+  const MUDA = '.hello small, .balance, .pair, .sec';
+  function trocaSuave(depois) {
+    const velhos = [...view.querySelectorAll(MUDA)];
+    const entra = () => {
+      draw(); roll(); depois && depois();
+      if (calm.matches) return;
+      [...view.querySelectorAll(MUDA)].forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 480, delay: i * 50, easing: EASE, fill: 'backwards' }));
+    };
+    if (calm.matches || !velhos.length) return entra();
+    velhos.forEach((el, i) => { const a = el.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(-6px)' }], { duration: 180, delay: i * 20, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' }); if (i === velhos.length - 1) a.onfinish = entra; });
+  }
   // Folha que sobe de baixo (Unidade e Mais). Fecha no fundo escurecido, no "Fechar" ou ao escolher algo.
   function folha(titulo, corpo) {
     fecharFolha(true);
@@ -570,7 +581,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
     if (el.dataset.act.startsWith('unid:')) {
       const id = el.dataset.act.slice(5), mudou = id !== S.unid; S.unid = id;
       el.closest('.pick').querySelectorAll('li').forEach((li) => li.setAttribute('aria-checked', li === el));
-      return setTimeout(() => fecharFolha(false, () => { if (mudou) { draw(); roll(); toast('Mostrando ' + un().nome); } }), 180);
+      return setTimeout(() => fecharFolha(false, () => { if (mudou) trocaSuave(() => toast('Mostrando ' + un().nome)); }), 180);
     }
     if (el.dataset.act === 'ocultar' && el.closest('.sheet')) return fecharFolha(false, () => { S.hidden = !S.hidden; draw(); });
     const [a, p] = el.dataset.act.split(':');
