@@ -412,3 +412,4 @@
 .ios-done { margin-top: 4px; }
 .ios-done .button { width: 100%; min-height: 52px; justify-content: center; }
 #modal:has(.ios-group) .modal-body { background: #F2F3F7; }
+a[data-href] { cursor: pointer; }

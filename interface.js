@@ -957,7 +957,21 @@ const mobileListViews = new Map();
 // Toques e cliques. O app trata ele mesmo links internos, botões de ação, fechar janelas e abrir detalhes.
 // Motivo: em alguns visualizadores (o protótipo publicado aberto no app do Claude, por exemplo) o endereço não muda
 // e o clique pode não chegar à página; o toque (pointerup) chega. Um toque já tratado cancela o clique que vem depois.
-const TAPPABLE = 'a[href^="#"], [data-action], form[method="dialog"] button, summary';
+const TAPPABLE = 'a[data-href], a[href^="#"], [data-action], form[method="dialog"] button, summary';
+// Links internos perdem o href: sem ele, o navegador (ou o visualizador) nunca tenta abrir outro endereço,
+// o que no app do Claude recarregava o protótipo e o devolvia à Visão geral. O destino fica em data-href.
+function holdLinks(root = document) {
+  root.querySelectorAll('a[href^="#"]:not(.skip)').forEach((link) => {
+    link.dataset.href = link.getAttribute('href');
+    link.removeAttribute('href');
+    link.setAttribute('role', 'link');
+    link.tabIndex = 0;
+  });
+}
+new MutationObserver(() => holdLinks()).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['href'] });
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' && event.target.matches?.('a[data-href]')) { event.preventDefault(); activate(event.target); }
+});
 let tap = null;
 let tapHandledAt = 0;
 function activate(target) {
@@ -966,8 +980,8 @@ function activate(target) {
   if (element.matches('summary')) { const details = element.parentElement; details.open = !details.open; return; }
   if (element.matches('form[method="dialog"] button')) { element.closest('dialog')?.close(); return; }
   if (element.matches('[data-action]')) runAction(element);
-  if (element.matches('a[href^="#"]')) {
-    const hash = element.getAttribute('href');
+  if (element.matches('a[data-href], a[href^="#"]')) {
+    const hash = element.dataset.href || element.getAttribute('href');
     if (hash === '#conteudo' || hash === '#') { $('#conteudo')?.focus(); return; }
     if ($('#modal')?.open) $('#modal').close();
     go(hash);
@@ -981,7 +995,7 @@ window.addEventListener('pointercancel', () => { tap = null; }, true);
 window.addEventListener('pointerup', (event) => {
   const start = tap;
   tap = null;
-  if (!start?.element || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10) return;
+  if (!start?.element || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 16) return;
   if (event.target.closest(TAPPABLE) !== start.element) return;
   tapHandledAt = Date.now();
   activate(event.target);
