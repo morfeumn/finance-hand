@@ -1,0 +1,9 @@
+# Netlify: publica só os arquivos do protótipo (sem as notas, gravações e referências de colaboracao/).
+[build]
+  command = "rm -rf dist && mkdir -p dist/colaboracao/claude/movimento && cp index.html *.css *.js LICENCA-LUCIDE.txt dist/ && cp -r marca fontes dist/ && cp colaboracao/claude/movimento/*.css colaboracao/claude/movimento/*.js dist/colaboracao/claude/movimento/"
+  publish = "dist"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
