@@ -703,6 +703,28 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
     if (calm.matches || !velhos.length) return entra();
     velhos.forEach((el, i) => { const a = el.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(-6px)' }], { duration: 180, delay: i * 20, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' }); if (i === velhos.length - 1) a.onfinish = entra; });
   }
+  // Troca de período ou fonte dentro da tela: só o número e as listas trocam. O cartão escuro muda de altura devagar
+  // (em vez de pular), o conteúdo velho sai em fade e o novo entra em cascata. Nada é redesenhado de uma vez.
+  let trocando = 0;
+  function trocaParte() {
+    const vez = ++trocando, hero = view.querySelector('.hero'), velhos = [view.querySelector('.hero .count'), ...view.querySelectorAll(':scope > .sec')].filter(Boolean);
+    const aplica = () => {
+      if (vez !== trocando) return;
+      const tmp = document.createElement('div'); tmp.innerHTML = views[S.view]();
+      const h0 = hero.offsetHeight;
+      view.querySelector('.hero .count').replaceWith(tmp.querySelector('.hero .count'));
+      view.querySelectorAll(':scope > .sec').forEach((el) => el.remove());
+      view.append(...tmp.querySelectorAll(':scope > .sec'));
+      const novos = [view.querySelector('.hero .count'), ...view.querySelectorAll(':scope > .sec')];
+      roll();
+      if (calm.matches) return;
+      const h1 = hero.offsetHeight;
+      if (h0 !== h1) hero.animate([{ height: h0 + 'px', overflow: 'hidden' }, { height: h1 + 'px', overflow: 'hidden' }], { duration: 420, easing: EASE });
+      novos.forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 440, delay: 40 + i * 60, easing: EASE, fill: 'backwards' }));
+    };
+    if (calm.matches) return aplica();
+    velhos.forEach((el, i) => { const a = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 170, easing: 'ease-in', fill: 'forwards' }); if (i === 0) a.onfinish = aplica; });
+  }
   // Grupo da fila: abre e fecha com a altura animada, e a seta gira.
   function abre(btn) {
     const id = btn.dataset.act.slice(5), sub = btn.nextElementSibling, on = btn.getAttribute('aria-expanded') !== 'true';
@@ -758,7 +780,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
     if (el.dataset.act.startsWith('seg:')) {
       const [, k, val] = el.dataset.act.split(':'); if (S[k] === val) return;
       S[k] = val; el.parentNode.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b === el)); pilula();
-      return setTimeout(() => trocaSuave(null, '.count, .sec'), 160);
+      return trocaParte();
     }
     if (el.dataset.act.startsWith('abre:')) return abre(el);
     if (el.dataset.act === 'unidade') return folhaUnidade();
