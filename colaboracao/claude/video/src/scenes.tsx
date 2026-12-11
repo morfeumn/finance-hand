@@ -6,6 +6,7 @@ import { AbsoluteFill, Easing, Img, interpolate, staticFile } from 'remotion';
 import { EASE, Grain, Vignette, bezier, mix, ramp } from './lib/Polish';
 import { VerticalTicker } from './lib/VerticalTicker';
 import { C, Caption, Corner, FONT, MONO, PHONE_RATIO, Phone, Stage, Wordmark } from './parts';
+import { Say } from './scenes2';
 
 const clamp = { extrapolateLeft: 'clamp' as const, extrapolateRight: 'clamp' as const };
 const h = (n: number) => { const s = Math.sin(n * 127.3) * 43758.5453; return s - Math.floor(s); };
@@ -120,7 +121,7 @@ export const SceneGlitch: React.FC<{ f: number }> = ({ f }) => {
 
 // ───────── 3 · Marca: mira em L trava, o letreiro se desenha (reticle-lock-on) ─────────
 export const BRAND_DUR = 130;
-export const SceneBrand: React.FC<{ f: number }> = ({ f }) => {
+export const SceneBrand: React.FC<{ f: number; tagline?: string; label?: boolean; fadeAt?: number }> = ({ f, tagline = '', label: showLabel = true, fadeAt }) => {
   const W = 1100, H = W * (35 / 263.6), CX = 960, CY = 500;
   const FLY0 = 2, FLY1 = 12, SH0 = 8, UNDER = 28, LOCK = 34;
   const ft = interpolate(f, [FLY0, FLY1], [0, 1], { easing: Easing.out(Easing.cubic), ...clamp });
@@ -144,7 +145,7 @@ export const SceneBrand: React.FC<{ f: number }> = ({ f }) => {
             {corners.map(([dx, dy, sx, sy], i) => <Corner key={i} x={CX + dx * hw} y={CY + dy * hh} sx={sx} sy={sy} arm={64} t={6} />)}
           </div>
         )}
-        {f >= LOCK + 2 && (
+        {showLabel && f >= LOCK + 2 && (
           <div style={{
             position: 'absolute', left: CX - hw, top: CY - hh - 66, transform: `scale(${label})`, transformOrigin: '0 100%',
             display: 'flex', gap: 14, alignItems: 'center', padding: '10px 16px', background: '#15151a', border: '1px solid rgba(255,255,255,0.12)',
@@ -153,15 +154,16 @@ export const SceneBrand: React.FC<{ f: number }> = ({ f }) => {
             <span style={{ width: 12, height: 12, background: C.gain }} />NOVA VERSÃO<span style={{ color: C.on2 }}>· 2026</span>
           </div>
         )}
-        <div style={{ position: 'absolute', left: 0, right: 0, top: CY + hh + 70, textAlign: 'center', overflow: 'hidden', height: 80 }}>
+        {tagline && <div style={{ position: 'absolute', left: 0, right: 0, top: CY + hh + 70, textAlign: 'center', overflow: 'hidden', height: 96 }}>
           <div style={{ fontFamily: FONT, fontSize: 58, fontWeight: 600, letterSpacing: '-0.02em', color: C.on, transform: `translateY(${(1 - tag) * 80}px)` }}>
-            Outra cara. <span style={{ color: '#9bb8ff' }}>Muito mais clareza.</span>
+            {tagline}
           </div>
-        </div>
+        </div>}
       </div>
       <AbsoluteFill style={{ background: '#b9c6ff', opacity: flash, mixBlendMode: 'screen' }} />
       <Vignette strength={0.45} />
       <Grain opacity={0.06} blend="soft-light" />
+      {fadeAt !== undefined && <AbsoluteFill style={{ background: '#000', opacity: ramp(f, fadeAt, 10, EASE.linear) }} />}
     </AbsoluteFill>
   );
 };
@@ -321,9 +323,9 @@ export const SceneTheme: React.FC<{ f: number }> = ({ f }) => {
           </div>
         )}
       </div>
-      {f >= 22 && <div style={{ position: 'absolute', left: 170, top: 330, width: 680, height: 300, background: 'rgba(0,0,0,0.88)', opacity: ramp(f, 22, 10, EASE.out) }} />}
-      <Caption f={f} at={26} x={240} y={400} kicker="TEMA" lines={['Claro ou escuro.', 'Você escolhe.']} size={66} />
+      <Say f={f} at={S1 + 4} x={150} y={420} size={76} width={760} text="Claro, escuro ou automático." />
       <Grain opacity={0.05} blend="overlay" />
+      <AbsoluteFill style={{ background: '#0a0a0e', opacity: 1 - ramp(f, 0, 6, EASE.out) }} />
     </AbsoluteFill>
   );
 };

@@ -54,7 +54,7 @@ export const useMark = (file = 'marca/finance-hand-letreiro-branca.svg') => {
     fetch(staticFile(file)).then((r) => r.text()).then((t) => {
       let i = 0;
       markSvg = t.replace(/<\?xml[^>]*>/, '').replace(/<!--[^>]*-->/, '')
-        .replace(/<path /g, () => `<path pathLength="1" style="stroke-dasharray:1;stroke-dashoffset:var(--o${i++},0)" `)
+        .replace(/<path /g, () => `<path pathLength="1" style="stroke-dasharray:1;stroke-dashoffset:var(--o${i},0);opacity:var(--a${i++},1)" `)
         .replace('<rect ', '<rect style="opacity:var(--dot,1)" ')
         .replace('<svg ', '<svg width="100%" height="100%" ');
       setSvg(markSvg);
@@ -71,8 +71,9 @@ export const Wordmark: React.FC<{ w: number; p: number; color?: string; style?: 
   for (let i = 0; i < 13; i++) {
     const t = Math.min(1, Math.max(0, (p - i * 0.045) / 0.42));
     vars[`--o${i}`] = (1 - EASE.out(t)).toFixed(4);
+    vars[`--a${i}`] = Math.min(1, t * 3).toFixed(3);
   }
-  vars['--dot'] = p > 0.55 ? 1 : 0;
+  vars['--dot'] = Math.min(1, Math.max(0, (p - 0.55) * 8)).toFixed(3);
   return (
     <div style={{ position: 'absolute', width: w, height: w * (35 / 263.6), filter: color ? undefined : undefined, ...vars, ...style } as React.CSSProperties}
       dangerouslySetInnerHTML={{ __html: svg ?? '' }} />
