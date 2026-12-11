@@ -465,6 +465,12 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
 #view:not(:has(> #hero > .head)):has(> .sec + .sec):not(:has(> .sec + .sec + .sec)):not(:has(.grupos)) > .sec > :is(.sec-h + :not(.hint), .sec-h + .hint + *) { align-self: stretch; }
 #view:not(:has(> #hero > .head)):has(> .sec + .sec):not(:has(> .sec + .sec + .sec)):not(:has(.grupos)) > .sec > .bars { height: auto; min-height: 230px; }
 
+/* Cartão esticado até o fim da linha: as linhas dele dividem a altura, em vez de sobrar um vazio embaixo. */
+#view:not(:has(> #hero > .head)):has(> .sec + .sec):not(:has(> .sec + .sec + .sec)):not(:has(.grupos)) > .sec > .list:is(.sec-h + *, .sec-h + .hint + *) { display: flex; flex-direction: column; }
+#view:not(:has(> #hero > .head)):has(> .sec + .sec):not(:has(> .sec + .sec + .sec)):not(:has(.grupos)) > .sec > .list:is(.sec-h + *, .sec-h + .hint + *) > li { flex: 1 0 auto; }
+/* Execução: "Ainda falta" ganha uma linha de explicação, como "Caminho do dinheiro" ao lado, e os dois cartões começam juntos. */
+#view:has(.etapas):has(> .sec > .hint) > .sec:not(:has(> .hint))::before { content: "O que ainda não chegou à etapa de pagamento."; grid-row: 2; display: flex; color: var(--ink2); font-size: 13px; margin: -4px 0 10px; padding: 0 4px; }
+
 /* Fila: "Há quanto tempo esperam" vira três cartões lado a lado, com o valor grande, e a lista por data de entrega ocupa
    a largura toda embaixo. Assim nenhuma coluna fica curta ao lado de outra comprida. */
 #view#view:not(:has(> #hero > .head)):has(.grupos) { columns: auto; }
