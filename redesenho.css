@@ -194,7 +194,7 @@
   .finance-mobile .topbar { background: var(--night); }
   [data-screen="inicio"] .hero {
     background:
-      radial-gradient(120% 90% at 100% 0%, #2F4BEA55 0%, transparent 60%),
+      radial-gradient(95% 85% at 100% 100%, #2F4BEA55 0%, transparent 70%),
       radial-gradient(80% 70% at 0% 100%, #67E0FF1f 0%, transparent 70%),
       var(--night);
   }
@@ -297,9 +297,9 @@
 
 /* Sentido do valor (10/12/2026): verde para entrada, vermelho para déficit ou perda; sem movimento fica na cor do texto. */
 .amount-gain { color: #15803D; }
-.amount-loss { color: #C62828; }
+.amount-loss { color: #D70015; }
 .hero .amount-gain, .on-dark .amount-gain { color: #6EE7A1; }
-.hero .amount-loss, .on-dark .amount-loss { color: #FF9A94; }
+.hero .amount-loss, .on-dark .amount-loss { color: #FF453A; }
 
 /* Telas refeitas a partir do app real (10/12/2026): Recursos livres, Arrecadações, Fila, Fontes e Detalhe de dotação.
    Vale para celular e computador. */
@@ -316,9 +316,9 @@
 .line-chart .area { fill: rgba(47, 75, 234, .1); }
 .line-chart .line { stroke: #2F4BEA; }
 .line-chart .dot { fill: #2F4BEA; }
-.line-chart.loss .area { fill: rgba(198, 40, 40, .1); }
-.line-chart.loss .line { stroke: #C62828; }
-.line-chart.loss .dot { fill: #C62828; }
+.line-chart.loss .area { fill: rgba(215, 0, 21, .1); }
+.line-chart.loss .line { stroke: #D70015; }
+.line-chart.loss .dot { fill: #D70015; }
 .bar-chart { display: grid; grid-template-columns: repeat(12, 1fr); align-items: end; gap: 4px; height: 150px; }
 .bar-chart div { display: grid; grid-template-rows: 1fr auto; height: 100%; gap: 6px; text-align: center; }
 .bar-chart span { align-self: end; height: var(--h); min-height: 3px; border-radius: 4px 4px 0 0; background: #2F4BEA; }
@@ -384,3 +384,31 @@
   /* Blocos de lista da Visão geral são planos, sem fundo de cartão: sem sombra. */
   .finance-mobile[data-screen="inicio"] .dashboard-bottom .panel { box-shadow: none; }
 }
+
+/* Déficit no saldo da Visão geral: botão contornado em vermelho vivo, sem fundo (10/12/2026). */
+[data-screen="inicio"] .hero .hero-status:not(.positive) {
+  background: rgba(255, 69, 58, .10); color: #FF5E54; border: 1.5px solid #FF453A;
+  box-shadow: 0 0 0 1px rgba(255, 69, 58, .15), 0 0 14px rgba(255, 69, 58, .35);
+}
+/* Percentual das secretarias pela faixa de empenho, como no app original. */
+.data-row.level-high .row-side strong { color: #D70015; }
+.data-row.level-high .mini-progress i { background: #D70015; }
+.data-row.level-mid .row-side strong { color: #B45309; }
+.data-row.level-mid .mini-progress i { background: #D97706; }
+
+/* Recorte do painel em listas agrupadas no estilo do iOS (Ajustes): rótulo do grupo em cima, linhas separadas por fio fino, marca à direita. */
+.ios-group { margin: 4px 0 20px; }
+.ios-group h3 { margin: 0 0 8px 16px; font-size: .8rem; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--muted); }
+.ios-list { overflow: hidden; border-radius: 14px; background: #fff; box-shadow: var(--shadow-card); }
+.ios-option { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 10px 16px;
+  border: 0; background: #fff; color: var(--ink); font: inherit; text-align: left; cursor: pointer; position: relative; }
+.ios-option + .ios-option::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; height: .5px; background: rgba(11, 18, 48, .14); }
+.ios-option span { display: grid; gap: 2px; }
+.ios-option strong { font-size: 1.02rem; font-weight: 560; }
+.ios-option small { font-size: .84rem; color: var(--muted); }
+.ios-option svg { flex: none; color: var(--accent); stroke-width: 2.4; }
+.ios-option[aria-checked="true"] strong { font-weight: 680; }
+.ios-option:active { background: #EEF1F8; }
+.ios-done { margin-top: 4px; }
+.ios-done .button { width: 100%; min-height: 52px; justify-content: center; }
+#modal:has(.ios-group) .modal-body { background: #F2F3F7; }

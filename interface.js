@@ -47,7 +47,20 @@ const definitions = [
 ];
 const state = { scope: 'municipio', period: 'dez', hidden: false, query: '', filter: '', sort: '', range: '6', unit: 'ano', view: {} };
 
-function getRoute(hash = location.hash) {
+// Rota atual guardada pelo próprio app. Em visualizadores que bloqueiam a troca de endereço (como o
+// protótipo publicado aberto no app do Claude), os links "#..." não mudam location.hash; o app navega mesmo assim.
+let routeHash = location.hash;
+function go(hash, { replace = false } = {}) {
+  hash = hash.startsWith('#') ? hash : '#' + hash;
+  const base = location.href.split('#')[0];
+  const oldURL = base + routeHash;
+  routeHash = hash;
+  try { history[replace ? 'replaceState' : 'pushState'](null, '', hash); } catch { /* sem histórico: só a rota interna muda */ }
+  window.dispatchEvent(new HashChangeEvent('hashchange', { oldURL, newURL: base + hash }));
+}
+window.addEventListener('popstate', () => { routeHash = location.hash; });
+
+function getRoute(hash = routeHash) {
   const [key, id] = hash.slice(1).split('/');
   return menu[key] ? { key, id } : { key: 'inicio' };
 }
@@ -104,7 +117,7 @@ function navItem(key, active, current = 'page') {
 
 function header(key) {
   const moreActive = !principal.includes(key);
-  const brand = 'finance-hand-assinatura-claude-clara.svg';
+  const brand = 'finance-hand-letreiro-clara.svg';
   $('#sidebar').innerHTML = `
     <a href="#inicio" class="brand"><img src="marca/${brand}" alt="Finance Hand"></a>
     <div class="side-context"><span class="side-context-icon">${icon('landmark', 19)}</span><div><strong>Jacarezinho</strong><small>Gestão municipal</small></div></div>
@@ -116,7 +129,7 @@ function header(key) {
   $('#topbar').innerHTML = `
     <div class="top-context">
       <a href="#inicio" class="municipal-header" aria-label="Finance Hand, Visão geral">
-        <img src="marca/finance-hand-assinatura-claude-branca.svg" alt="Finance Hand">
+        <img src="marca/finance-hand-letreiro-branca.svg" alt="Finance Hand">
       </a>
       ${headerContext(key) ? contextChip() : ''}
       <span class="top-location">${icon('landmark', 16)}<strong>Jacarezinho</strong></span>
@@ -188,12 +201,12 @@ function metrics(entries, { highlight = true } = {}) {
     </div>`).join('')}</div>`;
 }
 
-function row({ title, meta = '', amount = '', tag = '', tagClass = '', href = '', initials = '', color = 'violet', symbol = '', pct }) {
+function row({ title, meta = '', amount = '', tag = '', tagClass = '', href = '', initials = '', color = 'violet', symbol = '', pct, level = '' }) {
   const block = `${initials || symbol ? `<span class="tile ${color}">${initials || icon(symbol, 18)}</span>` : ''}
     <span class="row-main"><strong>${title}</strong>${meta ? `<small>${meta}</small>` : ''}</span>
     <span class="row-side">${amount ? `<strong>${amount}</strong>` : ''}${pct !== undefined ? `<span class="mini-progress" aria-hidden="true"><i style="--fill:${pct}%"></i></span>` : ''}${tag ? `<span class="badge ${tagClass}">${tag}</span>` : ''}</span>
     ${href ? icon('chevron-right', 16) : ''}`;
-  const rowClass = pct === undefined ? 'data-row' : 'data-row department-row';
+  const rowClass = (pct === undefined ? 'data-row' : 'data-row department-row') + (level ? ' level-' + level : '');
   return href ? `<a href="${href}" class="${rowClass}">${block}</a>` : `<div class="${rowClass}">${block}</div>`;
 }
 
@@ -204,7 +217,9 @@ function dataList(items, render) {
 function departmentRow(item) {
   const fraction = item.empenhado / item.orcamento;
   return row({ title: item.nome, meta: `Saldo ${value(balance(item))}`, amount: percent(item.empenhado, item.orcamento),
-    pct: Math.round(fraction * 100), symbol: deptIcon(item), color: 'dept ' + item.cor, href: '#secretarias/' + item.id });
+    pct: Math.round(fraction * 100), symbol: deptIcon(item), color: 'dept ' + item.cor, href: '#secretarias/' + item.id,
+    // Como no app original: acima de 90% empenhado o saldo está no fim (vermelho); de 75% a 90%, atenção (âmbar).
+    level: fraction > .9 ? 'high' : fraction >= .75 ? 'mid' : '' });
 }
 
 function execPanel(item) {
@@ -732,7 +747,7 @@ const screens = {
   pagamentos: (origin) => page(menu.pagamentos[0], 'Empenhos já liquidados que aguardam pagamento, dos mais antigos aos mais novos.', paymentQueue(totals(current())),
     ['inicio', 'alertas'].includes(origin) ? origin : 'financeiro'),
   // O atalho Despesas do app real abre a Execução do orçamento; não há tela separada.
-  despesas: () => { location.replace('#orcamento'); return ''; },
+  despesas: () => { setTimeout(() => go('#orcamento', { replace: true })); return ''; },
 };
 
 function alignScope(key, id) {
@@ -873,15 +888,16 @@ document.addEventListener('click', (event) => {
     help: () => modal('Glossário financeiro', `<dl class="glossary">${definitions.map(([term, detail]) => `<div><dt>${term}</dt><dd>${detail}</dd></div>`).join('')}</dl>`),
     search: () => modal('Buscar no painel', `<label class="search-field">${icon('search', 18)}<span class="sr-only">Buscar módulo ou registro</span><input type="search" id="global-search" placeholder="Módulo, secretaria, dotação ou emenda"></label><div id="global-results">${globalSearch('')}</div>`),
     mask: () => { state.hidden = !state.hidden; render('[data-action="mask"]'); announce(state.hidden ? 'Valores ocultos' : 'Valores visíveis'); },
-    'scope-dotacoes': () => { state.scope = parameter; location.hash = 'dotacoes'; },
+    'scope-dotacoes': () => { state.scope = parameter; go('#dotacoes'); },
     'open-execution': () => { state.unit = 'ano'; },
     profile: () => modal('Perfil', `<div class="profile-card"><span class="profile-avatar">${icon('circle-user-round', 28)}</span>
       <div><strong>Equipe de finanças</strong><small>Prefeitura de Jacarezinho · protótipo</small></div></div>
       <div class="action-strip">${helpButton()}</div>
       <p class="context-note">${icon('info', 15)} Conta fictícia. No app, aqui ficam os dados da pessoa e a saída da conta.</p>`),
     'emenda-tipo': () => { state.filter = parameter || ''; renderResults(); },
-    context: () => modal('Recorte do painel', `${contextFilters()}
-      <p class="context-note">${icon('info', 15)} Os valores do protótipo são fictícios.</p>`),
+    context: () => modal('Recorte do painel', contextPicker()),
+    pick: () => { const [key, choice] = parameter.split(':'); applyContext(key, choice); $('#modal .modal-body').innerHTML = contextPicker();
+      $(`#modal [data-action="pick/${key}:${choice}"]`)?.focus(); },
     view: () => { const [key, option] = parameter.split(':'); state.view = { ...state.view, [key]: option }; render(`[data-action="view/${parameter}"]`); },
     range: () => { state.range = parameter; render('[data-action="range/' + parameter + '"]'); },
     unit: () => { state.unit = parameter; render('[data-action="unit/' + parameter + '"]'); },
@@ -911,16 +927,29 @@ document.addEventListener('change', (event) => {
     return;
   }
   if (id !== 'scope' && id !== 'period') return;
-  state[id] = event.target.value;
+  applyContext(id, event.target.value, '#' + id);
+});
+
+function applyContext(id, choice, focus = '') {
+  state[id] = choice;
   const { key, id: detail } = getRoute();
   if (id === 'scope' && detail && ['secretarias', 'dotacoes', 'emendas'].includes(key) &&
     (key !== 'secretarias' || (state.scope !== 'municipio' && detail !== state.scope))) {
-    location.hash = key;
+    go('#' + key);
   } else {
-    render('#' + id);
+    render(focus);
   }
   announce('Recorte atualizado. ' + scopeLabel() + '. ' + recortes[state.period].nome);
-});
+}
+
+// Seleção de unidade e período no estilo das listas do iOS: grupos com rótulo, uma linha por opção e marca de seleção.
+function contextPicker() {
+  const group = (key, title, options) => `<section class="ios-group"><h3>${title}</h3><div class="ios-list" role="radiogroup" aria-label="${title}">${options.map(([value, label, detail]) =>
+    `<button type="button" class="ios-option" role="radio" aria-checked="${state[key] === value}" data-action="pick/${key}:${value}"><span><strong>${label}</strong>${detail ? `<small>${detail}</small>` : ''}</span>${state[key] === value ? icon('check', 20) : ''}</button>`).join('')}</div></section>`;
+  return group('scope', 'Unidade', [['municipio', 'Jacarezinho', 'Município inteiro'], ...departamentos.map((item) => [item.id, item.nome])]) +
+    group('period', 'Período', Object.entries(recortes).reverse().map(([key, item]) => [key, item.nome, 'Dados até ' + item.data])) +
+    `<form method="dialog" class="ios-done"><button class="button primary">Concluído</button></form>`;
+}
 
 phoneLayout.addEventListener('change', () => {
   render();
@@ -928,7 +957,19 @@ phoneLayout.addEventListener('change', () => {
 
 const mobileListViews = new Map();
 
+// Links internos: o app trata o clique, em vez de depender de o navegador trocar o endereço.
+document.addEventListener('click', (event) => {
+  const link = event.target.closest('a[href^="#"]');
+  if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey) return;
+  const hash = link.getAttribute('href');
+  if (hash === '#conteudo' || hash === '#') return;
+  event.preventDefault();
+  if ($('#modal')?.open) $('#modal').close();
+  go(hash);
+}, true);
+
 window.addEventListener('hashchange', (event) => {
+  if (event.isTrusted) routeHash = location.hash;
   const previous = getRoute(new URL(event.oldURL).hash);
   const next = getRoute();
   const onPhone = phoneLayout.matches;
