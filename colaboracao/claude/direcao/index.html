@@ -116,6 +116,10 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .tabs button span { display: none; }
 .tabs button[aria-current] { background: var(--pill); color: var(--pill-ink); padding: 0 18px; }
 .tabs button[aria-current] span { display: inline; }
+.toast { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: 8px;
+  padding: 12px 18px; border-radius: 999px; background: var(--pill); color: var(--pill-ink); font-size: 14px; font-weight: 500; white-space: nowrap; box-shadow: 0 8px 24px rgba(0, 0, 0, .18); }
+.toast svg { width: 18px; height: 18px; color: var(--gain); }
+.unread .what strong { transition: font-weight .2s; }
 body.inner .tabs { opacity: 0; transform: translate(-50%, 90px); pointer-events: none; }
 
 .odo-d { display: inline-block; height: 1lh; overflow: hidden; vertical-align: bottom; }
@@ -231,7 +235,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
     return `
     <section class="hero" id="hero">
       <div class="bar"><button class="round" data-go="inicio" aria-label="Voltar">${I('back')}</button><h1>Notificações</h1>
-        <button class="round" data-act="lidas" aria-label="Marcar todas como lidas">${I('checks')}</button></div>
+        <button class="round" data-act="lidas" aria-label="Marcar todas como lidas" ${novas ? '' : 'style="opacity:.45"'}>${I('checks')}</button></div>
       <div class="count"><strong>${novas || 'Nenhuma'}</strong><small>${novas > 1 ? 'notificações novas' : 'notificação nova'}</small></div>
       <div class="filters" role="group" aria-label="Filtrar">
         <button data-act="filtro:todas" aria-pressed="${S.filtro === 'todas'}">Todas</button>
@@ -282,14 +286,30 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
     view.innerHTML = views[S.view]();
     document.body.classList.toggle('inner', S.view === 'notificacoes');
     nav.innerHTML = tabs.map(([k, l, ic]) => `<button ${S.view === k ? 'aria-current="page"' : ''} data-go="${k}" aria-label="${l}">${I(ic)}<span>${l}</span></button>`).join('');
-    if (anim && !calm.matches) view.animate([{ opacity: 0, transform: anim }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,0,0,1)' });
+    view.getAnimations().forEach((a) => a.cancel());
+    if (anim && !calm.matches) view.animate([{ opacity: 0, transform: anim }, { opacity: 1, transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.22,1,.36,1)' });
   }
+  // Troca de tela em dois tempos: a atual some de leve (140 ms) e a nova entra devagar (460 ms), sem salto.
+  let busy = false;
   function go(to) {
-    if (!views[to] || to === S.view) return;
+    if (!views[to] || to === S.view || busy) return;
     const deeper = to === 'notificacoes', back = S.view === 'notificacoes';
-    S.view = to; scrollTo(0, 0);
-    draw(deeper ? 'translateX(32px)' : back ? 'translateX(-32px)' : 'translateY(10px)');
-    if (to === 'inicio') roll();
+    const shift = deeper ? 'translateX(14px)' : back ? 'translateX(-14px)' : 'translateY(8px)';
+    const swap = () => { S.view = to; scrollTo(0, 0); draw(shift); busy = false; if (to === 'inicio') roll(); };
+    if (calm.matches) return swap();
+    busy = true;
+    view.animate([{ opacity: 1 }, { opacity: 0, transform: deeper ? 'translateX(-6px)' : back ? 'translateX(6px)' : 'none' }],
+      { duration: 140, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' }).onfinish = swap;
+  }
+  // Aviso curto na base da tela, para confirmar uma ação.
+  function toast(msg) {
+    document.querySelector('.toast')?.remove();
+    const t = document.createElement('div');
+    t.className = 'toast'; t.setAttribute('role', 'status');
+    t.innerHTML = `${I('checks')}<span>${msg}</span>`;
+    document.body.append(t);
+    t.animate([{ opacity: 0, transform: 'translate(-50%, 16px)' }, { opacity: 1, transform: 'translate(-50%, 0)' }], { duration: 320, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'both' });
+    setTimeout(() => t.animate([{ opacity: 1 }, { opacity: 0, transform: 'translate(-50%, 8px)' }], { duration: 260, fill: 'forwards' }).onfinish = () => t.remove(), 2400);
   }
   const darkSys = matchMedia('(prefers-color-scheme: dark)');
   const applyTema = () => { document.documentElement.dataset.tema = S.tema === 'escuro' || (S.tema === 'sistema' && darkSys.matches) ? 'escuro' : 'claro'; };
@@ -304,7 +324,15 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
     if (a === 'ocultar') S.hidden = !S.hidden;
     if (a === 'alerta') S.alertas[p] = !S.alertas[p];
     if (a === 'filtro') S.filtro = p;
-    if (a === 'lidas') notes.forEach((n) => { n.novo = false; });
+    if (a === 'lidas') {
+      if (!notes.some((n) => n.novo)) return toast('Nada novo para marcar');
+      // Os pontos vermelhos somem e os títulos perdem o negrito antes da lista se atualizar.
+      view.querySelectorAll('.new').forEach((d) => d.animate([{ transform: 'scale(1)' }, { transform: 'scale(0)', opacity: 0 }], { duration: 260, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }));
+      view.querySelectorAll('.unread').forEach((li) => li.classList.remove('unread'));
+      notes.forEach((n) => { n.novo = false; });
+      setTimeout(() => { draw(); view.querySelector('.count strong')?.animate([{ opacity: 0, transform: 'scale(.9)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: 'cubic-bezier(.22,1,.36,1)' }); toast('Todas marcadas como lidas'); }, 280);
+      return;
+    }
     draw();
   }
   addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, el: e.target.closest('[data-go],[data-act]') }; }, true);
