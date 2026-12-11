@@ -49,7 +49,7 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .peek { position: absolute; left: 100%; top: 50%; margin: -20px 0 0 10px; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--dark2); border: 1px solid var(--dark3); color: var(--on); }
 .peek svg { width: 20px; height: 20px; }
 .peek:active { transform: scale(.94); }
-.balance .num { font-size: clamp(30px, 9vw, 40px); font-weight: 650; letter-spacing: -.03em; margin: 4px 0 8px; white-space: nowrap; }
+.balance .num { font-size: clamp(26px, calc(9vw / var(--z, 1)), 40px); font-weight: 650; letter-spacing: -.03em; margin: 4px 0 8px; white-space: nowrap; }
 .balance .num .cents { color: #6b6b72; }
 .chip { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 14px; border-radius: 16px; background: transparent; border: 1px solid rgba(255, 90, 78, .55); font-size: 13px; font-weight: 500; color: #ffc2bd; animation: neon 2.8s ease-in-out infinite; }
 .chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--loss); box-shadow: 0 0 6px 1px rgba(255, 90, 78, .8); animation: pulse 2.8s ease-in-out infinite; }
@@ -195,7 +195,7 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 @keyframes enche { from { transform: scaleX(0); } }
 .estado { font-weight: 600; }
 .what small.estado.good { color: var(--gain-ink); } .what small.estado.warn { color: var(--warn); } .what small.estado.bad { color: var(--loss-ink); }
-.count strong { white-space: nowrap; font-size: clamp(30px, 10.5vw, 44px); }
+.count strong { white-space: nowrap; font-size: clamp(26px, calc(10.5vw / var(--z, 1)), 44px); }
 .key.mark { width: 3px; height: 14px; border-radius: 2px; background: var(--ink); }
 .list li.destaque { background: var(--card); border-radius: 16px; padding: 12px 14px; margin: 4px -14px; border-top: 0; }
 .list li.destaque + li { border-top: 0; }
@@ -296,6 +296,13 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
 .em-t .st { margin: 0 0 10px; }
 .hero .em-t .st.ok { color: #6fe3a0; background: rgba(47, 184, 103, .22); } .hero .em-t .st.run { color: #7cc0ff; background: rgba(10, 132, 255, .22); } .hero .em-t .st.warn { color: #ffc27a; background: rgba(255, 165, 58, .2); }
 .em-t strong { font-size: 22px; line-height: 1.25; }
+#mini { position: fixed; top: 0; left: 0; right: 0; z-index: 7; display: flex; align-items: center; gap: 8px; padding: max(6px, env(safe-area-inset-top)) 10px 6px; background: color-mix(in srgb, var(--page) 80%, transparent); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: 0 .5px 0 var(--line); opacity: 0; transform: translateY(-10px); pointer-events: none; transition: opacity .25s ease, transform .35s cubic-bezier(.22,1,.36,1); }
+#mini.on { opacity: 1; transform: none; pointer-events: auto; }
+#mini h1 { flex: 1; min-width: 0; margin: 0; font-size: 17px; font-weight: 600; text-align: center; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#mini .round { width: 44px; height: 44px; background: none; border: 0; color: var(--ink); }
+#mini .spacer { width: 44px; flex: none; }
+.tamanhos b { display: grid; place-items: center; height: 30px; font-weight: 600; line-height: 1; }
+#view, #mini, .sheet, #dock { zoom: var(--z, 1); }
 @media (prefers-reduced-motion: reduce) { .chip, .chip i { animation: none; } .odo-c { animation: none; } }
 </style>
 </head>
@@ -303,6 +310,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
 <div class="splash" id="splash" aria-hidden="true"><img src="marca/finance-hand-letreiro-branca.svg" alt=""></div>
 <main class="app" id="view"></main>
 <div id="dock"></div>
+<header id="mini" aria-hidden="true"></header>
 <nav class="tabs" id="tabs" aria-label="Seções"></nav>
 
 <script>
@@ -354,7 +362,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
   const iniciais = nome.split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
   const saudacao = () => { const h = new Date().getHours(); return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'; };
 
-  const S = { emTipo: 'todas', buscaEm: '', em: 'e1', chat: [], aiFrom: 'inicio', arrPer: 'ano', filaFonte: 'livres', abertos: {}, buscaFonte: '', unid: 'pref', q: '', buscaFrom: 'inicio', sec: 'adm', from: 'secretarias', ordem: 'pct', busca: '', view: 'inicio', hidden: false, tema: 'claro', filtro: 'todas', alertas: { deficit: true, fila: true, receita: false } };
+  const S = { texto: 'padrao', emTipo: 'todas', buscaEm: '', em: 'e1', chat: [], aiFrom: 'inicio', arrPer: 'ano', filaFonte: 'livres', abertos: {}, buscaFonte: '', unid: 'pref', q: '', buscaFrom: 'inicio', sec: 'adm', from: 'secretarias', ordem: 'pct', busca: '', view: 'inicio', hidden: false, tema: 'claro', filtro: 'todas', alertas: { deficit: true, fila: true, receita: false } };
   const notes = [
     { dia: 'Hoje', hora: '08:12', ic: 'wallet', t: 'Déficit dos recursos livres aumentou', d: 'Subiu R$ 152.858 desde a leitura de 09/12.', tone: 'bad', novo: true },
     { dia: 'Hoje', hora: '07:40', ic: 'clock', t: 'Pagamentos parados há mais de 30 dias', d: '21 empenhos liquidados somam R$ 214.000.', tone: 'bad', novo: true },
@@ -460,7 +468,9 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
       <div class="me"><span class="avatar">${iniciais}</span><strong>${user.nome}</strong><small>${user.perfil} · ${user.orgao}</small></div>
     </section>
     <section class="sec"><div class="sec-h"><h2>Aparência</h2></div>
-      <div class="themes" role="radiogroup" aria-label="Tema">${opt('claro', 'Claro', 'sun')}${opt('escuro', 'Escuro', 'moon')}${opt('sistema', 'Sistema', 'phone')}</div></section>
+      <div class="themes" role="radiogroup" aria-label="Tema">${opt('claro', 'Claro', 'sun')}${opt('escuro', 'Escuro', 'moon')}${opt('sistema', 'Sistema', 'phone')}</div>
+      <div class="sec-h" style="margin-top:18px"><h2>Tamanho do texto</h2></div>
+      <div class="themes tamanhos" role="radiogroup" aria-label="Tamanho do texto">${[['padrao', 'Padrão', 17], ['grande', 'Grande', 21], ['maior', 'Maior', 25]].map(([k, l, px]) => `<button role="radio" aria-checked="${S.texto === k}" data-act="texto:${k}"><b style="font-size:${px}px">Aa</b>${l}</button>`).join('')}</div></section>
     <section class="sec"><div class="sec-h"><h2>Privacidade</h2></div><ul class="list">
       <li class="tap" role="switch" aria-checked="${S.hidden}" data-act="ocultar"><span class="badge">${I('eyeoff')}</span><span class="what"><strong>Ocultar valores</strong><small>Para consultar em público</small></span><span class="switch"></span></li></ul></section>
     <section class="sec"><div class="sec-h"><h2>Me avisar quando</h2></div><ul class="list">
@@ -792,7 +802,12 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
   }
   const views = { emendas, emenda, assistente, financeiro, arrecadacao, fila, execucao, fontes, indices, projecao, entender, inicio, notificacoes, perfil, secretarias, secretaria, busca };
   const tabs = [['inicio', 'Início', 'home'], ['secretarias', 'Secretarias', 'building'], ['assistente', 'Assistente', ''], ['financeiro', 'Financeiro', 'chart'], ['emendas', 'Emendas', 'flag']];
-  const view = document.getElementById('view'), nav = document.getElementById('tabs'), dock = document.getElementById('dock');
+  const view = document.getElementById('view'), nav = document.getElementById('tabs'), dock = document.getElementById('dock'), mini = document.getElementById('mini');
+  // Cabeçalho compacto: quando a barra do topo sai da tela ao rolar, uma barra fina fixa mostra o nome da tela e a seta de voltar.
+  const miniBar = () => { const hb = view.querySelector('.hero .bar'); mini.classList.remove('on'); mini.setAttribute('aria-hidden', 'true'); if (!hb) return mini.replaceChildren();
+    mini.innerHTML = hb.innerHTML; const nome = view.querySelector('.hero .me strong')?.textContent; if (nome) mini.querySelector('h1').textContent = nome; };
+  const miniScroll = () => { const hb = view.querySelector('.hero .bar'), on = !!hb && hb.getBoundingClientRect().bottom < 4; if (mini.classList.contains('on') !== on) { mini.classList.toggle('on', on); mini.setAttribute('aria-hidden', String(!on)); } };
+  addEventListener('scroll', miniScroll, { passive: true });
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
   const roll = () => !calm.matches && !S.hidden && view.querySelectorAll('[data-roll]').forEach((el) => {
@@ -822,6 +837,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
   }
   function draw(anim = '') {
     view.innerHTML = views[S.view]();
+    miniBar();
     const docado = view.querySelector('.ai-input'), tinha = !!dock.firstChild;
     dock.replaceChildren(...(docado ? [docado] : []));
     if (docado && !tinha && !calm.matches) docado.animate([{ opacity: 0, transform: 'translate(-50%, 24px)' }, { opacity: 1, transform: 'translate(-50%, 0)' }], { duration: 460, delay: 120, easing: EASE, fill: 'backwards' });
@@ -950,6 +966,14 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
     setTimeout(() => t.animate([{ opacity: 1 }, { opacity: 0, transform: 'translate(-50%, 8px)' }], { duration: 260, fill: 'forwards' }).onfinish = () => t.remove(), 2400);
   }
   const darkSys = matchMedia('(prefers-color-scheme: dark)');
+  // Tamanho do texto: amplia as telas (não a barra de baixo). Em tela estreita, o aumento para quando sobrariam menos de 300 px úteis,
+  // e as regras de celular pequeno passam a valer pela largura útil, não pela da tela.
+  const estreitas = [];
+  for (const sh of document.styleSheets) for (const r of sh.cssRules) if (r.conditionText?.includes('max-width: 360px')) for (const x of r.cssRules) if (x.selectorText && !x.selectorText.includes('.tabs')) estreitas.push(x.selectorText.split(',').map((t) => 'html.estreito ' + t.trim()).join(', ') + ' {' + x.style.cssText + '}');
+  const folhaEstreita = document.createElement('style'); folhaEstreita.textContent = estreitas.join('\n'); document.head.append(folhaEstreita);
+  const aplicaTexto = () => { const z = Math.max(1, Math.min({ padrao: 1, grande: 1.12, maior: 1.24 }[S.texto], innerWidth / 300));
+    document.documentElement.style.setProperty('--z', z); document.documentElement.classList.toggle('estreito', z > 1 && innerWidth / z <= 360); };
+  addEventListener('resize', aplicaTexto);
   const applyTema = () => { document.documentElement.dataset.tema = S.tema === 'escuro' || (S.tema === 'sistema' && darkSys.matches) ? 'escuro' : 'claro'; };
   darkSys.addEventListener('change', applyTema);
 
@@ -976,6 +1000,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
     if (el.dataset.act === 'ocultar' && el.closest('.sheet')) return fecharFolha(false, () => { S.hidden = !S.hidden; draw(); });
     const [a, p] = el.dataset.act.split(':');
     if (a === 'tema') { S.tema = p; applyTema(); }
+    if (a === 'texto') { if (S.texto === p) return; S.texto = p; aplicaTexto(); }
     if (a === 'ocultar') S.hidden = !S.hidden;
     if (a === 'alerta') S.alertas[p] = !S.alertas[p];
     if (a === 'filtro') S.filtro = p;
