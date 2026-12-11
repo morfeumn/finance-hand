@@ -359,3 +359,28 @@
 .revenue-card .summary-hero { min-width: 0; }
 .revenue-card .summary-hero strong { font-size: clamp(1.45rem, 6.6vw, 1.85rem); white-space: nowrap; }
 .revenue-card .emenda-ring { width: 80px; height: 80px; }
+
+/* Profundidade no estilo iOS (10/12/2026): cartões flutuam levemente sobre o fundo e o que se toca tem sombra curta.
+   As bordas ficam mais claras para que a sombra, e não o contorno, separe o cartão do fundo. */
+:root {
+  --shadow-card: 0 0 0 .5px rgba(11, 18, 48, .04), 0 1px 2px rgba(11, 18, 48, .05), 0 8px 24px -6px rgba(11, 18, 48, .12);
+  --shadow-control: 0 0 0 .5px rgba(11, 18, 48, .05), 0 1px 2px rgba(11, 18, 48, .08), 0 3px 8px -2px rgba(11, 18, 48, .10);
+  --shadow-pressed: 0 1px 3px rgba(11, 18, 48, .14), 0 0 0 .5px rgba(11, 18, 48, .06);
+}
+:is(body, .finance-mobile)[data-screen] :is(.panel, .metric, .summary-card, .emenda-summary, .module-card) {
+  box-shadow: var(--shadow-card); border-color: rgba(11, 18, 48, .06);
+}
+.button, .search-field, .select-control, .context-chip {
+  box-shadow: var(--shadow-control);
+}
+.button.primary { box-shadow: 0 1px 2px rgba(47, 75, 234, .25), 0 6px 16px -4px rgba(47, 75, 234, .45); }
+.segments-control button[aria-pressed="true"], .finance-mobile .segments-control button[aria-pressed="true"] { box-shadow: var(--shadow-pressed); }
+.button:active, .module-card:active { box-shadow: var(--shadow-pressed); transform: translateY(1px); }
+@media print { .panel, .metric, .summary-card, .button { box-shadow: none !important; } }
+@media (max-width: 760px) {
+  /* Na Visão geral, o cartão é o bloco .metrics; as linhas internas não levam sombra própria. */
+  .finance-mobile[data-screen="inicio"] .metrics { box-shadow: var(--shadow-card); }
+  .finance-mobile[data-screen="inicio"] .metrics .metric { box-shadow: none; }
+  /* Blocos de lista da Visão geral são planos, sem fundo de cartão: sem sombra. */
+  .finance-mobile[data-screen="inicio"] .dashboard-bottom .panel { box-shadow: none; }
+}
