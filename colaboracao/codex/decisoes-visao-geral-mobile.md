@@ -50,3 +50,14 @@ Verificado no navegador em 320 e 390 px. O teste mostrou que Saúde e novembro s
 A paleta enviada foi aplicada ao fluxo móvel da Visão geral. O azul #2E5EAA une cabeçalho e saldo. O turquesa #55D6BE realça ações sobre o azul, e o verde #7CEA9C marca a aba selecionada. #5B4E77 e #593959 aparecem em texto de apoio e detalhes de indicadores. Os estados financeiros mantêm rótulos explícitos.
 
 Em iOS, a pilha prioriza a fonte nativa da Apple. Para a prévia no Windows, foi adicionada a Inter Variable com licença OFL. O navegador confirmou o uso da Inter no saldo, verificando a fonte que desenhou os caracteres. Foram conferidas as 17 telas em três larguras, os pares principais de contraste e a captura do desktop pixel a pixel. [Tipografia do iOS, Apple](https://developer.apple.com/design/human-interface-guidelines/typography) · [Inter, Rasmus Andersson](https://rsms.me/inter/)
+
+## Teste de paleta Elite Blue
+
+O fluxo móvel usa **#0251B0** no bloco principal e nas ações, **#D1FF42** para seleção e foco sobre o azul e **#C7D1DD** nas divisórias e áreas de apoio. A separação de papéis conserva a hierarquia do saldo e dá ao lima uma função reconhecível. O texto branco sobre o azul mediu 7,48:1. O texto azul sobre o lima mediu 6,45:1. A prévia confirmou o uso de Inter Variable no Windows e a captura de desktop coincidiu com a anterior.
+
+## Expansão para as outras telas móveis
+
+- **Secretarias na Visão geral.** A separação entre Pontos de atenção e Secretarias aumentou. O título, a descrição e a lista têm mais espaço, e cada linha tem área para nome, saldo e percentual. O agrupamento preserva a ligação entre o indicador e sua secretaria, sem confundir o início de uma seção com a última pendência da anterior. [Proximidade, Nielsen Norman Group](https://www.nngroup.com/articles/gestalt-proximity/)
+- **Padrões em todas as telas móveis.** Cabeçalho com a marca branca, paleta Elite Blue e Volt Lime, filtros rotulados e indicação de dados fictícios. A navegação inferior indica a área do percurso, e o gráfico do Financeiro usa a mesma cor das ações. A repetição dos padrões facilita reconhecer controles ao mudar de tela.
+- **Busca, ordenação e detalhe.** As listas mostram a contagem quando há registros e anunciam a atualização. Ao voltar de um detalhe no mesmo recorte, o protótipo recupera a busca, os filtros, a ordenação e a posição da lista. Isso evita repetir a consulta ao examinar vários itens. [Mensagens de status, W3C](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html)
+- **Verificação.** 17 telas foram verificadas em 320, 390 e 430 px, além do percurso de busca em Secretarias e retorno do detalhe. A captura de desktop permaneceu idêntica.
