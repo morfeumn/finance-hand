@@ -118,23 +118,6 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 [aria-checked=true] > .switch::after { transform: translateX(20px); }
 .foot { color: var(--ink2); opacity: .7; font-size: 12px; text-align: center; margin: 18px 0 0; }
 
-.tabs { position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 5; display: flex; gap: 2px; padding: 5px; background: var(--tabs); border-radius: 999px; box-shadow: 0 6px 24px rgba(0, 0, 0, .14), 0 0 0 1px rgba(127, 127, 127, .12); transition: opacity .3s, transform .4s cubic-bezier(.2, 0, 0, 1); }
-.tabs button { display: flex; align-items: center; gap: 6px; height: 48px; padding: 0 14px; border-radius: 999px; color: var(--ink2); font-size: 13px; font-weight: 500; }
-.tabs button svg { width: 21px; height: 21px; }
-.tabs { isolation: isolate; }
-.tabs button { padding: 0 11px; }
-.tabs button[aria-current] { padding: 0 15px; }
-.tabs .ai { padding: 0 4px; }
-.tabs .ai .orb { display: block; }
-.tabs .ai { position: relative; align-self: center; width: 64px; height: 48px; padding: 0; display: block; }
-.tabs .ai .hump { position: absolute; left: 50%; top: -16px; width: 92px; height: 18px; margin-left: -46px; overflow: visible; pointer-events: none; }
-.tabs .ai .hump path:first-child { fill: var(--tabs); }
-.tabs .ai .hump path:last-child { fill: none; stroke: rgba(127, 127, 127, .16); stroke-width: 1; }
-.tabs .ai .hump { filter: drop-shadow(0 -3px 4px rgba(0, 0, 0, .05)); }
-.tabs .ai .orb { position: absolute; left: 50%; top: -6px; width: 52px; height: 52px; margin-left: -26px; box-shadow: 0 3px 10px rgba(70, 50, 210, .35); animation: respira-p 3.2s ease-in-out infinite; }
-@keyframes respira-p { 50% { transform: scale(1.04); } }
-.tabs .ai:active .orb { transform: scale(.94); }
-.tabs button > span { position: relative; top: .15em; }
 .orb { position: relative; display: block; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; isolation: isolate; box-shadow: 0 0 14px rgba(106, 76, 255, .55), 0 0 4px rgba(79, 125, 255, .5); animation: respira 3.2s ease-in-out infinite; }
 .orb::before { content: ''; position: absolute; inset: -25%; background: conic-gradient(#2a1fb8, #6a4cff, #a77bff, #4f7dff, #2fa8ff, #3d2fd6, #8a5cff, #2a1fb8); filter: blur(4px); animation: gira 5s linear infinite; }
 .orb::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 50% 42%, rgba(230, 225, 255, .75) 0 12%, rgba(190, 180, 255, .22) 38%, transparent 66%); }
@@ -173,7 +156,6 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .ai-input { position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 6; width: min(444px, calc(100% - 28px)); display: flex; gap: 8px; padding: 6px 6px 6px 18px; background: var(--tabs); border-radius: 999px; box-shadow: 0 6px 24px rgba(0, 0, 0, .14), 0 0 0 1px rgba(127, 127, 127, .12); }
 .ai-input input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 16px; color: var(--ink); }
 .mic { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--page); flex: none; }
-@media (max-width: 360px) { .tabs button { padding: 0 9px; } .tabs button[aria-current] span { display: none; } .tabs button[aria-current] { padding: 0 12px; } }
 @media (prefers-reduced-motion: reduce) { .orb, .orb::before, .digitando span { animation: none; } }
 .count strong.in { color: #7ee2a8; } .count strong.out { color: #ff8a80; }
 .hero .filters.seg { margin-top: 18px; }
@@ -237,11 +219,6 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .grid button { display: grid; align-content: start; justify-items: center; gap: 8px; font-size: 14px; color: var(--ink); text-align: center; line-height: 1.25; }
 .grid .round { width: 56px; height: 56px; background: var(--card); border: 0; box-shadow: 0 0 0 1px var(--line), 0 2px 8px rgba(0, 0, 0, .06); color: var(--ink); }
 .grid button:active .round { transform: scale(.94); }
-.tab-pill { position: absolute; top: 5px; bottom: 5px; left: 5px; width: 0; border-radius: 999px; background: var(--pill); z-index: -1; transition: transform .46s cubic-bezier(.22,1,.36,1), width .46s cubic-bezier(.22,1,.36,1); }
-.tabs button { transition: color .3s ease; }
-.tabs button span { display: none; }
-.tabs button[aria-current] { color: var(--pill-ink); padding: 0 18px; }
-.tabs button[aria-current] span { display: inline; }
 .track { height: 6px; border-radius: 3px; background: var(--dark3); overflow: hidden; margin: 12px auto 8px; max-width: 280px; }
 .track i { display: block; height: 100%; background: #fff; border-radius: 3px; }
 .track.bad i { background: var(--loss); } .track.warn i { background: #ffa53a; }
@@ -287,7 +264,21 @@ body.inner .tabs { opacity: 0; transform: translate(-50%, 90px); pointer-events:
 #view > * { transition: opacity .45s ease, transform .55s cubic-bezier(.2, 0, 0, 1); }
 body.opening #view .hero > *, body.opening #view .sec, body.opening #view .foot { opacity: 0; transform: translateY(10px); }
 body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
-@media (max-width: 360px) { .tabs .ai { width: 58px; } .tabs .ai .orb { width: 48px; height: 48px; margin-left: -24px; top: -2px; } .tabs .ai .hump { top: -9px; } .tabs { gap: 0; padding: 4px; } .tabs button { padding: 0 8px; } .tabs button[aria-current] { padding: 0 12px; } .tabs button[aria-current] span { display: none; } .tabs .ai { padding: 0 3px; } }
+.tabs { position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 5; width: min(calc(100% - 28px), 400px); display: grid; grid-template-columns: 1fr 1fr 76px 1fr 1fr; padding: 5px; background: var(--tabs); border-radius: 32px; box-shadow: 0 6px 24px rgba(0, 0, 0, .14), 0 0 0 1px rgba(127, 127, 127, .12); isolation: isolate; transition: opacity .3s, transform .4s cubic-bezier(.2, 0, 0, 1); }
+.tabs button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; height: 56px; border-radius: 27px; color: var(--ink2); font-size: 11px; letter-spacing: -.1px; font-weight: 500; transition: color .3s ease; }
+.tabs button svg { width: 22px; height: 22px; flex: none; }
+.tabs button span { display: block; line-height: 1.1; white-space: nowrap; }
+.tabs button[aria-current] { color: var(--pill-ink); }
+.tabs button:active svg { transform: scale(.92); }
+.tab-pill { position: absolute; top: 5px; left: 0; height: 56px; width: 0; border-radius: 27px; background: var(--pill); z-index: -1; transition: transform .46s cubic-bezier(.22,1,.36,1), width .46s cubic-bezier(.22,1,.36,1), opacity .3s ease; }
+.tabs .ai { position: relative; padding: 0; display: block; }
+.tabs .ai .hump { position: absolute; left: 50%; top: -29px; width: 124px; height: 25px; margin-left: -62px; overflow: visible; pointer-events: none; filter: drop-shadow(0 -3px 5px rgba(0, 0, 0, .06)); }
+.tabs .ai .hump path:first-child { fill: var(--tabs); }
+.tabs .ai .hump path:last-child { fill: none; stroke: rgba(127, 127, 127, .16); stroke-width: 1; }
+.tabs .ai .orb { display: block; position: absolute; left: 50%; top: -23px; width: 62px; height: 62px; margin-left: -31px; box-shadow: 0 4px 14px rgba(70, 50, 210, .4); animation: respira-p 3.2s ease-in-out infinite; }
+@keyframes respira-p { 50% { transform: scale(1.04); } }
+.tabs .ai:active .orb { transform: scale(.94); }
+@media (max-width: 360px) { .tabs { width: calc(100% - 16px); padding: 5px 3px; grid-template-columns: 1fr 1fr 60px 1fr 1fr; } .tabs button { font-size: 10px; } .tabs .ai .orb { width: 56px; height: 56px; margin-left: -28px; top: -19px; } .tabs .ai .hump { transform: scale(.92); transform-origin: 50% 100%; } }
 @media (prefers-reduced-motion: reduce) { .chip, .chip i { animation: none; } .odo-c { animation: none; } }
 </style>
 </head>
@@ -729,7 +720,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
     }, 1500);
   }
   const views = { assistente, financeiro, arrecadacao, fila, execucao, fontes, indices, projecao, entender, inicio, notificacoes, perfil, secretarias, secretaria, busca };
-  const tabs = [['inicio', 'Início', 'home'], ['secretarias', 'Secretarias', 'building'], ['assistente', 'Assistente', ''], ['financeiro', 'Financeiro', 'chart'], ['emendas', 'Emendas', 'flag'], ['perfil', 'Conta', 'user']];
+  const tabs = [['inicio', 'Início', 'home'], ['secretarias', 'Secretarias', 'building'], ['assistente', 'Assistente', ''], ['financeiro', 'Financeiro', 'chart'], ['emendas', 'Emendas', 'flag']];
   const view = document.getElementById('view'), nav = document.getElementById('tabs');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -746,7 +737,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
   const tabDe = (vw) => vw === 'assistente' ? null : ['arrecadacao', 'fila', 'execucao', 'fontes', 'indices', 'projecao'].includes(vw) ? 'financeiro' : vw === 'entender' ? 'inicio' : vw === 'secretaria' ? tabDe(S.from) : vw === 'busca' ? tabDe(S.buscaFrom) : tabs.some(([k]) => k === vw) ? vw : null;
   function barra(alvo = S.view) {
     if (!nav.querySelector('.tab-pill')) {
-      nav.innerHTML = '<i class="tab-pill" aria-hidden="true"></i>' + tabs.map(([k, l, ic]) => k === 'assistente' ? `<button class="ai" data-go="${k}" aria-label="${l}"><svg class="hump" viewBox="-46 -16 92 18" aria-hidden="true"><path d="M-46 -4 V-5 C-31 -5 -28 -16 0 -16 C28 -16 31 -5 46 -5 V-4 Z"/><path d="M-46 -5 C-31 -5 -28 -16 0 -16 C28 -16 31 -5 46 -5"/></svg><span class="orb" aria-hidden="true"></span></button>` : `<button data-go="${k}" aria-label="${l}">${I(ic)}<span>${l}</span></button>`).join('');
+      nav.innerHTML = '<i class="tab-pill" aria-hidden="true"></i>' + tabs.map(([k, l, ic]) => k === 'assistente' ? `<button class="ai" data-go="${k}" aria-label="${l}"><svg class="hump" viewBox="-62 -24 124 25" aria-hidden="true"><path d="M-62 0 C-50 0 -37 0 -31.6 -6.3 A37 37 0 0 1 31.6 -6.3 C37 0 50 0 62 0 V1 H-62 Z"/><path d="M-62 0 C-50 0 -37 0 -31.6 -6.3 A37 37 0 0 1 31.6 -6.3 C37 0 50 0 62 0"/></svg><span class="orb" aria-hidden="true"></span></button>` : `<button data-go="${k}" aria-label="${l}">${I(ic)}<span>${l}</span></button>`).join('');
     }
     const btns = [...nav.querySelectorAll('button')], antes = btns.map((b) => b.getBoundingClientRect().left);
     const t = tabDe(alvo), atual = btns.find((b) => b.dataset.go === t) || btns.find((b) => b.hasAttribute('aria-current'));
@@ -754,10 +745,9 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
     btns.forEach((b) => b.toggleAttribute('aria-current', b === atual));
     const pill = nav.querySelector('.tab-pill');
     if (!atual) return;
-    pill.style.width = atual.offsetWidth + 'px'; pill.style.transform = `translateX(${atual.offsetLeft - 5}px)`;
+    pill.style.width = atual.offsetWidth + 'px'; pill.style.transform = `translateX(${atual.offsetLeft}px)`;
     if (!mudou || calm.matches || !pill.dataset.on) { pill.dataset.on = 1; return; }
     btns.forEach((b, i) => { const dx = antes[i] - b.getBoundingClientRect().left; if (dx) b.animate([{ transform: `translateX(${dx}px)` }, { transform: 'none' }], { duration: 460, easing: EASE }); });
-    atual.querySelector('span').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, delay: 140, easing: 'ease-out', fill: 'backwards' });
   }
   function draw(anim = '') {
     view.innerHTML = views[S.view]();
@@ -776,7 +766,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
   }
   // Troca de tela em dois tempos: a atual some de leve (140 ms) e a nova entra devagar (460 ms), sem salto.
   let busy = false;
-  const INNER = ['assistente', 'notificacoes', 'secretaria', 'busca', 'entender', 'arrecadacao', 'fila', 'execucao', 'fontes', 'indices', 'projecao'];
+  const INNER = ['assistente', 'perfil', 'notificacoes', 'secretaria', 'busca', 'entender', 'arrecadacao', 'fila', 'execucao', 'fontes', 'indices', 'projecao'];
   function go(dest) {
     const [to, param] = dest.split(':');
     if (!views[to] || (to === S.view && !param) || busy) return;
