@@ -7,6 +7,7 @@ import { EASE, Grain, Vignette, bezier, mix, ramp } from './lib/Polish';
 import { VerticalTicker } from './lib/VerticalTicker';
 import { C, Caption, Corner, FONT, MONO, PHONE_RATIO, Phone, Stage, Wordmark } from './parts';
 import { Say } from './scenes2';
+import { T } from './versao';
 
 const clamp = { extrapolateLeft: 'clamp' as const, extrapolateRight: 'clamp' as const };
 const h = (n: number) => { const s = Math.sin(n * 127.3) * 43758.5453; return s - Math.floor(s); };
@@ -294,7 +295,7 @@ const World: React.FC<{ dark: boolean }> = ({ dark }) => (
       backgroundImage: `linear-gradient(${dark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)'} 1px, transparent 1px), linear-gradient(90deg, ${dark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)'} 1px, transparent 1px)`,
       backgroundSize: '80px 80px',
     }} />
-    <Phone src={dark ? 'telas/escuro-inicio.png' : 'telas/claro-inicio.png'} w={380} style={{ left: 1250 - 203, top: 540 - 425 }} />
+    <Phone src={T(dark ? 'escuro-inicio.png' : 'claro-inicio.png')} w={380} style={{ left: 1250 - 203, top: 540 - 425 }} />
   </div>
 );
 export const SceneTheme: React.FC<{ f: number }> = ({ f }) => {

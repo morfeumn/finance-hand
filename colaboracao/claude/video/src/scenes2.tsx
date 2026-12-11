@@ -6,6 +6,10 @@ import { AbsoluteFill, Img, OffthreadVideo, spring, staticFile } from 'remotion'
 import metaFin from '../public/clipes/financeiro.json';
 import metaUni from '../public/clipes/unidade.json';
 import metaAi from '../public/clipes/assistente.json';
+import metaFinP from '../public/clipes-pos/financeiro.json';
+import metaUniP from '../public/clipes-pos/unidade.json';
+import metaAiP from '../public/clipes-pos/assistente.json';
+import { CLIPES, T, V } from './versao';
 import { EASE, Grain, bezier, mix, ramp, softShadow } from './lib/Polish';
 import { C, FONT, PHONE_RATIO, Phone } from './parts';
 
@@ -179,29 +183,35 @@ export const SceneIcon: React.FC<{ f: number }> = ({ f }) => {
 // ───────── 4 · Câmera rasante sobre a Visão geral; blocos pairam e pousam (graze-face-tour) ─────────
 export const GRAZE_DUR = 154;
 const SC = 2.4; // px de vídeo por px CSS da captura
-const PIECES = [
+const PIECES_D = [
   { x: 8, y: 8, w: 374, h: 546, fill: '#efeff1', land: 0.25 },
   { x: 8, y: 554, w: 374, h: 218, fill: '#efeff1', land: 0.5 },
   { x: 8, y: 772, w: 374, h: 324, fill: '#efeff1', land: 0.75 },
+];
+const PIECES_P = [
+  { x: 8, y: 8, w: 374, h: 546, fill: '#efeff1', land: 0.25 },
+  { x: 8, y: 554, w: 374, h: 200, fill: '#efeff1', land: 0.5 },
+  { x: 8, y: 754, w: 374, h: 324, fill: '#efeff1', land: 0.75 },
 ];
 const easeFall = bezier(0.5, 0.05, 0.6, 1);
 const liftOf = (t: number, land: number, H = 150) => (1 - easeFall(clamp01((t - (land - 0.3)) / 0.3))) * H;
 export const SceneGraze: React.FC<{ f: number }> = ({ f }) => {
   const t = f / GRAZE_DUR;
-  const IW = 390 * SC, IH = 1214 * SC;
+  const PIECES = V.pos ? PIECES_P : PIECES_D;
+  const IW = 390 * SC, IH = (V.pos ? 1196 : 1214) * SC;
   const fadeIn = 1 - ramp(f, 0, 10, EASE.out);
   const travel = ramp(f, 0, GRAZE_DUR, bezier(0.35, 0, 0.45, 1));
   const camY = mix(180, 940, travel) * SC / 2.4; // centro do quadro desce pela tela
   const rx = mix(30, 22, travel), ry = mix(-24, -18, travel), rz = mix(5, 3, travel);
-  const crop = (p: (typeof PIECES)[number]) => (
-    <div style={{ position: 'absolute', inset: 0, backgroundImage: `url(${staticFile('telas/claro-inicio-full.png')})`, backgroundSize: `${IW}px ${IH}px`, backgroundPosition: `${-p.x * SC}px ${-p.y * SC}px` }} />
+  const crop = (p: (typeof PIECES_D)[number]) => (
+    <div style={{ position: 'absolute', inset: 0, backgroundImage: `url(${staticFile(T('claro-inicio-full.png'))})`, backgroundSize: `${IW}px ${IH}px`, backgroundPosition: `${-p.x * SC}px ${-p.y * SC}px` }} />
   );
   return (
     <AbsoluteFill style={{ background: C.page, overflow: 'hidden' }}>
       <AbsoluteFill style={{ perspective: 1300, perspectiveOrigin: '70% 45%' }}>
         <div style={{ position: 'absolute', left: 1360, top: 540, width: 0, height: 0, transformStyle: 'preserve-3d', transform: `rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg)` }}>
           <div style={{ position: 'absolute', left: -IW / 2, top: -camY * 2.4, width: IW, height: IH, transformStyle: 'preserve-3d' }}>
-            <Img src={staticFile('telas/claro-inicio-full.png')} style={{ position: 'absolute', inset: 0, width: IW, height: IH, borderRadius: 60, boxShadow: '0 60px 120px -40px rgba(20,20,40,0.35)' }} />
+            <Img src={staticFile(T('claro-inicio-full.png'))} style={{ position: 'absolute', inset: 0, width: IW, height: IH, borderRadius: 60, boxShadow: '0 60px 120px -40px rgba(20,20,40,0.35)' }} />
             {PIECES.map((p, i) => {
               const h = liftOf(t, p.land);
               const W = p.w * SC, H = p.h * SC;
@@ -220,7 +230,7 @@ export const SceneGraze: React.FC<{ f: number }> = ({ f }) => {
       </AbsoluteFill>
       {/* profundidade: longe fica mais claro (névoa da página) */}
       <AbsoluteFill style={{ background: `linear-gradient(180deg, ${C.page} 0%, rgba(239,239,241,0) 26%, rgba(239,239,241,0) 80%, ${C.page} 100%)` }} />
-      <Say f={f} at={14} x={120} y={380} size={64} color={C.ink} subColor={C.ink2} width={600} text="Recursos livres no topo da tela." sub="Com quanto o déficit subiu no mês." />
+      <Say f={f} at={14} x={120} y={380} size={64} color={C.ink} subColor={C.ink2} width={600} text="Recursos livres no topo da tela." sub={V.pos ? 'Com quanto subiram no mês.' : 'Com quanto o déficit subiu no mês.'} />
       <AbsoluteFill style={{ background: C.page, opacity: fadeIn }} />
     </AbsoluteFill>
   );
@@ -256,7 +266,7 @@ export const SceneStack: React.FC<{ f: number }> = ({ f }) => {
           return (
             <div key={i} style={{ position: 'absolute', left: CX - CW / 2, top: CY - CH / 2, width: CW, height: CH, zIndex: feat && lift > 0 ? 20 : i, transformOrigin: '50% 130%', transform: `translate(${tx}px, ${y + dip + ly}px) rotate(${rot}deg) scale(${squeeze})` }}>
               <div style={{ position: 'absolute', inset: 0, borderRadius: 40, overflow: 'hidden', boxShadow: `0 0 0 1px rgba(20,20,40,0.08), ${softShadow(elev, { strength: 1.2 })}` }}>
-                <Img src={staticFile(`telas/${src}.png`)} style={{ width: CW, height: CH, display: 'block' }} />
+                <Img src={staticFile(T(`${src}.png`))} style={{ width: CW, height: CH, display: 'block' }} />
               </div>
             </div>
           );
@@ -289,7 +299,7 @@ export const SceneCursors: React.FC<{ f: number }> = ({ f }) => {
     <AbsoluteFill style={{ background: C.page, overflow: 'hidden' }}>
       <AbsoluteFill style={{ transform: `scale(${cam})`, transformOrigin: `${PX}px ${PY}px` }}>
         <div style={{ transform: `translateY(${(1 - enter) * 200}px)`, opacity: enter }}>
-          <Phone src="telas/claro-secretarias.png" w={W} style={{ left: PX - W / 2 - W * 0.035, top: PY - Hs / 2 - W * 0.035 }} />
+          <Phone src={T('claro-secretarias.png')} w={W} style={{ left: PX - W / 2 - W * 0.035, top: PY - Hs / 2 - W * 0.035 }} />
         </div>
         {CAST.map((a, i) => {
           if (f < a.delay) return null;
@@ -326,10 +336,10 @@ export const SceneAssistant2: React.FC<{ f: number }> = ({ f }) => {
     <AbsoluteFill style={{ background: '#0a0a0e', overflow: 'hidden' }}>
       <AbsoluteFill style={{ background: `radial-gradient(ellipse 40% 55% at 64% 50%, rgba(106,76,255,${0.35 * enter}) 0%, rgba(56,163,255,0.08) 45%, rgba(0,0,0,0) 75%)` }} />
       <div style={{ position: 'absolute', inset: 0, transform: `translateY(${(1 - enter) * 160}px)`, opacity: enter }}>
-        <Phone src="telas/claro-assistente.png" w={W} style={{ left: PX - W / 2 - W * 0.035, top: 540 - Hs / 2 - W * 0.035 }}>
+        <Phone src={T('claro-assistente.png')} w={W} style={{ left: PX - W / 2 - W * 0.035, top: 540 - Hs / 2 - W * 0.035 }}>
           {f >= 35 && (
             <div style={{ position: 'absolute', inset: 0, clipPath: `inset(0 0 ${(1 - Math.min(1, bottom)) * 100}% 0)` }}>
-              <Img src={staticFile('telas/claro-assistente-resposta.png')} style={{ width: W, height: Hs, display: 'block' }} />
+              <Img src={staticFile(T('claro-assistente-resposta.png'))} style={{ width: W, height: Hs, display: 'block' }} />
             </div>
           )}
         </Phone>
@@ -358,8 +368,8 @@ const Close: React.FC<{ f: number; clip: string; meta: Meta; from: number; text:
     <AbsoluteFill style={{ background: dark ? '#0a0a0e' : C.page, overflow: 'hidden' }}>
       {dark && <AbsoluteFill style={{ background: 'radial-gradient(ellipse 40% 55% at 66% 50%, rgba(106,76,255,0.3) 0%, rgba(0,0,0,0) 75%)' }} />}
       <div style={{ position: 'absolute', left: PX - W / 2 - B, top: PY - Hs / 2 - B, transform: `translate(${ox}px, ${oy + (1 - enter) * 200}px) scale(${z})`, transformOrigin: '50% 40%', opacity: enter }}>
-        <Phone src="telas/claro-inicio.png" w={W} style={{ left: 0, top: 0 }}>
-          <OffthreadVideo src={staticFile(`clipes/${clip}.mp4`)} startFrom={Math.round(from * 30)} muted style={{ position: 'absolute', inset: 0, width: W, height: Hs }} />
+        <Phone src={T('claro-inicio.png')} w={W} style={{ left: 0, top: 0 }}>
+          <OffthreadVideo src={staticFile(`${CLIPES()}/${clip}.mp4`)} startFrom={Math.round(from * 30)} muted style={{ position: 'absolute', inset: 0, width: W, height: Hs }} />
           {meta.taps.map((p, i) => {
             const d = (t - p.t) * 30;
             if (d < -4 || d > 18) return null;
@@ -373,6 +383,6 @@ const Close: React.FC<{ f: number; clip: string; meta: Meta; from: number; text:
     </AbsoluteFill>
   );
 };
-export const CloseFin: React.FC<{ f: number }> = ({ f }) => <Close f={f} clip="financeiro" meta={metaFin as Meta} from={4.9} text="Arrecadação por dia, mês ou ano." sub="Um toque troca o gráfico." />;
-export const CloseUni: React.FC<{ f: number }> = ({ f }) => <Close f={f} clip="unidade" meta={metaUni as Meta} from={4.5} text="Troque a unidade." sub="Os números acompanham." />;
-export const CloseAi: React.FC<{ f: number }> = ({ f }) => <Close f={f} clip="assistente" meta={metaAi as Meta} from={4.9} dark text="Pergunte em português." sub="A resposta já traz os valores." />;
+export const CloseFin: React.FC<{ f: number }> = ({ f }) => <Close f={f} clip="financeiro" meta={(V.pos ? metaFinP : metaFin) as Meta} from={4.9} text="Arrecadação por dia, mês ou ano." sub="Um toque troca o gráfico." />;
+export const CloseUni: React.FC<{ f: number }> = ({ f }) => <Close f={f} clip="unidade" meta={(V.pos ? metaUniP : metaUni) as Meta} from={4.5} text="Troque a unidade." sub="Os números acompanham." />;
+export const CloseAi: React.FC<{ f: number }> = ({ f }) => <Close f={f} clip="assistente" meta={(V.pos ? metaAiP : metaAi) as Meta} from={4.9} dark text="Pergunte em português." sub="A resposta já traz os valores." />;

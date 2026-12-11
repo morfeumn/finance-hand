@@ -7,7 +7,11 @@ import * as S2 from './scenes2';
 import fin from '../public/clipes/financeiro.json';
 import uni from '../public/clipes/unidade.json';
 import ai from '../public/clipes/assistente.json';
-const TAPS: Record<string, number[]> = { financeiro: fin.taps.map((t) => t.t), unidade: uni.taps.map((t) => t.t), assistente: ai.taps.map((t) => t.t) };
+import finP from '../public/clipes-pos/financeiro.json';
+import uniP from '../public/clipes-pos/unidade.json';
+import aiP from '../public/clipes-pos/assistente.json';
+import { V } from './versao';
+const tapsOf = (pos: boolean): Record<string, number[]> => ({ financeiro: (pos ? finP : fin).taps.map((t) => t.t), unidade: (pos ? uniP : uni).taps.map((t) => t.t), assistente: (pos ? aiP : ai).taps.map((t) => t.t) });
 
 const Outro: React.FC<{ f: number }> = ({ f }) => <S.SceneBrand f={f} tagline="Gestão financeira municipal" label={false} fadeAt={OUTRO_LEN - 10} />;
 const OUTRO_LEN = 140;
@@ -34,7 +38,7 @@ const DROP1 = at('brand', 34), DROP2 = at('outro', 34);
 const SWITCH = SHOTS.find((s) => s.name === 'ai')!.from - 10, XF = 20;
 // Efeitos sonoros (Mixkit, licença livre): sutis, só em movimento, toque e transição.
 type Cue = { from: number; src: string; volume: number; dur?: number };
-const sfxFor = (notif: string): Cue[] => [
+const sfxFor = (notif: string, TAPS: Record<string, number[]>): Cue[] => [
   { from: at('aurora', 101), src: 'whoosh-cinema', volume: 0.22 },          // fundo escurece
   { from: at('brand', 2), src: 'varredura-curta', volume: 0.2 },           // mira entra
   { from: at('brand', 32), src: 'whoosh-tunel', volume: 0.14, dur: 54 },   // letreiro se desenha
@@ -67,8 +71,9 @@ const sfxFor = (notif: string): Cue[] => [
 
 const Local: React.FC<{ Comp: React.FC<{ f: number }> }> = ({ Comp }) => <Comp f={useCurrentFrame()} />;
 
-export const Main: React.FC<{ bgm?: boolean; notif?: 'dois-tons' | 'glass-tap' }> = ({ bgm = true, notif = 'dois-tons' }) => {
-  const SFX = sfxFor(notif);
+export const Main: React.FC<{ bgm?: boolean; notif?: 'dois-tons' | 'glass-tap'; versao?: 'deficit' | 'positivo' }> = ({ bgm = true, notif = 'dois-tons', versao = 'deficit' }) => {
+  V.pos = versao === 'positivo';
+  const SFX = sfxFor(notif, tapsOf(V.pos));
   useFonts();
   const frame = useCurrentFrame();
   void frame;
