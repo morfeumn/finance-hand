@@ -421,6 +421,14 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
 #view:not(:has(> #hero > .head)) > #hero:has(.trio) .count .trio strong { display: block; margin-top: auto; padding-top: 14px; font-size: clamp(20px, 2vw, 26px); font-weight: 600; color: var(--on); }
 #view:not(:has(> #hero > .head)) > #hero:has(.trio) > .filters { grid-area: filt; align-self: end; margin: 0; }
 
+/* Faixa com filtro e sem cartões (Fila, Arrecadação, Secretarias): o filtro e o Perguntar sobre isto ficam empilhados
+   à direita, na largura da coluna, terminando na mesma linha do número. Nada de grafite vazio do lado direito. */
+#view:not(:has(> #hero > .head)) > #hero:has(> .filters):not(:has(.trio, [data-act=lidas])) { grid-template-rows: auto auto 1fr auto; grid-template-areas: "bar bar" "ctx ." "cnt filt" "cnt ask"; row-gap: 0; }
+#hero:has(> .filters):not(:has(.trio, [data-act=lidas])) > .ctx { grid-area: ctx; }
+#hero:has(> .filters):not(:has(.trio, [data-act=lidas])) > .count { grid-area: cnt; align-self: end; }
+#view:not(:has(> #hero > .head)) > #hero:has(> .filters):not(:has(.trio, [data-act=lidas])) > .filters { grid-area: filt; align-self: end; width: 100%; margin: 14px 0 0; }
+#view:not(:has(> #hero > .head)) > #hero:has(> .filters):not(:has(.trio, [data-act=lidas])) > .ask { grid-area: ask; width: 100%; max-width: none; margin-top: 10px; }
+
 /* Sem nada à direita (Execução, Fontes, Índices, Projeção, Conta, Entender, Assistente): faixa centrada e baixa. */
 #view:not(:has(> #hero > .head)) > #hero:not(:has(> .pair, > .filters, > .search)) { grid-template-columns: minmax(0, 1fr); }
 
@@ -446,16 +454,26 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
 
 /* Exatamente duas seções (Execução, Fila, Arrecadação, Emenda): ficam lado a lado numa grade com linhas compartilhadas,
    para que títulos, notas e cartões comecem na mesma altura e os cartões terminem juntos. */
-#view#view:not(:has(> #hero > .head)):has(> .sec + .sec):not(:has(> .sec + .sec + .sec)) { columns: auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto repeat(4, auto); column-gap: 24px; align-items: start; }
-#view#view:not(:has(> #hero > .head)):has(> .sec + .sec):not(:has(> .sec + .sec + .sec)) > #hero { grid-column: 1 / -1; grid-row: 1; }
-#view#view:not(:has(> #hero > .head)):has(> .sec + .sec):not(:has(> .sec + .sec + .sec)) > .sec { grid-row: 2 / span 4; display: grid; grid-template-rows: subgrid; align-content: start; align-items: start; }
-#view:not(:has(> #hero > .head)):has(> .sec + .sec):not(:has(> .sec + .sec + .sec)) > .sec > * { grid-row: 4; }
-#view:not(:has(> #hero > .head)):has(> .sec + .sec):not(:has(> .sec + .sec + .sec)) > .sec > .sec-h { grid-row: 1; }
-#view:not(:has(> #hero > .head)):has(> .sec + .sec):not(:has(> .sec + .sec + .sec)) > .sec > .sec-h + .hint { grid-row: 2; margin: -4px 0 10px; }
-#view:not(:has(> #hero > .head)):has(> .sec + .sec):not(:has(> .sec + .sec + .sec)) > .sec > .sec-h + :not(.hint), #view:not(:has(> #hero > .head)):has(> .sec + .sec):not(:has(> .sec + .sec + .sec)) > .sec > .sec-h + .hint + * { grid-row: 3; }
+#view#view:not(:has(> #hero > .head)):has(> .sec + .sec):not(:has(> .sec + .sec + .sec)):not(:has(.grupos)) { columns: auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto repeat(4, auto); column-gap: 24px; align-items: start; }
+#view#view:not(:has(> #hero > .head)):has(> .sec + .sec):not(:has(> .sec + .sec + .sec)):not(:has(.grupos)) > #hero { grid-column: 1 / -1; grid-row: 1; }
+#view#view:not(:has(> #hero > .head)):has(> .sec + .sec):not(:has(> .sec + .sec + .sec)):not(:has(.grupos)) > .sec { grid-row: 2 / span 4; display: grid; grid-template-rows: subgrid; align-content: start; align-items: start; }
+#view:not(:has(> #hero > .head)):has(> .sec + .sec):not(:has(> .sec + .sec + .sec)):not(:has(.grupos)) > .sec > * { grid-row: 4; }
+#view:not(:has(> #hero > .head)):has(> .sec + .sec):not(:has(> .sec + .sec + .sec)):not(:has(.grupos)) > .sec > .sec-h { grid-row: 1; }
+#view:not(:has(> #hero > .head)):has(> .sec + .sec):not(:has(> .sec + .sec + .sec)):not(:has(.grupos)) > .sec > .sec-h + .hint { grid-row: 2; margin: -4px 0 10px; }
+#view:not(:has(> #hero > .head)):has(> .sec + .sec):not(:has(> .sec + .sec + .sec)):not(:has(.grupos)) > .sec > .sec-h + :not(.hint), #view:not(:has(> #hero > .head)):has(> .sec + .sec):not(:has(> .sec + .sec + .sec)):not(:has(.grupos)) > .sec > .sec-h + .hint + * { grid-row: 3; }
 /* Cartões da mesma linha terminam juntos; na Fila não, porque os grupos abertos deixariam um cartão alto e vazio ao lado. */
 #view:not(:has(> #hero > .head)):has(> .sec + .sec):not(:has(> .sec + .sec + .sec)):not(:has(.grupos)) > .sec > :is(.sec-h + :not(.hint), .sec-h + .hint + *) { align-self: stretch; }
-#view:not(:has(> #hero > .head)):has(> .sec + .sec):not(:has(> .sec + .sec + .sec)) > .sec > .bars { height: auto; min-height: 230px; }
+#view:not(:has(> #hero > .head)):has(> .sec + .sec):not(:has(> .sec + .sec + .sec)):not(:has(.grupos)) > .sec > .bars { height: auto; min-height: 230px; }
+
+/* Fila: "Há quanto tempo esperam" vira três cartões lado a lado, com o valor grande, e a lista por data de entrega ocupa
+   a largura toda embaixo. Assim nenhuma coluna fica curta ao lado de outra comprida. */
+#view#view:not(:has(> #hero > .head)):has(.grupos) { columns: auto; }
+#view#view:not(:has(> #hero > .head)):has(.grupos) > #hero + .sec .list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; background: none; box-shadow: none; padding: 0; }
+#view#view:not(:has(> #hero > .head)):has(.grupos) > #hero + .sec .list > li { flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 14px; min-height: 0; padding: 18px 22px; border: 0; border-radius: 22px; background: var(--card); box-shadow: 0 0 0 1px var(--line); }
+#view#view:not(:has(> #hero > .head)):has(.grupos) > #hero + .sec .list > li .what strong { font-size: 16px; color: var(--ink2); font-weight: 500; }
+#view#view:not(:has(> #hero > .head)):has(.grupos) > #hero + .sec .list > li .amt { text-align: left; }
+#view#view:not(:has(> #hero > .head)):has(.grupos) > #hero + .sec .list > li .amt strong { font-size: 28px; font-weight: 650; letter-spacing: -.02em; }
+#view#view:not(:has(> #hero > .head)):has(.grupos) .grupos { padding: 4px 24px; }
 
 /* Uma lista só (Secretarias, Financeiro, Fontes, Emendas, Índices, Projeção): ela mesma vira cartões em duas colunas,
    como as Secretarias da Visão geral; listas fixas de três itens (Índices, Projeção) usam três colunas.
