@@ -264,6 +264,32 @@ body.inner .tabs { opacity: 0; transform: translate(-50%, 90px); pointer-events:
 
 .splash { position: fixed; inset: 0; z-index: 20; background: var(--dark); display: grid; place-items: center; pointer-events: none; }
 .splash img { width: min(58vw, 240px); }
+.splash[hidden] { display: none; }
+/* Entrada: o mesmo grafite da abertura, com a logo no alto. Ao entrar, o formulário sai, a logo desce ao centro e a abertura continua dali. */
+.login { position: fixed; inset: 0; z-index: 21; background: var(--dark); color: var(--on); display: flex; overflow-y: auto; }
+.login[hidden] { display: none; }
+.login-in { margin: auto; width: min(100%, 432px); padding: max(48px, env(safe-area-inset-top)) 24px max(28px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; }
+.login-logo { width: min(58vw, 240px); align-self: center; }
+.login-sym { align-self: center; width: 112px; height: 112px; margin-bottom: 26px; border-radius: 30px; background: var(--dark2); border: 1px solid var(--dark3); display: grid; place-items: center; box-shadow: 0 10px 30px rgba(0, 0, 0, .25); }
+.login-sym img { width: 68px; height: 68px; }
+.login-org { margin: 14px 0 44px; text-align: center; color: var(--on2); font-size: 16px; }
+#login-form { display: flex; flex-direction: column; }
+.login label { margin: 0 0 8px 4px; font-size: 15px; font-weight: 500; color: #d6d6dc; }
+.login input { width: 100%; height: 56px; padding: 0 18px; border-radius: 18px; border: 1px solid var(--dark3); background: var(--dark2); color: var(--on); font: inherit; font-size: 17px; outline: 0; transition: border-color .2s, box-shadow .2s; }
+.login input:focus { border-color: rgba(255, 255, 255, .7); box-shadow: 0 0 0 4px rgba(255, 255, 255, .08); }
+.login input[aria-invalid=true] { border-color: var(--loss); }
+.login .field { position: relative; margin-bottom: 20px; }
+.login .field.pass input { padding-right: 60px; }
+.lg-eye { position: absolute; right: 6px; top: 6px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--on2); transition: color .2s; }
+.lg-eye:active { transform: scale(.94); }
+.lg-err { margin: -6px 4px 14px; min-height: 20px; font-size: 14px; color: var(--loss); }
+.lg-go { width: 100%; height: 56px; border-radius: 28px; background: #fff; color: #161618; font-size: 17px; font-weight: 650; display: flex; align-items: center; justify-content: center; gap: 10px; transition: transform .1s, opacity .2s; }
+.lg-go:active { transform: scale(.98); }
+.lg-go .spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(22, 22, 24, .2); border-top-color: #161618; animation: girar .7s linear infinite; }
+@keyframes girar { to { transform: rotate(1turn); } }
+.lg-forgot { align-self: center; min-height: 44px; margin-top: 10px; padding: 0 12px; color: var(--on2); font-size: 15px; }
+.login-foot { margin: 40px 0 0; text-align: center; color: #7c7c84; font-size: 13px; }
+@media (hover: hover) { .lg-eye:hover, .lg-forgot:hover { color: var(--on); } .lg-go:hover { opacity: .92; } }
 #view > * { transition: opacity .45s ease, transform .55s cubic-bezier(.2, 0, 0, 1); }
 body.opening #view .hero > *, body.opening #view .sec, body.opening #view .foot { opacity: 0; transform: translateY(10px); }
 body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
@@ -589,6 +615,23 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
 </head>
 <body class="opening">
 <div class="splash" id="splash" aria-hidden="true"><img src="marca/finance-hand-letreiro-branca.svg" alt=""></div>
+<section class="login" id="login" hidden aria-label="Entrar">
+  <div class="login-in">
+    <span class="login-sym" aria-hidden="true"><img src="marca/finance-hand-simbolo-branco.svg" alt=""></span>
+    <img class="login-logo" src="marca/finance-hand-letreiro-branca.svg" alt="Finance Hand">
+    <p class="login-org">As contas do município na palma da mão</p>
+    <form id="login-form" novalidate>
+      <label for="lg-user">Usuário</label>
+      <div class="field"><input id="lg-user" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next"></div>
+      <label for="lg-pass">Senha</label>
+      <div class="field pass"><input id="lg-pass" name="password" type="password" autocomplete="current-password" enterkeyhint="go"><button type="button" class="lg-eye" id="lg-eye" aria-label="Mostrar senha" aria-pressed="false"></button></div>
+      <p class="lg-err" id="lg-err" role="alert"></p>
+      <button class="lg-go" id="lg-go" type="submit">Entrar</button>
+    </form>
+    <button type="button" class="lg-forgot" id="lg-forgot">Esqueci minha senha</button>
+    <p class="login-foot">Execução orçamentária · dados do Cidade360</p>
+  </div>
+</section>
 <main class="app" id="view"></main>
 <div id="dock"></div>
 <header id="mini" aria-hidden="true"></header>
@@ -637,10 +680,15 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
   };
   const I = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
 
-  // Quem entrou: no app vem do login. Aqui, ?nome=João troca o nome para testar.
-  const nome = (new URLSearchParams(location.search).get('nome') || 'Sabrina').replace(/[<>&"']/g, '');
-  const user = { nome, perfil: 'Consulta', orgao: 'Prefeitura de Jacarezinho' };
-  const iniciais = nome.split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
+  // Quem entrou: vem da tela de entrada (guardado na sessão). ?nome=João pula a entrada, para testar.
+  const limpa = (t) => (t || '').replace(/[<>&"']/g, '').trim();
+  const nomeUrl = limpa(new URLSearchParams(location.search).get('nome'));
+  let lembrado = ''; try { lembrado = limpa(sessionStorage.getItem('fh-nome')); } catch (e) {}
+  const pedeEntrada = !nomeUrl && !lembrado;
+  const user = { nome: nomeUrl || lembrado || 'Sabrina', perfil: 'Consulta', orgao: 'Prefeitura de Jacarezinho' };
+  let iniciais = '';
+  const defineNome = (n) => { user.nome = n; iniciais = n.split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase(); };
+  defineNome(user.nome);
   const saudacao = () => { const h = new Date().getHours(); return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'; };
 
   const S = { pendente: null, texto: 'padrao', emTipo: 'todas', buscaEm: '', em: 'e1', chat: [], aiFrom: 'inicio', arrPer: 'ano', filaFonte: 'livres', abertos: {}, buscaFonte: '', unid: 'pref', q: '', buscaFrom: 'inicio', sec: 'adm', from: 'secretarias', ordem: 'pct', busca: '', view: 'inicio', hidden: false, tema: 'claro', filtro: 'todas', alertas: { deficit: true, fila: true, receita: false } };
@@ -762,7 +810,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
     <section class="sec"><div class="sec-h"><h2>Me avisar quando</h2></div><ul class="list">
       ${sw('deficit', 'O déficit aumentar', 'A cada nova leitura do saldo')}${sw('fila', 'Um pagamento passar de 30 dias', 'Empenhos liquidados e não pagos')}${sw('receita', 'Entrar uma receita grande', 'Acima de R$ 100 mil')}</ul></section>
     <section class="sec"><div class="sec-h"><h2>Ajuda e conta</h2></div><ul class="list">
-      ${row('info', 'Sobre os dados')}${row('help', 'O que significa cada termo')}${row('key', 'Trocar senha')}${row('logout', 'Sair da conta', 'danger')}</ul></section>
+      ${row('info', 'Sobre os dados')}${row('help', 'O que significa cada termo')}${row('key', 'Trocar senha')}${row('logout', 'Sair da conta', 'danger').replace('<li class="tap danger"', '<li class="tap danger" data-act="sair"')}</ul></section>
     <p class="foot">Finance Hand · protótipo com dados fictícios</p>`;
   };
 
@@ -1282,6 +1330,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
   function act(el) {
     if (el.dataset.go) { const d = el.dataset.go; return el.closest('.sheet') ? fecharFolha(false, () => go(d)) : go(d); }
     if (el.dataset.act === 'fechar') return fecharFolha();
+    if (el.dataset.act === 'sair') return sair();
     if (el.dataset.act.startsWith('pergunta:')) { const i = +el.dataset.act.slice(9); return perguntar(PERGUNTAS[i][0], i); }
     if (el.dataset.act === 'perguntar-tela') { const r = perguntaDaTela(); if (!r) return; S.pendente = r; S.aiFrom = S.view; return go('assistente'); }
     if (el.dataset.act === 'falar') return toast('A conversa por voz vem numa próxima versão');
@@ -1367,11 +1416,14 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
   document.fonts?.ready.then(() => pilula(true)); addEventListener('resize', () => pilula(true));
 
   // Abertura: logo entra, segura, e o grafite encolhe até o formato do bloco do saldo.
+  // Vindo da entrada, a logo já está no centro: a abertura começa do ponto em que ela parou.
   const splash = document.getElementById('splash'), logo = splash.querySelector('img');
-  const finish = () => { splash.remove(); document.body.classList.remove('opening'); };
-  if (calm.matches || !splash.animate) { setTimeout(() => { splash.style.transition = 'opacity .3s'; splash.style.opacity = 0; setTimeout(finish, 300); }, 700); }
-  else {
-    logo.animate([{ opacity: 0, transform: 'scale(.92)', filter: 'blur(6px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: 700, easing: 'cubic-bezier(.2,0,0,1)', fill: 'both' });
+  const finish = () => { splash.hidden = true; document.body.classList.remove('opening'); };
+  function abrir(daEntrada) {
+    splash.getAnimations().forEach((x) => x.cancel()); logo.getAnimations().forEach((x) => x.cancel());
+    splash.hidden = false;
+    if (calm.matches || !splash.animate) { setTimeout(() => { splash.style.transition = 'opacity .3s'; splash.style.opacity = 0; setTimeout(() => { finish(); splash.style.opacity = ''; splash.style.transition = ''; }, 300); }, daEntrada ? 200 : 700); return; }
+    if (!daEntrada) logo.animate([{ opacity: 0, transform: 'scale(.92)', filter: 'blur(6px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: 700, easing: 'cubic-bezier(.2,0,0,1)', fill: 'both' });
     setTimeout(() => {
       const r = document.getElementById('hero').getBoundingClientRect(), W = innerWidth, H = innerHeight;
       logo.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(.96)' }], { duration: 260, fill: 'forwards' });
@@ -1380,8 +1432,52 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
         { duration: 620, delay: 120, easing: 'cubic-bezier(.65,0,.25,1)', fill: 'forwards' });
       setTimeout(() => { document.body.classList.remove('opening'); roll(); }, 520);
       a.onfinish = finish;
-    }, 1300);
+    }, daEntrada ? 450 : 1300);
   }
+
+  // Entrada. No protótipo qualquer usuário e senha servem; o nome da saudação sai do usuário (joao.silva vira João... ou o que for digitado).
+  const login = document.getElementById('login'), form = document.getElementById('login-form');
+  const uIn = document.getElementById('lg-user'), pIn = document.getElementById('lg-pass'), err = document.getElementById('lg-err'), goBtn = document.getElementById('lg-go'), eye = document.getElementById('lg-eye');
+  const lgLogo = login.querySelector('.login-logo'), lgResto = [...login.querySelectorAll('.login-sym, .login-org, #login-form, .lg-forgot, .login-foot')];
+  eye.innerHTML = I('eye');
+  eye.addEventListener('click', () => { const ver = pIn.type === 'password'; pIn.type = ver ? 'text' : 'password'; eye.innerHTML = I(ver ? 'eyeoff' : 'eye'); eye.setAttribute('aria-pressed', ver); eye.setAttribute('aria-label', ver ? 'Esconder senha' : 'Mostrar senha'); pIn.focus(); });
+  const avisa = (msg, campo) => {
+    err.textContent = msg; [uIn, pIn].forEach((x) => x.setAttribute('aria-invalid', x === campo)); campo.focus();
+    if (!calm.matches) { err.animate([{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' }); campo.parentNode.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(-3px)' }, { transform: 'none' }], { duration: 360, easing: 'ease-out' }); }
+  };
+  [uIn, pIn].forEach((x) => x.addEventListener('input', () => { if (x.getAttribute('aria-invalid') === 'true') { x.setAttribute('aria-invalid', 'false'); err.textContent = ''; } }));
+  uIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); pIn.focus(); } });
+  document.getElementById('lg-forgot').addEventListener('click', () => { err.textContent = 'Para trocar a senha, fale com o setor de TI da prefeitura.'; [uIn, pIn].forEach((x) => x.setAttribute('aria-invalid', 'false')); if (!calm.matches) err.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260 }); });
+  const nomeDe = (u) => { const p = u.split('@')[0].split(/[._\s-]+/).filter(Boolean)[0] || u; return limpa(p.charAt(0).toUpperCase() + p.slice(1).toLowerCase()); };
+  let entrando = false;
+  form.addEventListener('submit', (e) => {
+    e.preventDefault(); if (entrando) return;
+    const u = uIn.value.trim();
+    if (!u) return avisa('Digite seu usuário.', uIn);
+    if (!pIn.value) return avisa('Digite sua senha.', pIn);
+    entrando = true; err.textContent = ''; goBtn.innerHTML = '<i class="spin" aria-hidden="true"></i>Entrando'; goBtn.setAttribute('aria-busy', 'true');
+    const n = nomeDe(u) || 'Sabrina'; defineNome(n); try { sessionStorage.setItem('fh-nome', n); } catch (x) {}
+    S.view = 'inicio'; draw();
+    setTimeout(() => {
+      document.activeElement?.blur();
+      const fim = () => { login.hidden = true; lgResto.forEach((x) => x.getAnimations().forEach((y) => y.cancel())); lgLogo.getAnimations().forEach((y) => y.cancel()); abrir(true); };
+      if (calm.matches) return fim();
+      lgResto.forEach((x, i) => x.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(14px)' }], { duration: 280, delay: i * 30, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' }));
+      const a = lgLogo.getBoundingClientRect(), dy = innerHeight / 2 - (a.top + a.height / 2), dx = innerWidth / 2 - (a.left + a.width / 2);
+      lgLogo.animate([{ transform: 'none' }, { transform: `translate(${dx}px, ${dy}px)` }], { duration: 560, delay: 140, easing: 'cubic-bezier(.65,0,.25,1)', fill: 'forwards' }).onfinish = fim;
+    }, 650);
+  });
+  function mostrarEntrada(suave) {
+    entrando = false; goBtn.textContent = 'Entrar'; goBtn.removeAttribute('aria-busy'); pIn.value = ''; pIn.type = 'password'; eye.innerHTML = I('eye'); err.textContent = '';
+    login.hidden = false;
+    if (suave && !calm.matches) login.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 360, easing: 'ease-out' });
+    if (!calm.matches) { lgLogo.animate([{ opacity: 0, transform: 'scale(.92)', filter: 'blur(6px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: 700, easing: 'cubic-bezier(.2,0,0,1)' });
+      lgResto.forEach((x, i) => x.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: 260 + i * 70, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' })); }
+  }
+  // Sair da conta: volta à entrada sem recarregar a página.
+  function sair() { try { sessionStorage.removeItem('fh-nome'); } catch (x) {} uIn.value = ''; document.body.classList.add('opening'); mostrarEntrada(true); }
+
+  if (pedeEntrada) { splash.hidden = true; mostrarEntrada(false); } else abrir(false);
 }
 </script>
 <script>
