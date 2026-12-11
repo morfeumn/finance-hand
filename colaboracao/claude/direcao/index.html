@@ -247,6 +247,7 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .filters.seg button, .filters.seg button[aria-pressed=true] { position: relative; z-index: 1; background: none; transition: color .3s ease; }
 .seg-pill { position: absolute; top: 4px; bottom: 4px; left: 0; width: 0; border-radius: 20px; background: #fff; transition: transform .42s cubic-bezier(.22,1,.36,1), width .42s cubic-bezier(.22,1,.36,1); }
 .seg-pill.now { transition: none; }
+@media (max-width: 360px) { .filters.seg { gap: 0; padding: 3px; } .filters.seg button { padding: 0 7px; font-size: 13px; } .seg-pill { top: 3px; bottom: 3px; } }
 #lista-sec li { background: var(--page); }
 .search input::-webkit-search-cancel-button { -webkit-appearance: none; }
 .toast { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: 8px;
@@ -282,6 +283,19 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
 .tabs .ai .ai-l { position: absolute; left: 0; right: 0; top: 35px; text-align: center; }
 .tabs .ai:active .orb { transform: scale(.94); }
 @media (max-width: 360px) { .tabs { width: calc(100% - 16px); padding: 5px 3px; grid-template-columns: 1fr 1fr 60px 1fr 1fr; } .tabs button { font-size: 10px; } .tabs .ai .orb { width: 54px; height: 54px; margin-left: -27px; top: -22px; } .tabs .ai .hump { transform: scale(.92); transform-origin: 50% 100%; } }
+.trio { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--dark3); text-align: left; }
+.trio div { padding: 0 10px; border-left: 1px solid var(--dark3); }
+.trio div:first-child { border-left: 0; padding-left: 0; }
+.count .trio small { display: block; color: var(--on2); font-size: 13px; }
+.count .trio strong { display: block; margin-top: 4px; font-size: 17px; font-weight: 600; white-space: nowrap; color: var(--on); }
+.st { display: inline-block; margin-top: 6px; padding: 3px 9px; border-radius: 8px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.st.ok { background: rgba(47, 184, 103, .16); color: var(--gain-ink); }
+.st.run { background: rgba(10, 132, 255, .14); color: #0a6fd6; }
+.st.warn { background: rgba(255, 165, 58, .18); color: #b86a00; }
+:root[data-tema=escuro] .st.run { color: #5eb1ff; } :root[data-tema=escuro] .st.warn { color: #ffb45c; }
+.em-t .st { margin: 0 0 10px; }
+.hero .em-t .st.ok { color: #6fe3a0; background: rgba(47, 184, 103, .22); } .hero .em-t .st.run { color: #7cc0ff; background: rgba(10, 132, 255, .22); } .hero .em-t .st.warn { color: #ffc27a; background: rgba(255, 165, 58, .2); }
+.em-t strong { font-size: 22px; line-height: 1.25; }
 @media (prefers-reduced-motion: reduce) { .chip, .chip i { animation: none; } .odo-c { animation: none; } }
 </style>
 </head>
@@ -340,7 +354,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
   const iniciais = nome.split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
   const saudacao = () => { const h = new Date().getHours(); return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'; };
 
-  const S = { chat: [], aiFrom: 'inicio', arrPer: 'ano', filaFonte: 'livres', abertos: {}, buscaFonte: '', unid: 'pref', q: '', buscaFrom: 'inicio', sec: 'adm', from: 'secretarias', ordem: 'pct', busca: '', view: 'inicio', hidden: false, tema: 'claro', filtro: 'todas', alertas: { deficit: true, fila: true, receita: false } };
+  const S = { emTipo: 'todas', buscaEm: '', em: 'e1', chat: [], aiFrom: 'inicio', arrPer: 'ano', filaFonte: 'livres', abertos: {}, buscaFonte: '', unid: 'pref', q: '', buscaFrom: 'inicio', sec: 'adm', from: 'secretarias', ordem: 'pct', busca: '', view: 'inicio', hidden: false, tema: 'claro', filtro: 'todas', alertas: { deficit: true, fila: true, receita: false } };
   const notes = [
     { dia: 'Hoje', hora: '08:12', ic: 'wallet', t: 'Déficit dos recursos livres aumentou', d: 'Subiu R$ 152.858 desde a leitura de 09/12.', tone: 'bad', novo: true },
     { dia: 'Hoje', hora: '07:40', ic: 'clock', t: 'Pagamentos parados há mais de 30 dias', d: '21 empenhos liquidados somam R$ 214.000.', tone: 'bad', novo: true },
@@ -689,6 +703,59 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
     ['Como está a Saúde?', 'A Saúde já empenhou 81% do orçamento e ainda tem <span class="pos">R$ 15,9 milhões</span> de saldo. O índice da Saúde está em <span class="pos">23,3%</span>, acima do mínimo de 15%.', 'secretaria:sau', 'Abrir Saúde'],
     ['Vamos fechar o ano no azul?', 'No cenário base, o ano deve fechar com déficit de <span class="neg">R$ 1,75 milhão</span> nos recursos livres. É menor que o déficit de hoje, porque dezembro concentra repasses.', 'projecao', 'Ver a projeção'],
   ];
+
+  // Emendas: total do ano em destaque, filtro por tipo e lista; cada emenda abre o próprio caminho do dinheiro.
+  const EMENDAS = [
+    { id: 'e1', nome: 'Ampliação da UBS do Distrito de Marques dos Reis', tipo: 'Individual', area: 'Saúde', ano: 2026, autor: 'Deputado federal', acao: '4010', orc: 401000, emp: 233157.61, liq: 90871.91, pago: 0 },
+    { id: 'e2', nome: 'Serviços de média e alta complexidade', tipo: 'Bancada', area: 'Saúde', ano: 2026, autor: 'Bancada estadual', acao: '4135', orc: 1273280, emp: 1273280, liq: 1273280, pago: 1273280 },
+    { id: 'e3', nome: 'Pavimentação de estradas rurais', tipo: 'Bancada', area: 'Obras', ano: 2026, autor: 'Bancada estadual', acao: '1022', orc: 2150000, emp: 1290000, liq: 1020000, pago: 395520 },
+    { id: 'e4', nome: 'Compra de ônibus escolar', tipo: 'Individual', area: 'Educação', ano: 2026, autor: 'Deputado federal', acao: '3512', orc: 650000, emp: 650000, liq: 650000, pago: 650000 },
+    { id: 'e5', nome: 'Custeio da atenção básica', tipo: 'Bancada', area: 'Saúde', ano: 2026, autor: 'Bancada estadual', acao: '4002', orc: 1631882, emp: 236701.39, liq: 31887.09, pago: 0 },
+    { id: 'e6', nome: 'Equipamentos para unidades de saúde', tipo: 'Individual', area: 'Saúde', ano: 2026, autor: 'Deputado estadual', acao: '4110', orc: 380000, emp: 210000, liq: 160000, pago: 0 },
+    { id: 'e7', nome: 'Reforma do ginásio municipal', tipo: 'Individual', area: 'Esporte', ano: 2026, autor: 'Deputado estadual', acao: '2730', orc: 520000, emp: 0, liq: 0, pago: 0 },
+    { id: 'e8', nome: 'Reforma da escola rural do Rio das Cinzas', tipo: 'Individual', area: 'Educação', ano: 2025, autor: 'Deputado federal', acao: '3540', orc: 310000, emp: 310000, liq: 310000, pago: 280000 },
+    { id: 'e9', nome: 'Compra de ambulância', tipo: 'Bancada', area: 'Saúde', ano: 2025, autor: 'Bancada estadual', acao: '4115', orc: 290000, emp: 290000, liq: 290000, pago: 290000 },
+  ];
+  const situacao = (e) => e.pago >= e.orc ? ['Pago', 'ok'] : e.emp === 0 ? ['Não iniciada', 'warn'] : ['Em execução', 'run'];
+  const doFiltro = () => EMENDAS.filter((e) => S.emTipo === 'anteriores' ? e.ano < 2026 : e.ano === 2026 && (S.emTipo === 'todas' || e.tipo.toLowerCase() === S.emTipo));
+  const listaEm = () => { const q = norm(S.buscaEm), r = doFiltro().filter((e) => norm(e.nome + ' ' + e.area + ' ' + e.tipo).includes(q));
+    return r.map((e) => { const [st, c] = situacao(e);
+      return `<li class="tap" data-k="${e.id}" data-go="emenda:${e.id}"><span class="what"><strong>${e.nome}</strong><small>${e.tipo} · ${e.area}${e.ano < 2026 ? ' · ' + e.ano : ''}</small></span><span class="amt"><strong>${v(brl(e.orc))}</strong><span class="st ${c}">${st}</span></span>${I('chev', 'chev')}</li>`; }).join('')
+      || '<li><span class="what"><small>Nenhuma emenda com esse nome.</small></span></li>'; };
+  const emendas = () => { const l = doFiltro(), t = l.reduce((a, e) => ({ orc: a.orc + e.orc, emp: a.emp + e.emp, liq: a.liq + e.liq, pago: a.pago + e.pago }), { orc: 0, emp: 0, liq: 0, pago: 0 }), p = t.orc ? t.emp / t.orc * 100 : 0;
+    return `
+    <section class="hero" id="hero">
+      <div class="bar"><button class="round" data-go="inicio" aria-label="Voltar">${I('back')}</button><h1>Emendas</h1><button class="round" data-go="notificacoes" aria-label="Notificações">${I('bell')}</button></div>
+      <div class="count"><small>${S.emTipo === 'anteriores' ? 'Emendas de anos anteriores' : 'Total de emendas em 2026'}</small><strong data-roll>${v(brl(t.orc))}</strong>
+        <div class="track"><i style="width:${p}%"></i></div><small>${pc(p)} empenhado · ${l.length} ${l.length === 1 ? 'emenda' : 'emendas'}</small>
+        <div class="trio"><div><small>Empenhado</small><strong data-roll>${v(mil(t.emp))}</strong></div><div><small>Liquidado</small><strong data-roll>${v(mil(t.liq))}</strong></div><div><small>Pago</small><strong data-roll>${v(mil(t.pago))}</strong></div></div></div>
+      ${seg('emTipo', [['todas', 'Todas'], ['individual', 'Individual'], ['bancada', 'Bancada'], ['anteriores', 'Anteriores']], 'Tipo de emenda')}
+    </section>
+    <section class="sec">
+      <label class="search">${I('search')}<input id="busca-emenda" type="search" placeholder="Buscar emenda" value="${S.buscaEm}" autocomplete="off"></label>
+      <ul class="list" id="lista-em">${listaEm()}</ul>
+    </section>`; };
+  const emenda = () => { const e = EMENDAS.find((x) => x.id === S.em) || EMENDAS[0], p = e.emp / e.orc * 100, [st, c] = situacao(e);
+    const et = [['Orçamento da emenda', e.orc, 'valor destinado'], ['Empenhado', e.emp, 'reservado para gastar'], ['Liquidado', e.liq, 'serviço ou compra entregue'], ['Pago', e.pago, 'saiu da conta']];
+    return `
+    <section class="hero" id="hero">
+      <div class="bar"><button class="round" data-go="emendas" aria-label="Voltar">${I('back')}</button><h1>Emenda</h1><span class="spacer"></span></div>
+      <div class="me em-t"><span class="st ${c}">${st}</span><strong>${e.nome}</strong><small>${e.tipo} · ${e.area} · ${e.ano}</small></div>
+      <div class="count" style="margin:18px 0 14px"><small>Empenhado do orçamento</small><strong data-roll>${pc(p)}</strong><div class="track"><i style="width:${p}%"></i></div></div>
+      <div class="pair">
+        <div class="mini"><div class="top">Orçamento</div><strong data-roll>${v(brl(e.orc))}</strong><small>destinado à emenda</small></div>
+        <div class="mini"><div class="top">Saldo disponível</div><strong data-roll>${v(brl(e.orc - e.emp))}</strong><small>ainda pode empenhar</small></div>
+      </div>
+    </section>
+    <section class="sec"><div class="sec-h"><h2>Caminho do dinheiro</h2></div><ul class="list etapas">
+      ${et.map(([t, x, d], i) => `<li class="e${i}"><span class="passo">${i + 1}</span><span class="what"><strong>${t}</strong><small>${d}</small><span class="prog"><i style="width:${x / e.orc * 100}%"></i></span></span><span class="amt"><strong>${v(brl(x))}</strong><small>${pc(x / e.orc * 100)}</small></span></li>`).join('')}
+    </ul></section>
+    <section class="sec"><div class="sec-h"><h2>Detalhes</h2></div><ul class="list">
+      <li><span class="what"><strong>Entregue a pagar</strong><small>liquidado e ainda não pago</small></span><span class="amt"><strong class="${e.liq - e.pago > 0 ? 'bad' : ''}">${v(brl(e.liq - e.pago))}</strong></span></li>
+      <li><span class="what"><strong>Origem</strong><small>quem indicou</small></span><span class="amt"><strong>${e.autor}</strong></span></li>
+      <li><span class="what"><strong>Fonte do recurso</strong><small>de onde vem o dinheiro</small></span><span class="amt"><strong>${e.tipo === 'Bancada' ? 'Transferência do Estado' : 'Transferência da União'}</strong></span></li>
+      <li><span class="what"><strong>Código da ação</strong><small>no orçamento municipal</small></span><span class="amt"><strong>${e.acao}</strong></span></li>
+    </ul></section>`; };
   const balao = (m) => m.eu ? `<div class="msg eu">${m.t.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c])}</div>` : `<div class="msg ia"><p>${m.t}</p>${m.go ? `<button class="ia-link" data-go="${m.go}">${m.l}${I('chev')}</button>` : ''}</div>`;
   const assistente = () => `
     <section class="hero ai-hero" id="hero">
@@ -723,7 +790,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
       pensando = false; });
     }, 1500);
   }
-  const views = { assistente, financeiro, arrecadacao, fila, execucao, fontes, indices, projecao, entender, inicio, notificacoes, perfil, secretarias, secretaria, busca };
+  const views = { emendas, emenda, assistente, financeiro, arrecadacao, fila, execucao, fontes, indices, projecao, entender, inicio, notificacoes, perfil, secretarias, secretaria, busca };
   const tabs = [['inicio', 'Início', 'home'], ['secretarias', 'Secretarias', 'building'], ['assistente', 'Assistente', ''], ['financeiro', 'Financeiro', 'chart'], ['emendas', 'Emendas', 'flag']];
   const view = document.getElementById('view'), nav = document.getElementById('tabs'), dock = document.getElementById('dock');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -738,7 +805,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
   // Regra de movimento: toda troca anima. Telas deslizam na direção do toque, o conteúdo entra em cascata,
   // a pílula da barra de baixo escorrega até a aba nova e mudanças dentro da tela fazem um fade curto.
   const EASE = 'cubic-bezier(.22,1,.36,1)';
-  const tabDe = (vw) => vw === 'assistente' ? null : ['arrecadacao', 'fila', 'execucao', 'fontes', 'indices', 'projecao'].includes(vw) ? 'financeiro' : vw === 'entender' ? 'inicio' : vw === 'secretaria' ? tabDe(S.from) : vw === 'busca' ? tabDe(S.buscaFrom) : tabs.some(([k]) => k === vw) ? vw : null;
+  const tabDe = (vw) => vw === 'assistente' ? null : ['arrecadacao', 'fila', 'execucao', 'fontes', 'indices', 'projecao'].includes(vw) ? 'financeiro' : vw === 'entender' ? 'inicio' : vw === 'emenda' ? 'emendas' : vw === 'secretaria' ? tabDe(S.from) : vw === 'busca' ? tabDe(S.buscaFrom) : tabs.some(([k]) => k === vw) ? vw : null;
   function barra(alvo = S.view) {
     if (!nav.querySelector('.tab-pill')) {
       nav.innerHTML = '<i class="tab-pill" aria-hidden="true"></i>' + tabs.map(([k, l, ic]) => k === 'assistente' ? `<button class="ai" data-go="${k}" aria-label="${l}"><svg class="hump" viewBox="-62 -27 124 28" aria-hidden="true"><path d="M-62 0 C-50 0 -37 0 -31.5 -6.3 A35 35 0 0 1 31.5 -6.3 C37 0 50 0 62 0 V1 H-62 Z"/><path d="M-62 0 C-50 0 -37 0 -31.5 -6.3 A35 35 0 0 1 31.5 -6.3 C37 0 50 0 62 0"/></svg><span class="orb" aria-hidden="true"></span><span class="ai-l" aria-hidden="true">${l}</span></button>` : `<button data-go="${k}" aria-label="${l}">${I(ic)}<span>${l}</span></button>`).join('');
@@ -773,11 +840,12 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
   }
   // Troca de tela em dois tempos: a atual some de leve (140 ms) e a nova entra devagar (460 ms), sem salto.
   let busy = false;
-  const INNER = ['assistente', 'perfil', 'notificacoes', 'secretaria', 'busca', 'entender', 'arrecadacao', 'fila', 'execucao', 'fontes', 'indices', 'projecao'];
+  const INNER = ['emenda', 'assistente', 'perfil', 'notificacoes', 'secretaria', 'busca', 'entender', 'arrecadacao', 'fila', 'execucao', 'fontes', 'indices', 'projecao'];
   function go(dest) {
     const [to, param] = dest.split(':');
     if (!views[to] || (to === S.view && !param) || busy) return;
     if (to === 'secretaria') { S.sec = param; S.from = S.view; }
+    if (to === 'emenda') S.em = param || S.em;
     if (to === 'busca' && S.view !== 'secretaria') S.buscaFrom = S.view;
     if (to === 'assistente' && !INNER.includes(S.view)) S.aiFrom = S.view;
     const deeper = INNER.includes(to), back = INNER.includes(S.view) && !deeper;
@@ -940,6 +1008,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
   let qTimer;
   dock.addEventListener('submit', (e) => { if (e.target.id !== 'ai-form') return; e.preventDefault(); const q = dock.querySelector('#ai-q'); perguntar(q.value); q.value = ''; q.blur(); });
   view.addEventListener('input', (e) => {
+    if (e.target.id === 'busca-emenda') { S.buscaEm = e.target.value; const ul = view.querySelector('#lista-em'); ul.innerHTML = listaEm(); if (!calm.matches) ul.animate([{ opacity: .4 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' }); return; }
     if (e.target.id === 'busca-fonte') { S.buscaFonte = e.target.value; const ul = view.querySelector('#lista-fontes'); ul.innerHTML = listaFontes(); return; }
     if (e.target.id === 'q') { S.q = e.target.value; clearTimeout(qTimer); qTimer = setTimeout(mostrarRes, 120); return; }
     if (e.target.id !== 'busca') return;
