@@ -418,6 +418,13 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
 #view:not(:has(> #hero > .head)) > #hero:has(> .pair) > .count .track { width: 100%; max-width: none; margin: 10px 0 8px; }
 #view:not(:has(> #hero > .head)) > #hero:has(> .pair) > .pair { grid-area: pair; margin: 18px 0 0; align-self: stretch; }
 #view:not(:has(> #hero > .head)) > #hero:has(> .pair) > .pair .mini strong { font-size: clamp(26px, 2.6vw, 34px); }
+/* Os três cartões com a mesma altura e a mesma régua por dentro: rótulo, valor logo abaixo, nota no pé. */
+#view:not(:has(> #hero > .head)) > #hero:has(> .pair) > .count { align-self: stretch; margin-bottom: 0 !important; }
+#view:not(:has(> #hero > .head)) > #hero:has(> .pair) > .count > small:first-child, #view:not(:has(> #hero > .head)) > #hero:has(> .pair) > .pair .mini .top { display: flex; align-items: center; height: 36px; min-height: 0; margin: 0; padding: 0; line-height: 1.2; font-size: 15px; }
+#view:not(:has(> #hero > .head)) > #hero:has(> .pair) > .count > strong, #view:not(:has(> #hero > .head)) > #hero:has(> .pair) > .pair .mini strong { margin-top: 10px; padding-top: 0; font-size: clamp(30px, 2.8vw, 38px); line-height: 1.1; }
+#view:not(:has(> #hero > .head)) > #hero:has(> .pair) > .count .track { margin: auto 0 8px; }
+#view:not(:has(> #hero > .head)) > #hero:has(> .pair) > .pair .mini small { margin-top: auto; padding-top: 16px; }
+#view:not(:has(> #hero > .head)) > #hero:has(> .pair) > .pair .mini { padding: 18px 22px; }
 
 /* Emendas: o total e a barra à esquerda; à direita, Empenhado, Liquidado e Pago em três cartões e, embaixo deles,
    o filtro por tipo. Cada lado ocupa a mesma altura. */
