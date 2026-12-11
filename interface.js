@@ -255,18 +255,27 @@ function dashboard() {
   const status = item.livre < 0 ? 'Déficit' : item.livre > 0 ? 'Saldo positivo' : 'Em equilíbrio';
   const statusClass = item.livre < 0 ? '' : ' positive';
   const mark = item.livre < 0 ? 'arrow-down-right' : 'check';
+  // Quando a unidade é uma secretaria, o número que importa para ela é quanto ainda pode empenhar.
+  const unit = state.scope !== 'municipio' && list.length === 1 ? list[0] : null;
+  const used = unit ? Math.round(unit.empenhado / unit.orcamento * 100) : 0;
+  const heroTitle = unit ? 'Saldo disponível' : 'Recursos livres';
+  const heroValue = unit ? value(balance(unit)) : value(item.livre);
+  const heroStatus = unit ? `<span class="hero-status${used > 90 ? '' : ' positive'}">${icon(used > 90 ? 'triangle-alert' : 'check', 15)}${used}% empenhado</span>`
+    : `<span class="hero-status${statusClass}">${icon(mark, 15)}${status}</span>`;
+  const heroLink = unit ? `<button type="button" class="hero-link" data-action="scope-dotacoes/${unit.id}" aria-label="Ver dotações da secretaria"><span>Ver dotações</span>${icon('arrow-up-right', 16)}</button>`
+    : jump('recursos', 'Entender o saldo', 'hero-link', 'arrow-up-right');
   return page('Visão geral', 'Execução do orçamento e pendências do município.', `
     <div class="overview-source"><span>${icon('info', 15)} Demonstração com dados fictícios</span></div>
     <div class="dashboard-top">
       <section class="hero" aria-labelledby="saldo-title">
         <div class="hero-top"><span class="hero-icon">${icon('wallet', 21)}</span><button class="icon-button on-dark" type="button" aria-label="${state.hidden ? 'Mostrar valores' : 'Ocultar valores'}" data-action="mask">${icon(state.hidden ? 'eye-off' : 'eye', 20)}</button></div>
         <div class="hero-heading">
-          <h2 id="saldo-title">Recursos livres</h2>
+          <h2 id="saldo-title">${heroTitle}</h2>
           <p>${unitName()} <span aria-hidden="true">·</span> posição em ${recortes[state.period].data}</p>
         </div>
-        <strong class="hero-value">${value(item.livre)}</strong>
-        <div class="hero-bottom"><span class="hero-status${statusClass}">${icon(mark, 15)}${status}</span>
-          ${jump('recursos', 'Entender o saldo', 'hero-link', 'arrow-up-right')}</div>
+        <strong class="hero-value">${heroValue}</strong>
+        <div class="hero-bottom">${heroStatus}
+          ${heroLink}</div>
       </section>
       <div class="overview-right">
         ${metrics([
@@ -281,8 +290,8 @@ function dashboard() {
       ${panel('Pontos de atenção', '', alerts.length ? dataList(alerts, row) :
         '<div class="empty"><strong>Sem pendências em destaque</strong><p>Não há pagamentos acima de 30 dias nem execução acima de 90% neste recorte.</p></div>',
         jump('alertas', 'Abrir alertas', 'text-link'))}
-      ${panel('Secretarias', 'Percentual empenhado e saldo disponível', dataList(departments, departmentRow),
-        jump('secretarias', list.length === 1 ? 'Abrir secretarias' : 'Ver todas', 'text-link'))}
+      ${unit ? expensePanel(unit) : panel('Secretarias', 'Percentual empenhado e saldo disponível', dataList(departments, departmentRow),
+        jump('secretarias', 'Ver todas', 'text-link'))}
     </div>`);
 }
 
@@ -311,10 +320,7 @@ function secretaryPage(id) {
   if (selected) {
     const item = snapshot(selected);
     const alerts = alertItems([item]);
-    return page(item.nome, 'Execução e pendências da secretaria.', `
-      ${ledgerMetrics(item)}${execPanel(item)}
-      ${panel('Pendências da secretaria', '', dataList(alerts, (alert) => row({ ...alert, href: alert.href === '#secretarias' ? '' : alert.href })))}
-      <div class="action-strip">${button('Ver dotações desta secretaria', 'scope-dotacoes/' + id, 'files', 'primary')}</div>`, 'secretarias');
+    return page(item.nome, 'Execução e pendências da secretaria.', secretaryDetail(item), 'secretarias');
   }
   return page('Secretarias', 'Consulte o saldo e o orçamento empenhado por unidade.',
     listPanel('Orçamento empenhado por secretaria', 'Buscar secretaria', secretaryResults(), [],
@@ -552,9 +558,7 @@ function supportingPage(key, origin) {
   switch (key) {
     case 'alertas':
       description = 'Identifique pendências e abra o módulo que contém os detalhes.';
-      content = panel('Alertas no recorte', '', dataList(alertItems(items), (entry) => row({
-        ...entry, href: phoneLayout.matches && ['#pagamentos', '#recursos'].includes(entry.href) ? entry.href + '/alertas' : entry.href,
-      })));
+      content = alertsPage(items);
       break;
     case 'recursos':
       description = 'Saldo das fontes livres, o que mudou desde a última leitura e de onde vem o déficit.';
@@ -740,6 +744,73 @@ function dotDetail(found) {
     panel('Identificação', 'Dados para localizar a dotação em outros sistemas', `<dl class="emenda-detail-list">${ficha.map(([term, text]) => `<div><dt>${term}</dt><dd>${text}</dd></div>`).join('')}</dl>`);
 }
 
+// ---------------------------------------------------------------------------
+// Telas dos vídeos de 10/12 (21h32–21h33): Alertas, Menu da conta e Secretaria.
+// ---------------------------------------------------------------------------
+function expenseTypes(item) {
+  const kinds = item.id === 'financas'
+    ? [['Amortização da dívida', .31, .84], ['Pessoal', .27, .88], ['Custeio', .22, .91], ['Juros da dívida', .14, .83], ['Obras e equipamentos', .06, .24]]
+    : [['Pessoal', .52, .96], ['Custeio', .33, .93], ['Obras e equipamentos', .15, .88]];
+  return kinds.map(([title, share, used]) => {
+    const orcamento = Math.round(item.orcamento * share);
+    const empenhado = Math.round(orcamento * Math.min(used * (item.empenhado / item.orcamento) / .9, 1));
+    const pct = Math.round(empenhado / orcamento * 100);
+    return { title, meta: `${pct}% empenhado`, amount: value(orcamento - empenhado), pct, level: pct > 90 ? 'high' : pct >= 75 ? 'mid' : '' };
+  });
+}
+
+function expensePanel(item) {
+  return panel('Por tipo de despesa', 'Saldo disponível em cada grupo', dataList(expenseTypes(item), row) +
+    `<div class="panel-foot"><button type="button" class="text-link" data-action="scope-dotacoes/${item.id}">Dotações, fila e contas ${icon('arrow-right', 16)}</button></div>`);
+}
+
+function secretaryDetail(item) {
+  const pct = Math.round(item.empenhado / item.orcamento * 100);
+  const level = pct > 90 ? 'high' : pct >= 75 ? 'mid' : '';
+  const fila = item.fila ? panel('', '', dataList([{ title: 'Fila de pagamento', meta: `${item.lancamentos} empenhos dos recursos livres liquidados há mais de 30 dias`,
+    amount: value(item.fila), symbol: 'clock-3', color: 'sand', href: '#pagamentos' }], row)) : '';
+  return `<section class="summary-card level-${level || 'ok'}"><div class="summary-hero"><span class="summary-label">Empenhado · ${pct}% do orçamento</span>
+      <strong>${value(item.empenhado)}</strong></div><span class="mini-progress wide" aria-hidden="true"><i style="--fill:${pct}%"></i></span>
+      <dl class="summary-rows"><div><dt>Orçamento</dt><dd>${value(item.orcamento)}</dd></div><div><dt>Saldo disponível</dt><dd>${value(balance(item))}</dd></div>
+      <div><dt>Liquidado</dt><dd>${value(item.liquidado)}</dd></div><div><dt>Pago</dt><dd>${value(item.pago)}</dd></div></dl></section>` +
+    fila + expensePanel(item);
+}
+
+function alertsPage(items) {
+  const sum = totals(items);
+  const banco = Math.round(sum.livre * 1.0093);
+  const acima = items.filter((item) => item.empenhado / item.orcamento > .9);
+  const contas = state.scope === 'municipio' || state.scope === 'financas'
+    ? [['CEF · conta movimento', -925985], ['Banco do Brasil · conta FPM', -1932799]] : [];
+  const acoes = [...items].map((item, index) => [item, [17, 15, 9, 8, 7, 5][index % 6]]).sort((a, b) => b[1] - a[1]);
+  const urgent = [];
+  if (sum.fila) urgent.push({ title: 'Fila de pagamento', meta: `${sum.lancamentos} empenhos dos recursos livres liquidados há mais de 30 dias`, amount: value(sum.fila), symbol: 'clock-3', color: 'sand', href: '#pagamentos/alertas' });
+  if (sum.livre < 0) {
+    urgent.push({ title: 'Déficit das fontes livres aumentou', meta: 'Desde a leitura de 09/12', amount: value(-Math.round(Math.abs(sum.livre) * .027)), symbol: 'wallet', color: 'pink', href: '#recursos/alertas' });
+    urgent.push({ title: 'Saldo no banco das fontes livres', meta: 'Negativo na última leitura', amount: value(banco), symbol: 'landmark', color: 'pink', href: '#recursos/alertas' });
+  }
+  return panel('Precisa de ação', 'Pendências que já passaram do limite', urgent.length ? dataList(urgent, row)
+      : '<div class="empty"><strong>Nenhuma pendência urgente</strong><p>Não há pagamentos atrasados nem déficit neste recorte.</p></div>') +
+    (acima.length ? panel('Secretarias acima de 90% empenhado', 'Saldo disponível de cada uma', dataList(acima, (item) => row({ title: item.nome,
+      meta: `${Math.round(item.empenhado / item.orcamento * 100)}% empenhado`, amount: value(balance(item)), symbol: deptIcon(item), color: 'dept ' + item.cor,
+      pct: Math.round(item.empenhado / item.orcamento * 100), level: 'high', href: '#secretarias/' + item.id }))) : '') +
+    (contas.length ? panel('Contas com saldo negativo', 'Saldo na última leitura', dataList(contas.map(([title, amount]) => ({ title, amount: value(amount), symbol: 'landmark', color: 'pink' })), row)) : '') +
+    panel('Ações sem empenho', 'Ações com orçamento e nenhum empenho no ano', dataList(acoes.map(([item, count]) => ({ title: item.nome, meta: `${count} ${count > 1 ? 'ações' : 'ação'} sem empenho`,
+      symbol: deptIcon(item), color: 'dept ' + item.cor, href: '#secretarias/' + item.id })), row));
+}
+
+function accountMenu() {
+  const link = (key, label = menu[key][0]) => `<a class="ios-option" data-href="#${key}"><span><strong>${label}</strong></span>${icon('chevron-right', 18)}</a>`;
+  const action = (name, label, tone = '') => `<button type="button" class="ios-option ${tone}" data-action="${name}"><span><strong>${label}</strong></span>${tone ? '' : icon('chevron-right', 18)}</button>`;
+  return `<div class="profile-card"><span class="profile-avatar">${icon('circle-user-round', 28)}</span><div><strong>Equipe de finanças</strong><small>Consulta · Prefeitura de Jacarezinho</small></div></div>
+    <section class="ios-group"><div class="ios-list"><button type="button" class="ios-option" role="switch" aria-checked="${state.hidden}" data-action="menu-mask">
+      <span><strong>Ocultar valores</strong><small>Troca os valores por pontos, para consultar em público</small></span><i class="ios-switch" aria-hidden="true"></i></button></div></section>
+    <section class="ios-group"><h3>Mais telas</h3><div class="ios-list">${['orcamento', 'dotacoes', 'compromissos', 'pagamentos', 'fornecedores', 'recursos', 'receitas', 'fontes', 'indices', 'projecao', 'alertas', 'reuniao'].map((key) => link(key)).join('')}
+      ${action('search', 'Buscar')}</div></section>
+    <section class="ios-group"><h3>Ajuda e conta</h3><div class="ios-list">${action('help', 'O que significa cada termo')}${action('about', 'Sobre os dados')}
+      ${action('password', 'Trocar minha senha')}${action('logout', 'Sair', 'danger')}</div></section>`;
+}
+
 const screens = {
   inicio: dashboard, secretarias: secretaryPage, financeiro: financePage, emendas: emendaPage,
   orcamento: executionPage, dotacoes: dotPage, fornecedores: supplierPage,
@@ -772,7 +843,7 @@ function arrangePhoneOverview() {
   title.classList.add('sr-only');
   hero.querySelector('.hero-top').prepend(hero.querySelector('.hero-heading'));
   const link = hero.querySelector('.hero-link');
-  link.href = '#recursos/inicio';
+  if (link.matches('a')) link.setAttribute('href', '#recursos/inicio');
   link.querySelector('span').classList.add('sr-only');
   link.querySelector('svg').outerHTML = icon('chevron-right', 21);
   const amount = hero.querySelector('.hero-value');
@@ -880,14 +951,20 @@ function exportCsv(key) {
 function runAction(button) {
   const [action, parameter] = button.dataset.action.split('/');
   const actions = {
-    more: () => modal('Todos os módulos', `<div class="module-grid">${[...operacao, 'alertas', ...secondary].map(moduleCard).join('')}</div>
+    'menu-mask': () => { state.hidden = !state.hidden; render(); $('#modal .modal-body').innerHTML = accountMenu(); announce(state.hidden ? 'Valores ocultos' : 'Valores visíveis'); },
+    about: () => modal('Sobre os dados', `<p class="modal-text">Os valores vêm da contabilidade da prefeitura e são atualizados uma vez por dia. A data de cada leitura aparece junto do saldo. Neste protótipo, todos os números são fictícios.</p>`),
+    password: () => modal('Trocar minha senha', `<p class="modal-text">No app, a troca de senha abre aqui. O protótipo não tem contas de verdade.</p>`),
+    logout: () => modal('Sair', `<p class="modal-text">No app, este botão encerra a sessão. O protótipo não tem contas de verdade.</p>`),
+    more: () => modal('Menu', accountMenu()),
+    'old-more': () => modal('Todos os módulos', `<div class="module-grid">${[...operacao, 'alertas', ...secondary].map(moduleCard).join('')}</div>
       <div class="action-strip">${helpButton()}</div>`),
     help: () => modal('Glossário financeiro', `<dl class="glossary">${definitions.map(([term, detail]) => `<div><dt>${term}</dt><dd>${detail}</dd></div>`).join('')}</dl>`),
     search: () => modal('Buscar no painel', `<label class="search-field">${icon('search', 18)}<span class="sr-only">Buscar módulo ou registro</span><input type="search" id="global-search" placeholder="Módulo, secretaria, dotação ou emenda"></label><div id="global-results">${globalSearch('')}</div>`),
     mask: () => { state.hidden = !state.hidden; render('[data-action="mask"]'); announce(state.hidden ? 'Valores ocultos' : 'Valores visíveis'); },
     'scope-dotacoes': () => { state.scope = parameter; go('#dotacoes'); },
     'open-execution': () => { state.unit = 'ano'; },
-    profile: () => modal('Perfil', `<div class="profile-card"><span class="profile-avatar">${icon('circle-user-round', 28)}</span>
+    profile: () => modal('Menu', accountMenu()),
+    'old-profile': () => modal('Perfil', `<div class="profile-card"><span class="profile-avatar">${icon('circle-user-round', 28)}</span>
       <div><strong>Equipe de finanças</strong><small>Prefeitura de Jacarezinho · protótipo</small></div></div>
       <div class="action-strip">${helpButton()}</div>
       <p class="context-note">${icon('info', 15)} Conta fictícia. No app, aqui ficam os dados da pessoa e a saída da conta.</p>`),
@@ -943,7 +1020,7 @@ function applyContext(id, choice, focus = '') {
 function contextPicker() {
   const group = (key, title, options) => `<section class="ios-group"><h3>${title}</h3><div class="ios-list" role="radiogroup" aria-label="${title}">${options.map(([value, label, detail]) =>
     `<button type="button" class="ios-option" role="radio" aria-checked="${state[key] === value}" data-action="pick/${key}:${value}"><span><strong>${label}</strong>${detail ? `<small>${detail}</small>` : ''}</span>${state[key] === value ? icon('check', 20) : ''}</button>`).join('')}</div></section>`;
-  return group('scope', 'Unidade', [['municipio', 'Jacarezinho', 'Município inteiro'], ...departamentos.map((item) => [item.id, item.nome])]) +
+  return group('scope', 'Unidade', [['municipio', 'Jacarezinho', 'Município inteiro'], ...departamentos.map((item) => [item.id, item.nome, 'Saldo disponível ' + (state.hidden ? '••••' : money(balance(snapshot(item)))) ])]) +
     group('period', 'Período', Object.entries(recortes).reverse().map(([key, item]) => [key, item.nome, 'Dados até ' + item.data])) +
     `<form method="dialog" class="ios-done"><button class="button primary">Concluído</button></form>`;
 }
