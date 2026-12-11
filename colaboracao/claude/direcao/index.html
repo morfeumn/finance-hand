@@ -372,6 +372,39 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
 #view:has(> #hero > .head) > .sec .badge svg, #view:has(> #hero > .head) > .sec .dept svg { width: 22px; height: 22px; }
 #view:has(> #hero > .head) > .sec .prog { width: 96px; height: 5px; }
 
+/* DEMAIS TELAS: o bloco grafite vira um painel fixo à esquerda (título, número principal e filtros sempre à vista)
+   e o conteúdo rola na coluna da direita. A linha final 1fr deixa o painel ocupar todas as linhas sem esticar as seções. */
+#view:not(:has(> #hero > .head)) { max-width: 1160px; padding: 28px 40px 132px; display: grid; grid-template-columns: 400px minmax(0, 1fr); grid-template-rows: repeat(14, auto) 1fr; column-gap: 44px; align-items: start; }
+#view:not(:has(> #hero > .head)) > #hero { grid-column: 1; grid-row: 1 / -1; position: sticky; top: 28px; padding: 18px 20px 22px; }
+#view:not(:has(> #hero > .head)) > :not(#hero) { grid-column: 2; }
+#view:not(:has(> #hero > .head)) > #hero + * { padding-top: 6px; }
+#view:not(:has(> #hero > .head)) > .sec { padding-left: 4px; padding-right: 4px; }
+#view:not(:has(> #hero > .head)) .bar h1 { font-size: 19px; }
+#view:not(:has(> #hero > .head)) .sec-h h2 { font-size: 21px; }
+#view:not(:has(> #hero > .head)) .sec-h { margin-bottom: 8px; }
+#view:not(:has(> #hero > .head)) > :not(#hero) .what strong { font-size: 16.5px; }
+#view:not(:has(> #hero > .head)) > :not(#hero) .what small { font-size: 14px; }
+#view:not(:has(> #hero > .head)) > :not(#hero) .what p { font-size: 15px; }
+#view:not(:has(> #hero > .head)) > :not(#hero) .amt strong { font-size: 16.5px; }
+#view:not(:has(> #hero > .head)) > :not(#hero) .amt small { font-size: 14px; }
+#view:not(:has(> #hero > .head)) > :not(#hero) .list > li { min-height: 68px; }
+#view:not(:has(> #hero > .head)) .explica { font-size: 17px; max-width: 64ch; }
+/* As listas da direita ficam em cartões brancos, como na Visão geral. */
+#view:not(:has(> #hero > .head)) > :not(#hero) .list:not(.sub) { background: var(--card); border-radius: 22px; padding: 4px 20px; box-shadow: 0 0 0 1px var(--line); }
+#view:not(:has(> #hero > .head)) > :not(#hero) .list li, #view:not(:has(> #hero > .head)) #lista-sec li { background: var(--card); }
+#view:not(:has(> #hero > .head)) > :not(#hero) .sub { background: var(--page); }
+#view:not(:has(> #hero > .head)) > :not(#hero) .sub li { background: transparent; }
+#view:not(:has(> #hero > .head)) > #hero .balance .num { font-size: 34px; }
+#view:not(:has(> #hero > .head)) > #hero .mini strong { font-size: 21px; }
+#view:not(:has(> #hero > .head)) > :not(#hero) .list li.destaque { background: var(--page); margin: 6px -10px; padding: 12px 10px; }
+#view:not(:has(> #hero > .head)) > :not(#hero) .hint { padding: 0 4px; }
+/* Assistente: a conversa fica na coluna da direita e o campo de escrita acompanha essa coluna. */
+#view:has(> .ai-hero) > .chat { padding: 6px 4px 0; }
+#view:has(> .ai-hero) ~ #dock .ai-input { left: calc(50% + 222px); width: min(620px, calc(100vw - 80px - 444px - 24px)); }
+/* Folhas (Unidade, Mais): no computador abrem como janela no centro da tela, não presas embaixo. */
+.sheet { inset: 0; margin: auto; height: fit-content; max-width: 520px; max-height: 80vh; border-radius: 28px; padding: 18px 28px 28px; }
+.sheet .grab { display: none; }
+
 /* Barra de abas: a mesma pílula flutuante do celular, um pouco maior para mouse e leitura. */
 .tabs { width: 460px; }
 .tabs button { font-size: 12.5px; }
@@ -379,6 +412,11 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
 
 /* Mouse: o que é clicável responde ao passar por cima, sempre com transição. */
 @media (hover: hover) {
+  #view:not(:has(> #hero > .head)) > :not(#hero) li.tap, #view:not(:has(> #hero > .head)) > :not(#hero) li[data-go], #view:not(:has(> #hero > .head)) > :not(#hero) .g-h, .sheet li.tap { transition: background-color .2s ease; border-radius: 14px; }
+  #view:not(:has(> #hero > .head)) > :not(#hero) li.tap:hover, #view:not(:has(> #hero > .head)) > :not(#hero) li[data-go]:hover, #view:not(:has(> #hero > .head)) > :not(#hero) .g-h:hover, .sheet li.tap:hover { background-color: color-mix(in srgb, var(--ink) 5%, transparent); }
+  .sugs button, .themes button, .grid button .round, .filters button { transition: background-color .2s ease, box-shadow .2s ease, transform .1s; }
+  .sugs button:hover, .themes button:hover { box-shadow: 0 0 0 1px var(--ink2); }
+  .filters button:not([aria-pressed=true]):hover { color: #fff; }
   #view:has(> #hero > .head) > .sec .list li { transition: transform .25s cubic-bezier(.22,1,.36,1), box-shadow .25s ease; }
   #view:has(> #hero > .head) > .sec .list li.tap:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px var(--line), 0 8px 24px rgba(0, 0, 0, .08); }
   #hero .round, #hero .peek { transition: background-color .2s ease, border-color .2s ease, transform .1s; }
