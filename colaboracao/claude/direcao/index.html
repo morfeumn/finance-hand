@@ -372,35 +372,94 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
 #view:has(> #hero > .head) > .sec .badge svg, #view:has(> #hero > .head) > .sec .dept svg { width: 22px; height: 22px; }
 #view:has(> #hero > .head) > .sec .prog { width: 96px; height: 5px; }
 
-/* DEMAIS TELAS: o bloco grafite vira um painel fixo à esquerda (título, número principal e filtros sempre à vista)
-   e o conteúdo rola na coluna da direita. A linha final 1fr deixa o painel ocupar todas as linhas sem esticar as seções. */
-#view:not(:has(> #hero > .head)) { max-width: 1160px; padding: 28px 40px 132px; display: grid; grid-template-columns: 400px minmax(0, 1fr); grid-template-rows: repeat(14, auto) 1fr; column-gap: 44px; align-items: start; }
-#view:not(:has(> #hero > .head)) > #hero { grid-column: 1; grid-row: 1 / -1; position: sticky; top: 28px; padding: 18px 20px 22px; }
-#view:not(:has(> #hero > .head)) > :not(#hero) { grid-column: 2; }
-#view:not(:has(> #hero > .head)) > #hero + * { padding-top: 6px; }
-#view:not(:has(> #hero > .head)) > .sec { padding-left: 4px; padding-right: 4px; }
+/* DEMAIS TELAS. Nada de painel lateral nem coluna estreita: o grafite vira uma faixa larga no topo, como na Visão geral
+   (título em cima, número principal à esquerda, filtros ou cartões à direita), e o conteúdo usa a largura toda. */
+#view:not(:has(> #hero > .head)) { max-width: 1160px; padding: 28px 40px 132px; columns: 2; column-gap: 24px; }
+#view:not(:has(> #hero > .head)) > #hero { column-span: all; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto repeat(5, auto) 1fr; grid-auto-flow: row dense; column-gap: 48px; padding: 18px 28px 26px 36px; margin-bottom: 6px; }
+#view:not(:has(> #hero > .head)) > #hero > * { grid-column: 1; }
+#view:not(:has(> #hero > .head)) > #hero > .bar { grid-column: 1 / -1; grid-row: 1; }
+#view:not(:has(> #hero > .head)) > #hero > :is(.pair, .filters, .search) { grid-column: 2; grid-row: 2 / -1; align-self: center; margin: 14px 0 0; }
+/* Busca: o campo é o assunto da tela, então ocupa a faixa inteira. */
+#view:not(:has(> #hero > .head)) > #hero > .search:only-of-type { grid-column: 1 / -1; grid-row: 2; margin: 16px 0 4px; }
 #view:not(:has(> #hero > .head)) .bar h1 { font-size: 19px; }
+/* Com algo à direita, o lado esquerdo alinha à esquerda, como o saldo da Visão geral. */
+#view:not(:has(> #hero > .head)) > #hero:has(> .pair, > .filters, > .search) > :is(.count, .me, .ctx) { text-align: left; margin-left: 0; }
+#view:not(:has(> #hero > .head)) > #hero:has(> .pair, > .filters, > .search) .track { margin-left: 0; max-width: 360px; }
+#view:not(:has(> #hero > .head)) > #hero:has(> .pair, > .filters, > .search) .dept.big { margin: 4px 0 8px; }
+#view:not(:has(> #hero > .head)) > #hero:has(> .pair, > .filters, > .search) .count .trio { max-width: 420px; }
+#view:not(:has(> #hero > .head)) > #hero > .ask { width: auto; max-width: 340px; margin-top: 18px; }
+#view:not(:has(> #hero > .head)) > #hero .count > strong { font-size: 52px; }
+#view:not(:has(> #hero > .head)) > #hero .count .trio strong { font-size: 20px; }
+#view:not(:has(> #hero > .head)) > #hero .count small { font-size: 15px; }
+#view:not(:has(> #hero > .head)) > #hero .balance .num { font-size: 52px; }
+#view:not(:has(> #hero > .head)) > #hero > .pair .mini { padding: 18px 20px 18px; }
+#view:not(:has(> #hero > .head)) > #hero > .pair .mini strong { font-size: 26px; }
+#view:not(:has(> #hero > .head)) > #hero > .filters button { height: 46px; font-size: 15px; }
+#view:not(:has(> #hero > .head)) > #hero > .search.dark { height: 56px; }
+/* Sem nada à direita (Execução, Fontes, Índices, Projeção, Conta, Entender, Assistente): faixa centrada e baixa. */
+#view:not(:has(> #hero > .head)) > #hero:not(:has(> .pair, > .filters, > .search)) { grid-template-columns: minmax(0, 1fr); }
+
+/* Seções: duas colunas que se equilibram pela altura, sem buracos entre elas. */
+#view:not(:has(> #hero > .head)) > :not(#hero) { break-inside: avoid; }
+#view:not(:has(> #hero > .head)) > .sec { padding: 22px 2px 0; }
+#view:not(:has(> #hero > .head)) > .foot { column-span: all; }
 #view:not(:has(> #hero > .head)) .sec-h h2 { font-size: 21px; }
-#view:not(:has(> #hero > .head)) .sec-h { margin-bottom: 8px; }
+#view:not(:has(> #hero > .head)) .sec-h { margin-bottom: 10px; }
 #view:not(:has(> #hero > .head)) > :not(#hero) .what strong { font-size: 16.5px; }
 #view:not(:has(> #hero > .head)) > :not(#hero) .what small { font-size: 14px; }
 #view:not(:has(> #hero > .head)) > :not(#hero) .what p { font-size: 15px; }
 #view:not(:has(> #hero > .head)) > :not(#hero) .amt strong { font-size: 16.5px; }
 #view:not(:has(> #hero > .head)) > :not(#hero) .amt small { font-size: 14px; }
 #view:not(:has(> #hero > .head)) > :not(#hero) .list > li { min-height: 68px; }
-#view:not(:has(> #hero > .head)) .explica { font-size: 17px; max-width: 64ch; }
-/* As listas da direita ficam em cartões brancos, como na Visão geral. */
+#view:not(:has(> #hero > .head)) .explica { font-size: 17px; }
 #view:not(:has(> #hero > .head)) > :not(#hero) .list:not(.sub) { background: var(--card); border-radius: 22px; padding: 4px 20px; box-shadow: 0 0 0 1px var(--line); }
-#view:not(:has(> #hero > .head)) > :not(#hero) .list li, #view:not(:has(> #hero > .head)) #lista-sec li { background: var(--card); }
+#view:not(:has(> #hero > .head)) > :not(#hero) .list li { background: var(--card); }
 #view:not(:has(> #hero > .head)) > :not(#hero) .sub { background: var(--page); }
 #view:not(:has(> #hero > .head)) > :not(#hero) .sub li { background: transparent; }
-#view:not(:has(> #hero > .head)) > #hero .balance .num { font-size: 34px; }
-#view:not(:has(> #hero > .head)) > #hero .mini strong { font-size: 21px; }
 #view:not(:has(> #hero > .head)) > :not(#hero) .list li.destaque { background: var(--page); margin: 6px -10px; padding: 12px 10px; }
 #view:not(:has(> #hero > .head)) > :not(#hero) .hint { padding: 0 4px; }
-/* Assistente: a conversa fica na coluna da direita e o campo de escrita acompanha essa coluna. */
-#view:has(> .ai-hero) > .chat { padding: 6px 4px 0; }
-#view:has(> .ai-hero) ~ #dock .ai-input { left: calc(50% + 222px); width: min(620px, calc(100vw - 80px - 444px - 24px)); }
+
+/* Uma lista só (Secretarias, Financeiro, Fontes, Emendas, Índices, Projeção): ela mesma vira cartões em duas colunas,
+   como as Secretarias da Visão geral; com três itens, três colunas. */
+#view#view:not(:has(> #hero > .head)):not(:has(> .sec ~ .sec)) { columns: auto; }
+#view#view:not(:has(> #hero > .head)):not(:has(> .sec ~ .sec)) > .sec .list:not(.sub) { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: none; box-shadow: none; padding: 0; border-radius: 0; }
+#view#view:not(:has(> #hero > .head)):not(:has(> .sec ~ .sec)) > .sec .list:not(.sub):has(> li:nth-child(3):last-child) { grid-template-columns: repeat(3, 1fr); }
+#view#view:not(:has(> #hero > .head)):not(:has(> .sec ~ .sec)) > .sec .list:not(.sub) > li { min-height: 84px; margin: 0; padding: 14px 20px; border: 0; border-radius: 22px; background: var(--card); box-shadow: 0 0 0 1px var(--line); gap: 16px; }
+#view#view:not(:has(> #hero > .head)):not(:has(> .sec ~ .sec)) > .sec .list:not(.sub) > li.destaque { box-shadow: 0 0 0 2px var(--ink); }
+#view#view:not(:has(> #hero > .head)):not(:has(> .sec ~ .sec)) > .sec .badge, #view#view:not(:has(> #hero > .head)):not(:has(> .sec ~ .sec)) > .sec .dept { width: 48px; height: 48px; }
+#view#view:not(:has(> #hero > .head)):not(:has(> .sec ~ .sec)) > .sec .prog { width: 96px; height: 5px; }
+#view#view:not(:has(> #hero > .head)):not(:has(> .sec ~ .sec)) > .sec > .search { margin-bottom: 14px; }
+#view#view:not(:has(> #hero > .head)):not(:has(> .sec ~ .sec)) > .sec > .hint { margin-top: 14px; }
+#view#view:not(:has(> #hero > .head)):not(:has(> .sec ~ .sec)) > .sec > .explica { margin: 4px 0 16px; }
+#view#view:not(:has(> #hero > .head)):not(:has(> .sec ~ .sec)) .indices li { display: block; }
+/* Em três colunas o valor desce para baixo do texto, para nada ficar espremido. */
+#view#view:not(:has(> #hero > .head)):not(:has(> .sec ~ .sec)) > .sec .list:has(> li:nth-child(3):last-child) > li:has(> .amt) { flex-wrap: wrap; align-content: flex-start; }
+#view#view:not(:has(> #hero > .head)):not(:has(> .sec ~ .sec)) > .sec .list:has(> li:nth-child(3):last-child) > li > .amt { flex-basis: 100%; text-align: left; padding-left: 64px; }
+#view:not(:has(> #hero > .head)) .bars { height: 230px; }
+
+/* Busca: os resultados ficam em duas colunas. */
+#view:not(:has(> #hero > .head)):has(> #res) { columns: auto; }
+#res { columns: 2; column-gap: 24px; }
+#res > .sec { break-inside: avoid; padding: 22px 2px 0; }
+#res .sugs button { font-size: 16px; }
+
+/* Notificações: uma lista larga, como uma caixa de entrada; cada aviso cabe numa linha. */
+#view#view:has(> #hero [data-act=lidas]) { columns: auto; }
+#view:has(> #hero [data-act=lidas]) > #hero .count { display: flex; align-items: baseline; gap: 12px; margin-top: 18px; }
+#view:has(> #hero [data-act=lidas]) > #hero .count small { font-size: 17px; }
+#view:has(> #hero [data-act=lidas]) > #hero > .filters { justify-self: end; align-self: end; }
+#view:has(> #hero [data-act=lidas]) > .sec .list { padding: 4px 24px; }
+#view:has(> #hero [data-act=lidas]) > .sec .list > li { min-height: 80px; padding: 14px 0; gap: 16px; }
+#view:has(> #hero [data-act=lidas]) > .sec .badge { width: 48px; height: 48px; }
+#view:has(> #hero [data-act=lidas]) > .sec .badge svg { width: 22px; height: 22px; }
+#view:has(> #hero [data-act=lidas]) > .sec .what strong { font-size: 17px; }
+#view:has(> #hero [data-act=lidas]) > .sec .amt small { font-size: 15px; }
+
+/* Assistente: conversa centrada numa coluna confortável de ler, com o campo de escrita logo abaixo, no mesmo eixo. */
+#view#view:has(> .ai-hero) { columns: auto; max-width: 860px; }
+#view:has(> .ai-hero) > .ai-hero .orb.big { width: 96px; height: 96px; }
+#view:has(> .ai-hero) > .chat { padding: 10px 4px 0; }
+#view:has(> .ai-hero) ~ #dock .ai-input { width: min(780px, calc(100vw - 80px)); }
 /* Folhas (Unidade, Mais): no computador abrem como janela no centro da tela, não presas embaixo. */
 .sheet { inset: 0; margin: auto; height: fit-content; max-width: 520px; max-height: 80vh; border-radius: 28px; padding: 18px 28px 28px; }
 .sheet .grab { display: none; }
@@ -414,6 +473,8 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
 @media (hover: hover) {
   #view:not(:has(> #hero > .head)) > :not(#hero) li.tap, #view:not(:has(> #hero > .head)) > :not(#hero) li[data-go], #view:not(:has(> #hero > .head)) > :not(#hero) .g-h, .sheet li.tap { transition: background-color .2s ease; border-radius: 14px; }
   #view:not(:has(> #hero > .head)) > :not(#hero) li.tap:hover, #view:not(:has(> #hero > .head)) > :not(#hero) li[data-go]:hover, #view:not(:has(> #hero > .head)) > :not(#hero) .g-h:hover, .sheet li.tap:hover { background-color: color-mix(in srgb, var(--ink) 5%, transparent); }
+  #view#view:not(:has(> #hero > .head)):not(:has(> .sec ~ .sec)) > .sec .list:not(.sub) > li { transition: transform .25s cubic-bezier(.22,1,.36,1), box-shadow .25s ease; }
+  #view#view:not(:has(> #hero > .head)):not(:has(> .sec ~ .sec)) > .sec .list:not(.sub) > li:is(.tap, [data-go]):hover { transform: translateY(-2px); box-shadow: 0 0 0 1px var(--line), 0 8px 24px rgba(0, 0, 0, .08); }
   .sugs button, .themes button, .grid button .round, .filters button { transition: background-color .2s ease, box-shadow .2s ease, transform .1s; }
   .sugs button:hover, .themes button:hover { box-shadow: 0 0 0 1px var(--ink2); }
   .filters button:not([aria-pressed=true]):hover { color: #fff; }
@@ -1223,6 +1284,25 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
       a.onfinish = finish;
     }, 1300);
   }
+}
+</script>
+<script>
+// COMPUTADOR: na lista de secretarias em duas colunas, ao reordenar os cartões também mudam de coluna.
+// O celular já anima o movimento vertical; aqui só se soma o horizontal, para nada pular. Não faz nada abaixo de 1024 px.
+{
+  const pc = matchMedia('(min-width: 1024px)'), calma = matchMedia('(prefers-reduced-motion: reduce)');
+  let ul = null, antes = new Map();
+  const mede = () => { antes = new Map([...ul.querySelectorAll('li[data-go]')].map((li) => [li.dataset.go, li.offsetLeft])); };
+  new MutationObserver(() => {
+    const atual = document.getElementById('lista-sec');
+    if (!atual) { ul = null; return; }
+    if (atual !== ul) { ul = atual; mede(); return; }
+    if (pc.matches && !calma.matches) ul.querySelectorAll('li[data-go]').forEach((li, i) => {
+      const dx = (antes.get(li.dataset.go) ?? li.offsetLeft) - li.offsetLeft;
+      if (dx) li.animate([{ transform: `translateX(${dx}px)` }, { transform: 'none' }], { duration: 520, delay: i * 18, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards', composite: 'add' });
+    });
+    mede();
+  }).observe(document.getElementById('view'), { childList: true, subtree: true });
 }
 </script>
 </body>
