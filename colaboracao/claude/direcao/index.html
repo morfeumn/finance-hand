@@ -120,8 +120,11 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .tabs { position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 5; display: flex; gap: 2px; padding: 5px; background: var(--tabs); border-radius: 999px; box-shadow: 0 6px 24px rgba(0, 0, 0, .14), 0 0 0 1px rgba(127, 127, 127, .12); transition: opacity .3s, transform .4s cubic-bezier(.2, 0, 0, 1); }
 .tabs button { display: flex; align-items: center; gap: 6px; height: 48px; padding: 0 14px; border-radius: 999px; color: var(--ink2); font-size: 13px; font-weight: 500; }
 .tabs button svg { width: 21px; height: 21px; }
+.tabs { isolation: isolate; }
+.tab-pill { position: absolute; top: 5px; bottom: 5px; left: 5px; width: 0; border-radius: 999px; background: var(--pill); z-index: -1; transition: transform .46s cubic-bezier(.22,1,.36,1), width .46s cubic-bezier(.22,1,.36,1); }
+.tabs button { transition: color .3s ease; }
 .tabs button span { display: none; }
-.tabs button[aria-current] { background: var(--pill); color: var(--pill-ink); padding: 0 18px; }
+.tabs button[aria-current] { color: var(--pill-ink); padding: 0 18px; }
 .tabs button[aria-current] span { display: inline; }
 .track { height: 6px; border-radius: 3px; background: var(--dark3); overflow: hidden; margin: 12px auto 8px; max-width: 280px; }
 .track i { display: block; height: 100%; background: #fff; border-radius: 3px; }
@@ -409,13 +412,39 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
     setTimeout(() => { if (el.isConnected) { el.innerHTML = html; el.removeAttribute('aria-label'); } }, 1700);
   });
 
+  // Regra de movimento: toda troca anima. Telas deslizam na direção do toque, o conteúdo entra em cascata,
+  // a pílula da barra de baixo escorrega até a aba nova e mudanças dentro da tela fazem um fade curto.
+  const EASE = 'cubic-bezier(.22,1,.36,1)';
+  const tabDe = (vw) => vw === 'secretaria' ? tabDe(S.from) : vw === 'busca' ? tabDe(S.buscaFrom) : tabs.some(([k]) => k === vw) ? vw : null;
+  function barra(alvo = S.view) {
+    if (!nav.querySelector('.tab-pill')) {
+      nav.innerHTML = '<i class="tab-pill" aria-hidden="true"></i>' + tabs.map(([k, l, ic]) => `<button data-go="${k}" aria-label="${l}">${I(ic)}<span>${l}</span></button>`).join('');
+    }
+    const btns = [...nav.querySelectorAll('button')], antes = btns.map((b) => b.getBoundingClientRect().left);
+    const t = tabDe(alvo), atual = btns.find((b) => b.dataset.go === t) || btns.find((b) => b.hasAttribute('aria-current'));
+    const mudou = atual && !atual.hasAttribute('aria-current');
+    btns.forEach((b) => b.toggleAttribute('aria-current', b === atual));
+    const pill = nav.querySelector('.tab-pill');
+    if (!atual) return;
+    pill.style.width = atual.offsetWidth + 'px'; pill.style.transform = `translateX(${atual.offsetLeft - 5}px)`;
+    if (!mudou || calm.matches || !pill.dataset.on) { pill.dataset.on = 1; return; }
+    btns.forEach((b, i) => { const dx = antes[i] - b.getBoundingClientRect().left; if (dx) b.animate([{ transform: `translateX(${dx}px)` }, { transform: 'none' }], { duration: 460, easing: EASE }); });
+    atual.querySelector('span').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, delay: 140, easing: 'ease-out', fill: 'backwards' });
+  }
   function draw(anim = '') {
     view.innerHTML = views[S.view]();
     pilula(true);
     document.body.classList.toggle('inner', INNER.includes(S.view));
-    nav.innerHTML = tabs.map(([k, l, ic]) => `<button ${(S.view === k || (S.view === 'secretaria' && k === 'secretarias')) ? 'aria-current="page"' : ''} data-go="${k}" aria-label="${l}">${I(ic)}<span>${l}</span></button>`).join('');
-    view.getAnimations().forEach((a) => a.cancel());
-    if (anim && !calm.matches) view.animate([{ opacity: 0, transform: anim }, { opacity: 1, transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.22,1,.36,1)' });
+    barra();
+    view.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+    if (calm.matches) return;
+    if (anim) {
+      view.animate([{ opacity: 0, transform: anim }, { opacity: 1, transform: 'none' }], { duration: 480, easing: EASE });
+      [...view.children].forEach((el, i) => i && el.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: 60 + i * 55, easing: EASE, fill: 'backwards' }));
+    } else {
+      // Mudança dentro da mesma tela (filtro, tema, ocultar valores): o conteúdo troca com um fade curto.
+      view.querySelectorAll('.list, .num, .mini strong, .chip, .count strong, .count small, .themes, .what small').forEach((el) => el.animate([{ opacity: .25 }, { opacity: 1 }], { duration: 280, easing: 'ease-out' }));
+    }
   }
   // Troca de tela em dois tempos: a atual some de leve (140 ms) e a nova entra devagar (460 ms), sem salto.
   let busy = false;
@@ -426,12 +455,15 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
     if (to === 'secretaria') { S.sec = param; S.from = S.view; }
     if (to === 'busca' && S.view !== 'secretaria') S.buscaFrom = S.view;
     const deeper = INNER.includes(to), back = INNER.includes(S.view) && !deeper;
-    const shift = deeper ? 'translateX(14px)' : back ? 'translateX(-14px)' : 'translateY(8px)';
+    const ordem = (k) => tabs.findIndex(([t]) => t === k), dir = Math.sign(ordem(to) - ordem(S.view));
+    const lado = deeper ? 1 : back ? -1 : dir || 0;
+    const shift = lado ? `translateX(${lado * 28}px)` : 'translateY(10px)';
     const swap = () => { S.view = to; scrollTo(0, 0); draw(shift); busy = false; roll(); if (to === 'busca' && !S.q) view.querySelector('#q')?.focus({ preventScroll: true }); };
     if (calm.matches) return swap();
     busy = true;
-    view.animate([{ opacity: 1 }, { opacity: 0, transform: deeper ? 'translateX(-6px)' : back ? 'translateX(6px)' : 'none' }],
-      { duration: 140, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' }).onfinish = swap;
+    barra(to);
+    view.animate([{ opacity: 1 }, { opacity: 0, transform: lado ? `translateX(${lado * -12}px)` : 'translateY(-4px)' }],
+      { duration: 160, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' }).onfinish = swap;
   }
   // Aviso curto na base da tela, para confirmar uma ação.
   function toast(msg) {
