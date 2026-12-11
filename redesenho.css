@@ -428,3 +428,12 @@ a.ios-option svg, button.ios-option[data-action]:not([role]) svg { color: #A3A9B
 .profile-card strong { font-size: 1.05rem; }
 .modal-text { margin: 0; font-size: 1rem; line-height: 1.55; color: var(--ink); }
 button.hero-link { background: transparent; border: 0; box-shadow: none; padding: 0; font: inherit; font-weight: 650; font-size: .88rem; color: #fff; cursor: pointer; }
+
+/* Seleção de tema no menu: três opções lado a lado, como no Ajustes do iPhone */
+.theme-picker { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.theme-picker button { display: grid; justify-items: center; gap: 6px; min-height: 76px; padding: 12px 6px; border: 2px solid transparent; border-radius: 14px;
+  background: #fff; color: var(--ink); font: inherit; font-size: .95rem; font-weight: 560; cursor: pointer; box-shadow: var(--shadow-control, none); }
+.theme-picker button svg { color: var(--muted); }
+.theme-picker button[aria-checked="true"] { border-color: var(--accent); }
+.theme-picker button[aria-checked="true"] svg { color: var(--accent); }
+.ios-note { margin: 8px 16px 0; font-size: .82rem; color: var(--muted); }

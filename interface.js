@@ -45,6 +45,17 @@ const definitions = [
   ['Recursos livres', 'Recursos sem destinação vinculada neste painel. O saldo financeiro e o saldo disponível do orçamento medem coisas diferentes.'],
   ['Compromissos em aberto', 'Valores empenhados que ainda precisam ser liquidados ou pagos.'],
 ];
+// Tema: claro, escuro ou o do sistema. A escolha fica guardada no aparelho quando o navegador permite.
+const darkSystem = matchMedia('(prefers-color-scheme: dark)');
+const theme = { choice: (() => { try { return localStorage.getItem('fh-tema') || 'claro'; } catch { return 'claro'; } })() };
+function applyTheme() {
+  const dark = theme.choice === 'escuro' || (theme.choice === 'sistema' && darkSystem.matches);
+  document.documentElement.dataset.tema = dark ? 'escuro' : 'claro';
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#000000' : '#f7f6fb');
+}
+applyTheme();
+darkSystem.addEventListener('change', applyTheme);
+
 const state = { scope: 'municipio', period: 'dez', hidden: false, query: '', filter: '', sort: '', range: '6', unit: 'ano', view: {} };
 
 // Rota atual guardada pelo próprio app. Em visualizadores que bloqueiam a troca de endereço (como o
@@ -805,6 +816,9 @@ function accountMenu() {
   return `<div class="profile-card"><span class="profile-avatar">${icon('circle-user-round', 28)}</span><div><strong>Equipe de finanças</strong><small>Consulta · Prefeitura de Jacarezinho</small></div></div>
     <section class="ios-group"><div class="ios-list"><button type="button" class="ios-option" role="switch" aria-checked="${state.hidden}" data-action="menu-mask">
       <span><strong>Ocultar valores</strong><small>Troca os valores por pontos, para consultar em público</small></span><i class="ios-switch" aria-hidden="true"></i></button></div></section>
+    <section class="ios-group"><h3>Aparência</h3><div class="theme-picker" role="radiogroup" aria-label="Tema">${[['claro', 'Claro', 'sun'], ['escuro', 'Escuro', 'moon'], ['sistema', 'Sistema', 'smartphone']].map(([key, label, symbol]) =>
+      `<button type="button" role="radio" aria-checked="${theme.choice === key}" data-action="tema/${key}">${icon(symbol, 20)}<span>${label}</span></button>`).join('')}</div>
+      <p class="ios-note">${theme.choice === 'sistema' ? 'Segue o modo claro ou escuro do celular ou do computador.' : 'Vale para este aparelho.'}</p></section>
     <section class="ios-group"><h3>Mais telas</h3><div class="ios-list">${['orcamento', 'dotacoes', 'compromissos', 'pagamentos', 'fornecedores', 'recursos', 'receitas', 'fontes', 'indices', 'projecao', 'alertas', 'reuniao'].map((key) => link(key)).join('')}
       ${action('search', 'Buscar')}</div></section>
     <section class="ios-group"><h3>Ajuda e conta</h3><div class="ios-list">${action('help', 'O que significa cada termo')}${action('about', 'Sobre os dados')}
@@ -951,6 +965,8 @@ function exportCsv(key) {
 function runAction(button) {
   const [action, parameter] = button.dataset.action.split('/');
   const actions = {
+    tema: () => { theme.choice = parameter; try { localStorage.setItem('fh-tema', parameter); } catch {} applyTheme();
+      $('#modal .modal-body').innerHTML = accountMenu(); $(`#modal [data-action="tema/${parameter}"]`)?.focus(); },
     'menu-mask': () => { state.hidden = !state.hidden; render(); $('#modal .modal-body').innerHTML = accountMenu(); announce(state.hidden ? 'Valores ocultos' : 'Valores visíveis'); },
     about: () => modal('Sobre os dados', `<p class="modal-text">Os valores vêm da contabilidade da prefeitura e são atualizados uma vez por dia. A data de cada leitura aparece junto do saldo. Neste protótipo, todos os números são fictícios.</p>`),
     password: () => modal('Trocar minha senha', `<p class="modal-text">No app, a troca de senha abre aqui. O protótipo não tem contas de verdade.</p>`),
@@ -1051,6 +1067,7 @@ document.addEventListener('keydown', (event) => {
 });
 let tap = null;
 let tapHandledAt = 0;
+let swallowTouch = false;
 function activate(target) {
   const element = target.closest(TAPPABLE);
   if (!element) return;
@@ -1060,11 +1077,13 @@ function activate(target) {
   if (element.matches('a[data-href], a[href^="#"]')) {
     const hash = element.dataset.href || element.getAttribute('href');
     if (hash === '#conteudo' || hash === '#') { $('#conteudo')?.focus(); return; }
-    if ($('#modal')?.open) $('#modal').close();
+    // Dentro da janela, a tela troca por trás e a janela fecha logo depois: o toque não "atravessa" para a página.
+    if ($('#modal')?.open) { go(hash); setTimeout(() => $('#modal').open && $('#modal').close(), 350); return; }
     go(hash);
   }
 }
 window.addEventListener('pointerdown', (event) => {
+  swallowTouch = false;
   tap = event.button > 0 || event.target.closest('select, input, textarea') ? null
     : { x: event.clientX, y: event.clientY, element: event.target.closest(TAPPABLE) };
 }, true);
@@ -1075,8 +1094,11 @@ window.addEventListener('pointerup', (event) => {
   if (!start?.element || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 16) return;
   if (event.target.closest(TAPPABLE) !== start.element) return;
   tapHandledAt = Date.now();
+  swallowTouch = true;
   activate(event.target);
 }, true);
+// Um toque já tratado não gera o clique de compatibilidade do navegador (que, em alguns celulares, caía no que estava atrás).
+window.addEventListener('touchend', (event) => { if (swallowTouch && event.cancelable) event.preventDefault(); swallowTouch = false; }, { capture: true, passive: false });
 window.addEventListener('click', (event) => {
   const element = event.target.closest(TAPPABLE);
   if (!element || event.metaKey || event.ctrlKey || event.shiftKey) return;
