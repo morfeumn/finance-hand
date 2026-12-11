@@ -82,36 +82,33 @@
   let semTransicao = false;
   window.addEventListener('popstate', (e) => { if (e.hasUAVisualTransition) semTransicao = true; });
 
+  // Troca de tela sem View Transition (desde 11/12/2026). A View Transition congela a página inteira
+  // enquanto anima; no app do Claude no Android isso deixou a barra de baixo sem resposta. Agora só o
+  // conteúdo novo entra animado (Web Animations), e a página continua recebendo toques o tempo todo.
+  const ENTRADAS = {
+    avancar: 'translateX(var(--d))', voltar: 'translateX(calc(var(--d) * -1))',
+    'aba-direita': 'translateX(var(--d))', 'aba-esquerda': 'translateX(calc(var(--d) * -1))',
+    aba: 'none', janela: 'translateY(14px)',
+  };
   window.render = function renderComMovimento(...args) {
     const rota = rotaAtual();
     const navegou = rota !== rotaAnterior;
     const pular = semTransicao; semTransicao = false;
-    // Vindo de uma janela (busca, menu): a janela desce e a nova tela sobe por baixo, sem View Transition.
-    // A View Transition congelaria a janela aberta na foto da tela antiga e as duas animações se cruzariam.
-    if (navegou && 'fhDeJanela' in raiz.dataset) {
-      delete raiz.dataset.fhDeJanela;
-      const r = original.apply(this, args);
-      rotaAnterior = rota;
-      const conteudo = document.getElementById('conteudo');
-      if (conteudo && !reduzido.matches) conteudo.animate(
-        [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }],
-        { duration: 320, delay: 60, easing: 'cubic-bezier(.2, 0, 0, 1)', fill: 'backwards' });
-      marcarEntrada();
-      return r;
-    }
-    // Atualização no mesmo lugar (ocultar valores, trocar período): sem transição de tela.
-    if (!navegou || pular || !document.startViewTransition) {
-      const r = original.apply(this, args);
-      if (navegou) marcarEntrada();
-      rotaAnterior = rota;
-      return r;
-    }
-    raiz.dataset.fhNav = reduzido.matches ? 'aba' : direcao(rotaAnterior, rota);
+    const deJanela = 'fhDeJanela' in raiz.dataset;
+    delete raiz.dataset.fhDeJanela;
+    const tipo = deJanela ? 'janela' : direcao(rotaAnterior, rota);
     rotaAnterior = rota;
-    const t = document.startViewTransition(() => { original.apply(this, args); marcarEntrada(); });
-    // Se outra troca começar antes do fim, a anterior é pulada: isso não é erro.
-    t.ready.catch(() => {}); t.updateCallbackDone.catch(() => {});
-    t.finished.finally(() => delete raiz.dataset.fhNav);
+    const r = original.apply(this, args);
+    // Atualização no mesmo lugar (ocultar valores, trocar período): sem animação de tela.
+    if (!navegou) return r;
+    marcarEntrada();
+    const conteudo = document.getElementById('conteudo');
+    if (pular || reduzido.matches || !conteudo?.animate) return r;
+    conteudo.getAnimations().forEach((a) => a.cancel());
+    const desloca = tipo === 'janela' ? 'translateY(14px)' : ENTRADAS[tipo].replace(/var\(--d\)/g, '32px');
+    conteudo.animate([{ opacity: 0, transform: desloca }, { opacity: 1, transform: 'none' }],
+      { duration: 300, delay: tipo === 'janela' ? 60 : 0, easing: 'cubic-bezier(.2, 0, 0, 1)', fill: 'backwards' });
+    return r;
   };
 
   // Primeira abertura: o valor principal também rola.
