@@ -1,5 +1,5 @@
 /* Tipografia do iOS: SF Pro pela fonte do sistema em iPhone, iPad e Mac. Fora da Apple, Inter (OFL) é a substituta mais próxima. */
-@font-face { font-family: Inter; src: url("fontes/inter-variable.woff2") format("woff2"); font-style: normal; font-weight: 100 900; font-display: swap; }
+@font-face { font-family: Inter; src: url("../fontes/inter-variable.woff2") format("woff2"); font-style: normal; font-weight: 100 900; font-display: swap; }
 :root {
   color-scheme: light;
   --ink: #211a32;
