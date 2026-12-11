@@ -262,7 +262,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
       <div class="sec-h"><h2>Secretarias</h2><button data-go="secretarias">Ver todas</button></div>
       <ul class="list">${[...SECS].sort((x, y) => pctOf(y) - pctOf(x)).slice(0, 4).map(secRow).join('')}</ul>
     </section>
-    <p class="foot">Dados fictícios, para demonstração.</p>`;
+    `;
 
   const notificacoes = () => {
     const novas = notes.filter((n) => n.novo).length;
@@ -348,7 +348,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
       <li><span class="what"><strong>Empenhado</strong><small>reservado para gastar</small></span><span class="amt"><strong>${v(brl(d.emp))}</strong></span></li>
       <li><span class="what"><strong>Liquidado</strong><small>serviço ou compra entregue</small></span><span class="amt"><strong>${v(brl(d.liq))}</strong></span></li>
       <li><span class="what"><strong>Pago</strong><small>saiu da conta</small></span><span class="amt"><strong>${v(brl(d.pago))}</strong></span></li></ul></section>
-    <p class="foot">Dados fictícios, para demonstração.</p>`;
+    `;
   };
 
   const views = { inicio, notificacoes, perfil, secretarias, secretaria };
