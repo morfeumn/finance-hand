@@ -1077,8 +1077,8 @@ function activate(target) {
   if (element.matches('a[data-href], a[href^="#"]')) {
     const hash = element.dataset.href || element.getAttribute('href');
     if (hash === '#conteudo' || hash === '#') { $('#conteudo')?.focus(); return; }
-    // Dentro da janela, a tela troca por trás e a janela fecha logo depois: o toque não "atravessa" para a página.
-    if ($('#modal')?.open) { go(hash); setTimeout(() => $('#modal').open && $('#modal').close(), 350); return; }
+    // Vindo de uma janela: ela desce enquanto a nova tela sobe (movimento.js lê data-fh-de-janela).
+    if ($('#modal')?.open) { document.documentElement.dataset.fhDeJanela = ''; $('#modal').close(); }
     go(hash);
   }
 }

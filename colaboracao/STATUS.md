@@ -53,3 +53,11 @@ A camada de movimento (`colaboracao/claude/movimento/`) depende dos nomes listad
 - **Elementos novos no cabeçalho do celular:** `.context-chip` (abre o recorte no `#modal`) e `.profile-top` (abre o perfil no `#modal`). Os dois usam o mesmo `<dialog>` e a mesma `.modal-head`.
 - **Execução do orçamento:** `.execution-period` não é mais gerado. No celular, o `.segments-control` fica dentro do `.panel-head` de Movimentação, como no desktop.
 - Os outros nomes do contrato continuam iguais: `render()`, rotas por `location.hash`, abas, `#conteudo`, `.topbar`, `.bottom-nav`, `.sidebar`, `#modal`, `.modal-head`, `.data-row`, `.segments-control`, `.mini-progress`, `.segments`, `.dashboard-bottom`, `[data-screen]` e `body.finance-mobile`.
+
+Mudanças de 11/12/2026, feitas pela sessão do projeto a pedido da Sabrina, dentro de `colaboracao/claude/movimento/`:
+
+- **Rota:** `movimento.js` passa a ler `routeHash` de `interface.js` (a rota interna) antes de `location.hash`. No app do Claude o endereço não muda ao navegar.
+- **Saindo de uma janela:** `interface.js` marca `data-fh-de-janela` no `<html>` e fecha o `#modal` antes de navegar. `movimento.js` então troca a tela sem View Transition e faz o conteúdo subir enquanto a janela desce.
+- **Números rolando:** o valor principal (`.hero-value`, `.summary-hero strong`, `.emenda-total strong`) rola como odômetro ao abrir a tela. Revê a decisão anterior de não animar o valor.
+- **Déficit pulsando (teste):** brilho suave em loop no `.hero-status` de déficit da Visão geral.
+- **Tema escuro:** `tema-escuro.css` (raiz) e `html[data-tema]`, definidos por `interface.js`.

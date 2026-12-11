@@ -10,7 +10,10 @@
   const ordemAbas = ['inicio', 'secretarias', 'financeiro', 'emendas'];
   const principal = new Set(ordemAbas);
   const reduzido = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let rotaAnterior = location.hash.slice(1) || 'inicio';
+  // Rota atual: a do próprio app (routeHash, em interface.js) quando existe. No app do Claude o endereço
+  // não muda ao navegar, então location.hash sozinho não mostra que a tela trocou.
+  const rotaAtual = () => ((typeof routeHash === 'string' ? routeHash : location.hash).slice(1) || 'inicio');
+  let rotaAnterior = rotaAtual();
   let fimEntrada;
 
   // Profundidade: aba principal = 0; outra tela = 1; cada "/" acrescenta um nível.
@@ -33,6 +36,45 @@
     clearTimeout(fimEntrada);
     raiz.dataset.fhEntrada = '';
     fimEntrada = setTimeout(() => delete raiz.dataset.fhEntrada, 650);
+    rolarNumeros();
+  }
+
+  // ---------- Números rolando (odômetro) ----------
+  // Cada algarismo do valor principal sobe de 0 até o seu valor, da direita para a esquerda, em ~0,9 s.
+  // Só ao abrir a tela; o texto final fica para leitores de tela desde o começo, e o HTML original
+  // volta ao terminar. Com movimento reduzido ou valores ocultos, nada acontece.
+  const PRINCIPAIS = '.hero-value, .summary-hero strong, .emenda-total strong';
+  let fimRolagem;
+  function rolarNumeros() {
+    if (reduzido.matches) return;
+    clearTimeout(fimRolagem);
+    const alvos = [...document.querySelectorAll(PRINCIPAIS)].filter((el) => /\d/.test(el.textContent) && !el.querySelector('.fh-odo'));
+    const originais = alvos.map((el) => [el, el.innerHTML]);
+    alvos.forEach((el) => {
+      const texto = el.textContent.trim();
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      const nos = [];
+      while (walker.nextNode()) nos.push(walker.currentNode);
+      const total = (texto.match(/\d/g) || []).length;
+      let i = 0;
+      nos.forEach((no) => {
+        if (!/\d/.test(no.textContent)) return;
+        const span = document.createElement('span');
+        span.setAttribute('aria-hidden', 'true');
+        span.className = 'fh-odo';
+        span.innerHTML = [...no.textContent].map((c) => {
+          if (!/\d/.test(c)) return `<span class="fh-odo-sep">${c}</span>`;
+          const atraso = (total - 1 - i++) * 35;
+          return `<span class="fh-odo-dig"><span class="fh-odo-col" style="--d:${c};--atraso:${atraso}ms">${'0123456789'.split('').map((n) => `<span>${n}</span>`).join('')}</span></span>`;
+        }).join('');
+        no.replaceWith(span);
+      });
+      const lido = document.createElement('span');
+      lido.className = 'sr-only';
+      lido.textContent = texto;
+      el.append(lido);
+    });
+    fimRolagem = setTimeout(() => originais.forEach(([el, html]) => { if (el.isConnected && el.querySelector('.fh-odo')) el.innerHTML = html; }), 1400);
   }
 
   // Quando a troca já foi animada por outro meio (gesto do sistema ou o nosso arraste),
@@ -41,9 +83,22 @@
   window.addEventListener('popstate', (e) => { if (e.hasUAVisualTransition) semTransicao = true; });
 
   window.render = function renderComMovimento(...args) {
-    const rota = location.hash.slice(1) || 'inicio';
+    const rota = rotaAtual();
     const navegou = rota !== rotaAnterior;
     const pular = semTransicao; semTransicao = false;
+    // Vindo de uma janela (busca, menu): a janela desce e a nova tela sobe por baixo, sem View Transition.
+    // A View Transition congelaria a janela aberta na foto da tela antiga e as duas animações se cruzariam.
+    if (navegou && 'fhDeJanela' in raiz.dataset) {
+      delete raiz.dataset.fhDeJanela;
+      const r = original.apply(this, args);
+      rotaAnterior = rota;
+      const conteudo = document.getElementById('conteudo');
+      if (conteudo && !reduzido.matches) conteudo.animate(
+        [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }],
+        { duration: 320, delay: 60, easing: 'cubic-bezier(.2, 0, 0, 1)', fill: 'backwards' });
+      marcarEntrada();
+      return r;
+    }
     // Atualização no mesmo lugar (ocultar valores, trocar período): sem transição de tela.
     if (!navegou || pular || !document.startViewTransition) {
       const r = original.apply(this, args);
@@ -54,8 +109,13 @@
     raiz.dataset.fhNav = reduzido.matches ? 'aba' : direcao(rotaAnterior, rota);
     rotaAnterior = rota;
     const t = document.startViewTransition(() => { original.apply(this, args); marcarEntrada(); });
+    // Se outra troca começar antes do fim, a anterior é pulada: isso não é erro.
+    t.ready.catch(() => {}); t.updateCallbackDone.catch(() => {});
     t.finished.finally(() => delete raiz.dataset.fhNav);
   };
+
+  // Primeira abertura: o valor principal também rola.
+  requestAnimationFrame(rolarNumeros);
 
   // O botão Voltar do navegador também deve "voltar" visualmente:
   // o popstate chega antes do hashchange, então a direção já sai certa pelo nível da rota.
