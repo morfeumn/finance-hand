@@ -50,9 +50,10 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .peek:active { transform: scale(.94); }
 .balance .num { font-size: clamp(30px, 9vw, 40px); font-weight: 650; letter-spacing: -.03em; margin: 4px 0 8px; white-space: nowrap; }
 .balance .num span { color: #6b6b72; }
-.chip { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 15px; background: var(--dark2); font-size: 13px; color: #ffb3ad; }
-.chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--loss); animation: pulse 2.8s ease-in-out infinite; }
-@keyframes pulse { 50% { opacity: .3; } }
+.chip { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 14px; border-radius: 16px; background: transparent; border: 1px solid rgba(255, 90, 78, .55); font-size: 13px; font-weight: 500; color: #ffc2bd; animation: neon 2.8s ease-in-out infinite; }
+.chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--loss); box-shadow: 0 0 6px 1px rgba(255, 90, 78, .8); animation: pulse 2.8s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .35; box-shadow: 0 0 2px 0 rgba(255, 90, 78, .4); } }
+@keyframes neon { 0%, 100% { box-shadow: 0 0 4px rgba(255, 90, 78, .15), inset 0 0 4px rgba(255, 90, 78, .08); border-color: rgba(255, 90, 78, .4); } 50% { box-shadow: 0 0 14px rgba(255, 90, 78, .45), inset 0 0 8px rgba(255, 90, 78, .16); border-color: rgba(255, 90, 78, .85); } }
 .actions { display: flex; justify-content: center; gap: 22px; margin-bottom: 22px; }
 .act { display: grid; justify-items: center; gap: 8px; font-size: 13px; color: #d6d6dc; }
 .act .round { width: 52px; height: 52px; }
@@ -170,7 +171,7 @@ body.inner .tabs { opacity: 0; transform: translate(-50%, 90px); pointer-events:
 #view > * { transition: opacity .45s ease, transform .55s cubic-bezier(.2, 0, 0, 1); }
 body.opening #view .hero > *, body.opening #view .sec, body.opening #view .foot { opacity: 0; transform: translateY(10px); }
 body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
-@media (prefers-reduced-motion: reduce) { .chip i { animation: none; } .odo-c { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .chip, .chip i { animation: none; } .odo-c { animation: none; } }
 </style>
 </head>
 <body class="opening">
@@ -436,7 +437,7 @@ body.opening .tabs { opacity: 0; transform: translate(-50%, 24px); }
     pilula(true);
     document.body.classList.toggle('inner', INNER.includes(S.view));
     barra();
-    view.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+    view.getAnimations({ subtree: true }).forEach((a) => a instanceof CSSAnimation || a.cancel());
     if (calm.matches) return;
     if (anim) {
       view.animate([{ opacity: 0, transform: anim }, { opacity: 1, transform: 'none' }], { duration: 480, easing: EASE });
